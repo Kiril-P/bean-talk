@@ -26,6 +26,7 @@ None of these block coding: until answered, the code uses the placeholder (see `
 | G9 | What does a kid cost, and does leftover food spoil? | 1 extra food or more; spoil / keep | 1 extra, spoils | |
 | G10 | What mutation rate μ? | Per-bit flip probability | 0.01, tuned | |
 | G11 | Do listeners decode by nearest code or a separate listen table? | Hamming-nearest / listen table | Hamming-nearest | |
+| G12 | Must a bean's four codes be different from each other? Without a rule, two situations can share a code and whole lineages inherit the confusion (21 of 52 beans by day 60 in the toy). | No rule / all distinct / at least 2 bits apart | At least 2 bits apart; random and mutated genomes are redrawn until they comply | |
 
 ## Information we still need
 

@@ -55,6 +55,6 @@ Follows the professor's milestones: serial baseline through Slurm first, then Op
 |---|---|---|
 | Kiril Petrovski | @Kiril-P | |
 | Ali | @Allaawii | |
-| | @javocruz | |
-| | @Inventure72 | |
-| | @Declamski | |
+| Declan | @Declamski | |
+| Javi Cruz | @javocruz | |
+| Matteo | @Inventure72 | |

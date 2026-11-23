@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean Talk · Pixel Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --ink:#2e222f; --dusk:#3e3546; --line:#625565; --cream:#ffffff; --muted:#9babb2; --mint:#30e1b9; --fruit:#f79617; --coral:#e83b3b; --black:#1d161e; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--black); overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Inter, system-ui, sans-serif; color: var(--cream); }
+  #stage { width: 1920px; height: 1080px; background: var(--ink); position: relative; transform-origin: center; flex: none; }
+  .top { position: absolute; left: 64px; top: 48px; right: 64px; display: flex; align-items: baseline; justify-content: space-between; }
+  .eyebrow { font-family: 'Silkscreen', monospace; font-size: 24px; letter-spacing: 0; text-transform: uppercase; color: var(--mint); }
+  h1 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 64px; letter-spacing: 0; line-height: 1; margin-top: 10px; }
+  .scenes { display: flex; gap: 12px; }
+  .scenes button { font-family: 'Silkscreen', monospace; font-size: 16px; color: var(--muted); background: var(--dusk); border: 2px solid var(--line); padding: 10px 18px; cursor: pointer; }
+  .scenes button.on { color: var(--ink); background: var(--mint); border-color: var(--mint); }
+  #win { position: absolute; left: 64px; top: 200px; width: 1152px; height: 648px; border: 4px solid var(--ink); box-shadow: 0 0 0 4px var(--line), 0 0 0 8px var(--ink); image-rendering: pixelated; }
+  #world { width: 1152px; height: 648px; image-rendering: pixelated; display: block; }
+  #panel { position: absolute; left: 1264px; top: 200px; width: 592px; height: 648px; display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--dusk); border: 2px solid var(--line); padding: 24px 28px; }
+  .label { font-family: 'Silkscreen', monospace; font-size: 16px; letter-spacing: 0; text-transform: uppercase; color: var(--muted); }
+  .rule { display: flex; gap: 16px; align-items: center; padding: 12px 14px; font-size: 24px; color: var(--muted); border: 2px solid transparent; }
+  .rule b { font-family: 'Silkscreen', monospace; font-size: 24px; width: 34px; color: var(--muted); }
+  .rule.on { color: var(--ink); background: var(--mint); border-color: var(--mint); }
+  .rule.on b { color: var(--ink); }
+  .big { font-family: 'Silkscreen', monospace; font-size: 48px; line-height: 1; }
+  .row { display: flex; gap: 20px; }
+  .row .card { flex: 1; }
+  #chart { width: 100%; height: 260px; image-rendering: pixelated; display: block; margin-top: 12px; }
+  #shares { display: flex; height: 28px; margin-top: 14px; border: 2px solid var(--line); }
+  #shares div { height: 100%; }
+  .note { font-size: 24px; line-height: 1.4; color: var(--muted); }
+  .note b { color: var(--cream); font-weight: 600; }
+  #callout { position: absolute; pointer-events: none; font-family: 'Silkscreen', monospace; font-size: 16px; background: var(--ink); color: var(--cream); border: 2px solid var(--mint); padding: 6px 12px; white-space: nowrap; transform: translate(-50%, -100%); }
+  #callout::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 2px; height: 12px; background: var(--mint); }
+  .hud { position: absolute; left: 64px; top: 872px; display: flex; gap: 32px; font-family: 'Silkscreen', monospace; font-size: 24px; color: var(--muted); }
+  .hud span b { color: var(--cream); }
+  .keys { position: absolute; right: 64px; top: 872px; font-size: 20px; color: var(--line); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">
+    <div>
+      <p class="eyebrow" id="eyebrow">Bean Talk · Pixel Lab</p>
+      <h1 id="title">Meet the bean</h1>
+    </div>
+    <div class="scenes">
+      <button data-s="0" class="on">1 · Meet the bean</button>
+      <button data-s="1">2 · Colour is genetics</button>
+      <button data-s="2">3 · Who hears whom</button>
+    </div>
+  </div>
+
+  <div id="win"><canvas id="world"></canvas></div>
+  <div id="callout" class="hidden"></div>
+
+  <div id="panel">
+    <!-- scene 1 -->
+    <div class="card s0">
+      <p class="label">The bean’s rules, first match wins</p>
+      <div style="margin-top:14px">
+        <div class="rule" data-m="flee"><b>1</b>Predator in sight: flee</div>
+        <div class="rule" data-m="carry"><b>2</b>Carrying fruit: go home</div>
+        <div class="rule" data-m="tree"><b>3</b>Tree in sight: go to it</div>
+        <div class="rule" data-m="heard"><b>4</b>Heard a message: act on it</div>
+        <div class="rule" data-m="wander"><b>5</b>Otherwise: wander</div>
+      </div>
+    </div>
+    <div class="card s0"><p class="note">We follow <b>one bean</b>. The highlighted rule is the one it is running <b>right now</b>, live from the simulation.</p></div>
+
+    <!-- scene 2 -->
+    <div class="row s1">
+      <div class="card"><p class="label">Day</p><p class="big" id="day">0</p></div>
+      <div class="card"><p class="label">Beans</p><p class="big" id="pop">0</p></div>
+      <div class="card"><p class="label">Agree</p><p class="big" id="agree" style="color:var(--mint)">0%</p></div>
+    </div>
+    <div class="card s1">
+      <p class="label">Agreement on the “predator” code</p>
+      <canvas id="chart"></canvas>
+      <div id="shares"></div>
+    </div>
+
+    <!-- scene 3 -->
+    <div class="card s2">
+      <p class="label">Who hears whom</p>
+      <p class="note" style="margin-top:12px">Each bean listens to its <b>2 closest speakers</b>. A ring is a message in the speaker’s gene colour.</p>
+    </div>
+    <div class="card s2">
+      <p class="note"><span style="color:var(--coral)">■</span> <b>Coral line:</b> heard “predator”, runs away.<br><span style="color:var(--mint)">■</span> <b>Mint line:</b> heard “food”, walks over.</p>
+    </div>
+    <div class="row s2">
+      <div class="card"><p class="label">Messages</p><p class="big" id="msgs">0</p></div>
+      <div class="card"><p class="label">Reactions</p><p class="big" id="reacts">0</p></div>
+    </div>
+  </div>
+
+  <div class="hud"><span>Day <b id="hday">0</b></span><span>Tick <b id="htick">0</b>/30</span><span>Beans <b id="hpop">0</b></span><span>Predators <b id="hpred">0</b></span></div>
+  <p class="keys">Keys 1 2 3 switch scenes · space pauses · → steps</p>
+</div>
+
+<script src="sprites/sprites.js"></script>
+<script src="sim.js"></script>
+<script src="render.js"></script>
+<script>
+(async function () {
+  const { World, P, PRED } = BeanSim;
+  const { Renderer, GENE, geneIndex } = BeanRender;
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  const canvas = document.getElementById('world');
+  let world = new World(144, { beans: 60, preds: 5 });
+  const R = new Renderer(canvas, world);
+  await R.load();
+
+  const SCENES = [
+    { title: 'Meet the bean', eyebrow: 'Behaviour', tps: 2.2, gene: false, hear: false, focus: true, fresh: () => new World(144, { beans: 60, preds: 5 }) },
+    { title: 'Colour is genetics', eyebrow: 'Evolution', tps: 90, gene: true, hear: false, focus: false, fresh: () => new World(144, { beans: 60, preds: 5 }) },
+    { title: 'Who hears whom', eyebrow: 'Communication', tps: 2.2, gene: true, hear: true, focus: false, fresh: () => { const w = new World(144, { beans: 60, preds: 5 }); for (let i = 0; i < 130 * 30 + 6; i++) w.step(); return w; } },
+  ];
+  let scene = -1, paused = false, acc = 0, last = performance.now(), hist = [], msgs = 0, reacts = 0;
+  const qs = (s) => document.querySelectorAll(s);
+
+  function pickFocus() {
+    const cand = world.beans.filter((b) => b.alive && !BeanSim.inRect(b.x, b.y, P.CITY));
+    const pref = cand.filter((b) => b.mode === 'tree' || b.mode === 'approach' || b.mode === 'carry');
+    const pool = pref.length ? pref : cand.length ? cand : world.beans.filter((b) => b.alive);
+    const b = pool[Math.floor(pool.length / 2)];
+    R.focus = b ? b.id : null;
+  }
+  function setScene(i) {
+    scene = i; const S = SCENES[i];
+    world = S.fresh(); R.setWorld(world);
+    R.geneMode = S.gene; R.showHearing = S.hear; R.focus = null;
+    if (S.focus) { for (let k = 0; k < 3; k++) world.step(); pickFocus(); }
+    hist = []; msgs = 0; reacts = 0; acc = 0;
+    document.getElementById('title').textContent = S.title;
+    document.getElementById('eyebrow').textContent = S.eyebrow;
+    qs('.scenes button').forEach((b) => b.classList.toggle('on', +b.dataset.s === i));
+    [0, 1, 2].forEach((k) => qs('.s' + k).forEach((el) => el.classList.toggle('hidden', k !== i)));
+    document.getElementById('callout').classList.toggle('hidden', !S.focus);
+  }
+  qs('.scenes button').forEach((b) => b.onclick = () => setScene(+b.dataset.s));
+  addEventListener('keydown', (e) => {
+    if (e.key >= '1' && e.key <= '3') setScene(+e.key - 1);
+    if (e.key === ' ') paused = !paused;
+    if (e.key === 'ArrowRight') { world.step(); acc = 0; }
+  });
+
+  // pixel chart
+  const chart = document.getElementById('chart'); chart.width = 178; chart.height = 78;
+  const cx = chart.getContext('2d'); cx.imageSmoothingEnabled = false;
+  function drawChart() {
+    cx.fillStyle = '#3e3546'; cx.fillRect(0, 0, chart.width, chart.height);
+    cx.fillStyle = '#625565'; for (let y = 0; y <= 4; y++) cx.fillRect(0, Math.round(2 + y * 18.5), chart.width, 1);
+    const n = hist.length; if (!n) return;
+    const span = Math.max(150, n);
+    cx.fillStyle = '#30e1b9';
+    let py = null;
+    hist.forEach((v, i) => {
+      const x = Math.round(i / span * (chart.width - 1)), y = Math.round(76 - v * 74);
+      if (py != null) { const a = Math.min(py, y), b = Math.max(py, y); cx.fillRect(x, a, 1, b - a + 1); } else cx.fillRect(x, y, 1, 1);
+      py = y;
+    });
+  }
+  function drawShares() {
+    const counts = new Array(GENE.length).fill(0);
+    world.beans.forEach((b) => { if (b.alive) counts[geneIndex(b.genome[PRED])]++; });
+    const tot = counts.reduce((a, c) => a + c, 0) || 1;
+    const el = document.getElementById('shares'); el.innerHTML = '';
+    counts.map((c, i) => [c, i]).filter(([c]) => c).sort((a, b) => b[0] - a[0]).forEach(([c, i]) => {
+      const d = document.createElement('div'); d.style.width = (c / tot * 100) + '%'; d.style.background = GENE[i]; el.appendChild(d);
+    });
+  }
+
+  function hud() {
+    const alive = world.beans.filter((b) => b.alive).length;
+    document.getElementById('hday').textContent = world.day;
+    document.getElementById('htick').textContent = world.tick;
+    document.getElementById('hpop').textContent = alive;
+    document.getElementById('hpred').textContent = world.preds.filter((p) => p.alive).length;
+    if (scene === 1) {
+      document.getElementById('day').textContent = world.day;
+      document.getElementById('pop').textContent = alive;
+      document.getElementById('agree').textContent = Math.round(world.consistency(PRED) * 100) + '%';
+    }
+    if (scene === 2) { document.getElementById('msgs').textContent = msgs; document.getElementById('reacts').textContent = reacts; }
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const S = SCENES[scene];
+    if (!paused) acc += dt * S.tps;
+    let stepped = 0;
+    while (acc >= 1) {
+      acc -= 1; const d0 = world.day; world.step(); stepped++;
+      msgs += world.events.filter((e) => e.kind === 'talk').length;
+      reacts += world.events.filter((e) => e.kind === 'warned' || e.kind === 'lured').length;
+      if (world.day !== d0 && scene === 1) { hist.push(world.consistency(PRED)); drawChart(); drawShares(); }
+      if (scene === 0 && R.focus != null && !world.beans.some((b) => b.id === R.focus && b.alive)) pickFocus();
+      if (stepped > 400) break;
+    }
+    const ease = S.tps > 20 ? 1 : acc;
+    R.draw(ease, now / 1000);
+    if (scene === 0 && R.focusPos) {
+      const b = world.beans.find((q) => q.id === R.focus);
+      let m = 'wander';
+      if (b) {
+        if (b.mode === 'flee' || (b.mode === 'home' && b.sit === PRED)) m = 'flee';
+        else if (b.mode === 'carry') m = 'carry';
+        else if (b.mode === 'tree') m = 'tree';
+        else if (b.mode === 'approach' || b.mode === 'flee_heard') m = 'heard';
+      }
+      qs('.rule').forEach((r) => r.classList.toggle('on', r.dataset.m === m));
+      const label = { flee: 'Predator! Running', carry: 'Got fruit, going home', tree: 'Spotted a tree', heard: 'Heard a friend', wander: (b && b.mode === 'home') ? 'Dusk, heading home' : 'Wandering' }[m];
+      const co = document.getElementById('callout');
+      co.textContent = label;
+      co.style.left = (64 + 4 + R.focusPos[0] * 2) + 'px';
+      co.style.top = (200 + 4 + R.focusPos[1] * 2 - 40) + 'px';
+    }
+    hud();
+    requestAnimationFrame(frame);
+  }
+  // fast-forward hook for recording and screenshots: ?scene=2&days=80
+  const q = new URLSearchParams(location.search);
+  setScene(+(q.get('scene') || 1) - 1);
+  const ffDays = +(q.get('days') || 0);
+  for (let d = 0; d < ffDays; d++) { const d0 = world.day; while (world.day === d0) world.step(); if (scene === 1) hist.push(world.consistency(PRED)); }
+  for (let t = 0; t < +(q.get('ticks') || 0); t++) world.step();
+  if (scene === 1) { drawChart(); drawShares(); }
+  if (scene === 0) pickFocus();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

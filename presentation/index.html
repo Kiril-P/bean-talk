@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean Talk · check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=VT323&display=swap">
+<style>
+  /* Presentation type rules (docs/art-style.md §7):
+     - two pixel typefaces, one job each: Jersey 10 = slide titles, wordmark and big numbers; VT323 = every word you read
+       (VT323 runs small, so its sizes are ~1.2× the 48 px minimum; it has one weight, so emphasis is colour, never bold)
+     - on a 1920×1080 slide 1 pt = 2 px: nothing that must be read is under 48 px (24 pt)
+     - at most ~6 lines of text per slide, left-aligned, sentence case
+     - every text colour ≥ 4.5:1 on its background (Resurrect 64 colours)
+     UI chrome is pixel game UI: notched 4 px frames, a 4 px top highlight, tabs for labels, stepped speech-bubble tails. */
+  :root { --ink:#2e222f; --dusk:#3e3546; --line:#625565; --hi:#694f62; --white:#ffffff; --soft:#c7dcd0; --grey:#9babb2;
+          --mint:#30e1b9; --mintdk:#0b8a8f; --fruit:#f79617; --coral:#f68181; --yellow:#f9c22b; --violet:#a884f3; --green:#1ebc73; --black:#1d161e; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--black); overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'VT323', monospace; font-weight: 400; font-synthesis: none; color: var(--white); }
+  * { font-weight: 400 !important; }
+  #stage { width: 1920px; height: 1080px; background: var(--ink); position: relative; transform-origin: center; flex: none; overflow: hidden; }
+  .j { font-family: 'Jersey 10', monospace; letter-spacing: 0.5px; }
+
+  #head { position: absolute; left: 96px; top: 64px; right: 96px; }
+  #title { font-size: 104px; line-height: 1; white-space: nowrap; }
+  #win { position: absolute; background: var(--ink);
+         box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line),
+                     0 -8px 0 0 var(--ink), 0 8px 0 0 var(--ink), -8px 0 0 0 var(--ink), 8px 0 0 0 var(--ink); }
+  #win canvas, .mini canvas { display: block; image-rendering: pixelated; }
+  #panel { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  #hud { position: absolute; left: 96px; top: 876px; display: flex; gap: 48px; font-size: 60px; color: var(--grey); }
+  #hud b { color: var(--white); }
+
+  /* pixel game-UI panel: notched corners from four 4 px side shadows, a highlight row on top, a shade row at the bottom */
+  .card { position: relative; background: var(--dusk); padding: 28px 32px; margin: 4px;
+          --edge: var(--line);
+          box-shadow: 0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), -4px 0 0 0 var(--edge), 4px 0 0 0 var(--edge),
+                      inset 0 4px 0 0 var(--hi), inset 0 -4px 0 0 var(--ink); }
+  .card.hl { --edge: var(--mint); }
+  .card.dark { background: var(--ink); box-shadow: 0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), -4px 0 0 0 var(--edge), 4px 0 0 0 var(--edge), inset 0 4px 0 0 var(--dusk); }
+  .card.tabbed { margin-top: 52px; }
+  .tab { position: absolute; left: 20px; top: -52px; height: 52px; padding: 2px 16px 0; background: var(--edge); color: var(--white); font-size: 48px; line-height: 50px; }
+  .tab.ink { color: var(--ink); }
+  .card.hl .tab { background: var(--mint); color: var(--ink); }
+  .row { display: flex; gap: 24px; }
+  .row > * { flex: 1; }
+
+  /* text */
+  .t { font-size: 60px; line-height: 1; }
+  .t.soft { color: var(--soft); }
+  .t b { color: var(--mint); }
+  .lbl { font-size: 56px; line-height: 1; color: var(--mint); }
+  .lbl.coral { color: var(--coral); } .lbl.yellow { color: var(--yellow); } .lbl.grey { color: var(--grey); }
+  .num { font-size: 136px; line-height: 0.85; }
+
+  /* speech-bubble callouts with a stepped pixel tail */
+  .callout { position: absolute; --c: var(--mint); font-size: 56px; line-height: 1; background: var(--ink); color: var(--white); padding: 8px 16px 4px; white-space: nowrap; transform: translate(-50%, -100%);
+             box-shadow: 0 -4px 0 0 var(--c), 0 4px 0 0 var(--c), -4px 0 0 0 var(--c), 4px 0 0 0 var(--c); }
+  .callout::after { content: ''; position: absolute; left: calc(50% - 2px); top: calc(100% + 4px); width: 4px; height: 4px; background: var(--c);
+             box-shadow: -8px 0 var(--c), -4px 0 var(--c), 4px 0 var(--c), 8px 0 var(--c), -4px 4px var(--c), 0 4px var(--c), 4px 4px var(--c), 0 8px var(--c); }
+  .callout.coral { --c: var(--coral); } .callout.fruit { --c: var(--fruit); } .callout.violet { --c: var(--violet); }
+  .callout.flat::after { display: none; }
+
+  /* rules ladder */
+  .rule { padding: 6px 16px; font-size: 60px; line-height: 1; color: var(--soft); }
+  .rule.on { color: var(--ink); background: var(--mint); }
+
+  /* genome bits */
+  .bits { display: flex; gap: 2px; }
+  .bit { width: 30px; height: 48px; background: var(--ink); border: 4px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 40px; line-height: 1; color: var(--grey); }
+  .bit.on { background: var(--mint); border-color: var(--mint); color: var(--ink); }
+  .grow { display: flex; align-items: center; gap: 10px; padding: 4px; border: 4px solid transparent; }
+  .grow.on { border-color: var(--mint); }
+  .grow .gl { width: 160px; font-size: 56px; line-height: 1; color: var(--grey); }
+  .grow.on .gl { color: var(--white); }
+
+  /* tick steps */
+  .step { padding: 20px 28px; font-size: 68px; line-height: 1; color: var(--grey); }
+  .step.on { --edge: var(--mint); color: var(--mint); }
+
+  /* night ladder */
+  .ladder { display: flex; flex-direction: column; gap: 8px; }
+  .rung { display: flex; align-items: center; gap: 18px; padding: 4px 14px; background: var(--ink); height: 72px; }
+  .rung .rk { width: 64px; font-size: 56px; color: var(--grey); }
+  .rung .tg { margin-left: auto; font-size: 52px; line-height: 1; padding: 6px 12px 2px; color: var(--ink); }
+  .tg.fed { background: var(--green); } .tg.dies { background: var(--coral); } .tg.kid { background: var(--yellow); }
+
+  canvas.sprite { image-rendering: pixelated; display: block; }
+  .bar { height: 40px; }
+  .mini { position: absolute; box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line); }
+
+  /* click-by-click builds: hidden until their step, then a 3-frame pixel pop */
+  .pending { visibility: hidden; }
+  .shown { animation: pop .24s steps(3, end) both; }
+  @keyframes pop { from { transform: translateY(16px); opacity: 0; } }
+
+  /* section progress bar */
+  #progress { position: absolute; left: 96px; right: 96px; top: 980px; height: 60px; display: flex; gap: 12px; }
+  .seg { position: relative; flex: 1; display: flex; align-items: center; padding: 0 18px; font-size: 48px; color: var(--grey); background: var(--dusk);
+         box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line); }
+  .seg.done { color: var(--mint); }
+  .seg.on { background: var(--mint); color: var(--ink); box-shadow: 0 -4px 0 0 var(--mint), 0 4px 0 0 var(--mint), -4px 0 0 0 var(--mint), 4px 0 0 0 var(--mint); }
+  .seg .walker { position: absolute; bottom: 6px; right: 10px; }
+
+  /* payoff banner */
+  .banner { position: absolute; transform: translate(-50%, -50%); padding: 20px 44px 12px; font-size: 112px; line-height: 1; color: var(--ink); background: var(--yellow);
+            box-shadow: 0 -8px 0 0 var(--ink), 0 8px 0 0 var(--ink), -8px 0 0 0 var(--ink), 8px 0 0 0 var(--ink), inset 0 6px 0 0 #fbff86, inset 0 -6px 0 0 #f79617;
+            animation: bannerIn .36s steps(4, end) both; white-space: nowrap; }
+  @keyframes bannerIn { from { transform: translate(-50%, -50%) scale(.4); } }
+  .pulse { animation: pulse .5s steps(2, end) 3; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px var(--yellow); } }
+
+  #wipe { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; pointer-events: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="win"><canvas id="world"></canvas></div>
+  <div id="minis"></div>
+  <div id="overlay"></div>
+  <div id="head"><h1 id="title" class="j"></h1></div>
+  <div id="panel"></div>
+  <div id="hud"></div>
+  <div id="progress"></div>
+  <canvas id="wipe" width="240" height="135"></canvas>
+</div>
+<script src="../mockup/live/sprites/sprites.js"></script>
+<script src="../mockup/live/sim.js"></script>
+<script src="../mockup/live/render.js"></script>
+<script src="notes.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

@@ -11,3 +11,12 @@ __pycache__/
 .idea/
 CLAUDE.md
 .claude/
+
+# mock-up artefacts that are large or regenerable
+mockup/art/compare.png
+mockup/art/bold-flat/
+mockup/art/clay-diorama/
+mockup/art/glow-night/
+mockup/out/*
+!mockup/out/evolve.json
+presentation/out/*.png
