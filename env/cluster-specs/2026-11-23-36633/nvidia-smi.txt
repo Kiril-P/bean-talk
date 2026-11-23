@@ -1,0 +1,3 @@
+No devices were found
+srun: error: haskell: task 0: Exited with exit code 6
+no GPU on this node

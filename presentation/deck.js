@@ -18,7 +18,9 @@
 
   const CAPTURE = q.has('capture');
   const TEAM = [['Ali', 0], ['Declan', 2], ['Javi', 4], ['Kiril', 7], ['Matteo', 9]];   // name, gene colour
-  const SECTIONS = [['Idea', 0, 1], ['Rules', 2, 8], ['Prototype', 9, 10], ['Plan', 11, 12], ['Questions', 13, 14]];
+  const SECTIONS = [['Idea', 0, 1], ['Rules', 2, 8], ['Prototype', 9, 11], ['Plan', 12, 13], ['Questions', 14, 15]];
+  const RES = window.RESULTS || {};   // cluster results, written by analysis/toy_summary.py --js
+  const TS = RES.experiments && RES.experiments.talk && RES.experiments.silent ? RES.experiments : null;   // talk vs silent, else the old laptop numbers
 
   const view = $('world'), vctx = view.getContext('2d');
   const R = new Renderer(document.createElement('canvas'), new World(144, { beans: 60, preds: 5 }));
@@ -160,7 +162,7 @@
         setPanel(['Read', 'Decide', 'Apply', 'Resolve'].map((t, i) => `<div class="card step" id="st${i}"><span class="j" style="font-size:64px">${i + 1}</span>&nbsp;&nbsp;${t}</div>`).join(''));
       },
       frame() { const ph = Math.min(3, Math.floor(acc * 4)); for (let i = 0; i < 4; i++) $('st' + i).classList.toggle('on', i === ph); },
-      hudText: () => `<span>Nobody goes first: <b>1 core = 64 cores</b></span>`,
+      hudText: () => `<span>Nobody goes first: <b>1 core = 2 nodes</b></span>`,
     },
     { // 5 ----------------------------------------------------------- bean rules (camera follows one bean)
       title: 'How a bean picks its move', world: { days: 60, ticks: 10, preds: 4 }, tps: 2.2, focus: true, zoom: 2,
@@ -309,7 +311,7 @@
         setPanel(`<div class="row"><div class="card tabbed" style="padding:24px">${tab('Talk')}<p class="j num" id="a0" style="font-size:104px">0%</p></div>
           <div class="card tabbed" style="padding:24px;--edge:var(--coral)">${tab('Silent', true)}<p class="j num" id="a1" style="font-size:104px">0%</p></div></div>
           <div class="card"><canvas id="race" width="116" height="44" style="width:448px;height:176px;image-rendering:pixelated;display:block"></canvas></div>
-          <div class="card hl tabbed" data-step="1">${tab('8 runs')}<p class="t"><b>59%</b> vs 48%</p></div>`, 1312, TOP, 512);
+          <div class="card hl tabbed" data-step="1">${tab(`${TS ? TS.talk.n : 8} runs`)}<p class="t"><b>${TS ? pct(TS.talk.agree_pred.mean) : '59%'}</b> vs ${TS ? pct(TS.silent.agree_pred.mean) : '48%'}</p></div>`, 1312, TOP, 512);
       },
       stepAll() {
         const d0 = this.worlds[0].day;
@@ -321,9 +323,30 @@
         this.rs.forEach((r, i) => { r.draw(ease, t); const v = this.views[i].getContext('2d'); v.imageSmoothingEnabled = false; v.drawImage(r.canvas, 144, 0, 288, 324, 0, 0, 288, 324); });
         this.worlds.forEach((w, i) => { $('a' + i).textContent = pct(w.consistency(PRED)); });
       },
-      hudText() { return `<span>Day <b>${this.worlds[0].day}</b></span><span>Talking costs lives: <b>48 vs 68</b> beans</span>`; },
+      hudText() { return `<span>Day <b>${this.worlds[0].day}</b></span><span>Talking costs lives: <b>${TS ? Math.round(TS.talk.beans.mean) + ' vs ' + Math.round(TS.silent.beans.mean) : '48 vs 68'}</b> beans</span>`; },
     },
-    { // 12 ---------------------------------------------------------- experiments
+    { // 12 ---------------------------------------------------------- first cluster runs (numbers come from results.js)
+      title: 'First runs on the cluster', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+      enter() {
+        std();
+        const E = RES.experiments || {};
+        const val = (k) => (E[k] ? E[k].intel.mean : 0);
+        const rows = [['talk', 'Talking'], ['silent', 'Silent'], ['mu_low', 'Few mutations'], ['mu_high', 'Many mutations']];
+        const chance = E.talk ? pct(E.talk.intel_day0) : '?';
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Beans that understand each other')}
+          <div class="ladder" style="margin-top:8px">${rows.map(([k, l], i) => `<div class="rung" data-step="${i}" style="height:96px">
+            <span class="t" style="width:400px">${l}</span>
+            <div class="bar" style="width:${Math.round(val(k) * 440)}px;background:${k === 'silent' ? 'var(--coral)' : 'var(--mint)'}"></div>
+            <span class="j" style="font-size:80px;margin-left:auto">${pct(val(k))}</span></div>`).join('')}</div>
+          <p class="t soft" style="margin-top:20px">Day 0, random codes: ${chance}</p></div>`, 32);
+        const n = Object.values(E).reduce((a, e) => a + e.n, 0);
+        const ab = E.talk && E.talk.ablation;
+        setPanel(`<div class="card tabbed">${tab(`${n} runs`)}<p class="t" style="line-height:1.15">Slurm job array<br>12 at a time</p></div>
+          <div class="card hl tabbed" data-step="4">${tab('Scramble test')}<p class="t" style="line-height:1.15">Codes swapped for noise<br><b>${ab ? Math.round(ab.scrambled.beans) : '?'}</b> vs ${ab ? Math.round(ab.real.beans) : '?'} beans</p></div>`);
+      },
+      hudText: () => `<span>Toy model · last 50 of <b>300 days</b> · 12 seeds each</span>`,
+    },
+    { // 13 ---------------------------------------------------------- experiments
       title: 'Four phases, many seeds', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -333,12 +356,12 @@
       },
       hudText: () => `<span>A is the control: <b>vision only</b></span>`,
     },
-    { // 13 ---------------------------------------------------------- HPC
+    { // 14 ---------------------------------------------------------- HPC
       title: 'Split the map, thread the agents', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
       enter() {
         std();
-        setPanel(`<div class="card tabbed">${tab('Beans per rank')}<div id="bars" style="display:flex;flex-direction:column;gap:12px"></div></div>
-          <div class="card" data-step="1"><p class="t" style="line-height:1.15">MPI · OpenMP<br>CUDA · Slurm</p></div>`);
+        setPanel(`<div class="card tabbed">${tab('Beans per process')}<div id="bars" style="display:flex;flex-direction:column;gap:12px"></div></div>
+          <div class="card" data-step="1"><p class="t" style="line-height:1.15">MPI: strips<br>OpenMP: beans<br>CUDA: side test</p></div>`);
         for (let i = 0; i < 4; i++) { const d = document.createElement('div'); d.className = 'callout flat'; d.textContent = 'Rank ' + i; d.style.left = (WIN.x + (i + 0.5) * 144 * 2) + 'px'; d.style.top = (WIN.y + 84) + 'px'; $('overlay').appendChild(d); }
       },
       after() {   // strip borders with dithered halo bands, drawn on the native canvas
@@ -348,9 +371,9 @@
         const mx = Math.max(...counts, 1);
         $('bars').innerHTML = counts.map((n, i) => `<div style="display:flex;align-items:center;gap:16px"><span class="j" style="font-size:56px;width:36px;color:var(--grey)">${i}</span><div class="bar" style="width:${Math.max(6, n / mx * 280)}px;background:${n === mx ? 'var(--coral)' : 'var(--mint)'}"></div><span class="j" style="font-size:56px">${n}</span></div>`).join('');
       },
-      hudText: () => `<span>Test: <b>same output</b> on 1, 64 cores or 2 nodes</span>`,
+      hudText: () => `<span>Test: <b>same output</b> on 1 core or 2 nodes</span>`,
     },
-    { // 14 ---------------------------------------------------------- questions
+    { // 15 ---------------------------------------------------------- questions
       title: 'Four questions for you', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
       enter() {
         std();
@@ -359,7 +382,7 @@
         setPanel(`<div class="card tabbed" data-step="4">${tab('For us')}<p class="t" style="line-height:1.15">Dusk rule?<br>Eavesdropping?<br>Bits per message?</p></div>`);
       },
     },
-    { // 15 ---------------------------------------------------------- thanks
+    { // 16 ---------------------------------------------------------- thanks
       title: '', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
       enter() {
         setWin(96, 54, 3);

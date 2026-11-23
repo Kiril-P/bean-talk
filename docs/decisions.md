@@ -32,6 +32,6 @@ None of these block coding: until answered, the code uses the placeholder (see `
 
 | # | Question | Answer |
 |---|---|---|
-| I1 | SciTech cluster specs: cores per node, RAM, GPU model, partitions, module versions | Run `slurm/00_env_probe.sbatch`; results go in `env/` |
+| I1 | SciTech cluster specs: cores per node, RAM, GPU model, partitions, module versions | Probe job 36633 (`env/cluster-specs/2026-11-23-36633/`): 3 nodes (fortran, haskell, julia), each 2 × AMD EPYC 9755 (256 cores, 512 threads), 400–750 GB RAM, RTX 6000 GPUs (2, 2, 1). Partitions `cpu` (default, 7 days), `gpu` (3 days), `interactive` (8 h); account `students`. No `module` command; system GCC 14.2.0, `mpicc` present, `nvcc` not on the default PATH. |
 | I2 | Repo name, and should commits show only our names as authors? | `bean-talk`; yes, team members only |
 | I3 | Remaining milestone and final submission dates | |

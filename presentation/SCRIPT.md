@@ -7,9 +7,9 @@ About 40 seconds per slide, 10 minutes in total. Press **N** in the deck to open
 | Kiril | 1, 2, 3 |
 | Ali | 4, 5, 6 |
 | Declan | 7, 8, 9 |
-| Javi | 10, 11, 12 |
-| Matteo | 13, 14 |
-| Matteo (everyone) | 15 |
+| Javi | 10, 11, 12, 13 |
+| Matteo | 14, 15 |
+| Matteo (everyone) | 16 |
 
 ## 1. Bean Talk
 
@@ -33,7 +33,7 @@ The world is a grid with three places. The City in the middle is home: beans spa
 
 **Ali** · ~33 s
 
-Each tick has four phases. Read: everyone looks at a frozen snapshot of the last tick. Decide: every agent picks one move and one message, all at the same time. Apply: all moves land together, and ties go to a seeded lottery, never to agent ID. Resolve: pickups, deliveries and catches. Because nobody reads what anyone else is writing, there are no data races, and with seeded randomness one core and sixty-four cores give exactly the same run. That's our correctness test.
+Each tick has four phases. Read: everyone looks at a frozen snapshot of the last tick. Decide: every agent picks one move and one message, all at the same time. Apply: all moves land together, and ties go to a seeded lottery, never to agent ID. Resolve: pickups, deliveries and catches. Because nobody reads what anyone else is writing, there are no data races, and with seeded randomness one core or two full nodes give exactly the same run. That's our correctness test.
 
 ## 5. How a bean picks its move
 
@@ -43,9 +43,9 @@ Bean behaviour is five hand-coded rules, and the first one that matches wins. Pr
 
 ## 6. Four situations, one code each
 
-**Ali** · ~40 s
+**Ali** · ~38 s
 
-This is the part that evolves. Each bean has four eight-bit codes: food, danger, carrying and nothing to say. Every tick it broadcasts the code for its situation. When it hears a code, it matches it to its own closest code, so two beans only understand each other if their codes have drifted together. Kids copy their parent's codes and each bit flips with a one percent chance. A teammate spotted that two codes could end up identical, so a bean's codes must now differ by at least two bits. And the bean's colour is its danger code; that matters later.
+This is the part that evolves. Each bean has four eight-bit codes: food, danger, carrying and nothing to say. Every tick it broadcasts the code for its situation. When it hears a code, it matches it to its own closest code, so two beans only understand each other if their codes have drifted together. Kids copy their parent's codes and each bit flips with a one percent chance. A bean's four codes must differ by at least two bits, so it can't confuse them. And the bean's colour is its danger code; that matters later.
 
 ## 7. Who hears whom
 
@@ -73,29 +73,35 @@ Here's the fun part. Every bean is coloured by its danger code, and we're runnin
 
 ## 11. Talking vs silent
 
-**Javi** · ~28 s
+**Javi** · ~29 s
 
-But is that really language? These are two copies of the same world; on the right the beans can't talk at all. Over eight runs of three hundred days, talking beans reach fifty-nine percent agreement, but silent beans still reach forty-eight, just from genetic drift, because kids copy their parents. And talking populations are smaller: forty-eight beans against sixty-eight. So agreement alone proves nothing, and the silent control is essential.
+But is that really language? These are two copies of the same world; on the right the beans can't talk at all. Over twelve runs of three hundred days on the cluster, talking beans reach fifty-eight percent agreement, but silent beans still reach fifty, just from genetic drift, because kids copy their parents. And talking populations are smaller: fifty-two beans against sixty-five. So agreement alone proves nothing, and the silent control is essential.
 
-## 12. Four phases, many seeds
+## 12. First runs on the cluster
 
-**Javi** · ~30 s
+**Javi** · ~36 s
 
-That's why we run four phases, each over many seeds. A: nobody talks, our control. B: only beans talk. C: only predators talk. D: both talk. We'll measure agreement, whether codes actually carry meaning about the situation, whether listeners react the right way, and an ablation where we scramble messages in a late population to see if survival drops. We'll also sweep message length, range and mutation rate. Matteo will cover the HPC side.
+We then ran the toy on the cluster: a hundred and eight runs as one Slurm job array. The bars show how often two beans understand each other. With random codes it's thirty-one percent. Talking gets seventy-three, silent sixty-nine, so copying parents does most of the work. The mutation rate matters more: eighty-one percent with few mutations, forty-seven with many. Then the key test: we swapped every message for noise in the talking populations, and fewer beans survived in ten of twelve runs. The messages are doing real work.
 
-## 13. Split the map, thread the agents
+## 13. Four phases, many seeds
 
-**Matteo** · ~40 s
+**Javi** · ~16 s
 
-For HPC we cut the map into strips, one per MPI rank, across two nodes. Each tick neighbouring ranks swap a halo of border cells, the green bands, and beans that cross a border migrate. Inside each strip, OpenMP threads split the agents. As a side experiment we port the decide step to a GPU with CUDA, and every run goes through Slurm with job arrays for the seeds. Look at the bars: beans crowd around the City, so those ranks do most of the work. Load imbalance is our expected bottleneck, and profiling will tell us if we're right.
+So we'll run four phases, each over many seeds: nobody talks, only beans, only predators, and both. We'll measure agreement, meaning and usefulness, and repeat the scramble test, then sweep message length, range and mutation rate. Matteo takes the HPC side.
 
-## 14. Four questions for you
+## 14. Split the map, thread the agents
+
+**Matteo** · ~44 s
+
+Now, how we make it fast. We cut the map into strips and give each strip to one MPI process, spread over two nodes. A bean near a border needs to see across it, so every tick neighbours swap a thin copy of their edge cells, the green bands. A bean that walks across a border is handed to the next process. Inside each strip, OpenMP threads share the beans. The bars show the catch: beans crowd around the City, so the middle strips do most of the work. That imbalance is the bottleneck we expect, and profiling will tell us if we're right. CUDA is a side experiment.
+
+## 15. Four questions for you
 
 **Matteo** · ~29 s
 
 We'd love your input on four decisions. One: which ranking should decide who eats first? Two: do hand-coded rules with evolving message codes count as a realistic application? Three: is a two-node map split plus job-array sweeps enough for the multi-node requirement? Four: how much GPU time can we use for the CUDA experiment? We also have a few open questions of our own, like what should send beans home at dusk.
 
-## 15. Thanks!
+## 16. Thanks!
 
 **Matteo (everyone)** · ~5 s
 
