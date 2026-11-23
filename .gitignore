@@ -1,0 +1,13 @@
+build/
+results/runs/
+*.o
+*.out
+*.err
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/
+CLAUDE.md
+.claude/
