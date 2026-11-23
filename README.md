@@ -54,4 +54,7 @@ Follows the professor's milestones: serial baseline through Slurm first, then Op
 | Name | GitHub | Focus |
 |---|---|---|
 | Kiril Petrovski | @Kiril-P | |
-| Ali | | |
+| Ali | @Allaawii | |
+| | @javocruz | |
+| | @Inventure72 | |
+| | @Declamski | |
