@@ -1,103 +1,108 @@
 # Bean Talk check-in: speaker script
 
-About 40 seconds per slide, 10 minutes in total. Press **N** in the deck to open the presenter view with these notes, a timer and the next slide.
+About 35 seconds per slide, under 10 minutes in total. Press **N** in the deck to open the presenter view with these notes, a timer and the next slide.
 
 | Speaker | Slides |
 |---|---|
-| Kiril | 1, 2, 3 |
-| Ali | 4, 5, 6 |
-| Declan | 7, 8, 9 |
-| Javi | 10, 11, 12 |
-| Matteo | 13, 14 |
-| Matteo (everyone) | 15 |
+| Kiril | 1, 2, 3, 4 |
+| Declan | 5, 6, 7, 8 |
+| Javi | 9, 10, 11, 12 |
+| Matteo | 13, 14, 15 |
+| Matteo (everyone) | 16 |
 
 ## 1. Bean Talk
 
-**Kiril** · ~32 s
+**Kiril** · ~41 s
 
-Hi, we're Ali, Declan, Javi, Matteo and Kiril, and this is Bean Talk. What's behind us isn't a video: it's our toy simulation running live. Little beans gather fruit, carry it home and try not to get eaten. Our question is whether a population of these beans can invent a language that nobody designed. In the next ten minutes we'll show you the rules, a first prototype and our HPC plan, and then we'd like your feedback on four decisions.
+Hello everyone! We're Declan, Javi, Matteo and me, Kiril, plus Ali, who couldn't be here today. For this project we wanted to do something a bit more fun than multiplying matrices, and we landed on this: Bean Talk. What you see behind me isn't a video, it's our simulation running live. These little beans collect fruit, bring it home and try not to get eaten. And the question we're asking is: can they invent their own word for danger, one that nobody programmed? Spoiler: to answer that properly, you need a lot of compute. So let me show you the world first.
 
-## 2. Can beans invent a word for danger?
+## 2. A grid with three places
 
-**Kiril** · ~28 s
+**Kiril** · ~41 s
 
-Our main question: does a shared word for danger emerge? Each bean can broadcast a short bit pattern. Over many generations, does the population settle on one pattern that reliably means 'predator'? Our second question is whether talking actually helps them survive, compared with beans that can't talk. The important part is that we never design the words. Behaviour is fixed; only the message codes are inherited and mutate.
+So the world is just a grid with three places. In the middle there's the City, which is home: beans are born there, they drop off their fruit, and nothing can eat them inside. Around it you've got trees full of fruit that refill every night. And on the edge, the Evil Lair, where the predators live. Every tick a bean moves up to five cells, and thirty ticks make a day. And one thing we were strict about: every number you see is a config value, so we can make the world as big as we want without touching the code.
 
-## 3. A grid with three places
+## 3. Everyone moves at once
 
-**Kiril** · ~31 s
+**Kiril** · ~40 s
 
-The world is a grid with three places. The City in the middle is home: beans spawn there, drop fruit into a shared store, and can't be eaten inside. Trees hold fruit and refill every night. The Evil Lair on the edge is where the predators live. Every tick an agent moves up to five cells, and a day is thirty ticks. Food, death and babies only happen at night. Ali will now walk you through one tick.
+Now, this slide is the one that makes the whole thing parallel. A tick has four steps. First, everyone reads a frozen snapshot of the last tick. Then everyone decides their move at the same time. Then all the moves land together, and if two beans want the same fruit, a seeded lottery decides, not whoever happens to go first. Then we resolve pickups and catches. Because nobody reads what anyone else is writing, there are no race conditions. So one core and sixty-four cores have to give exactly the same result, and that's how we'll test our parallel code.
 
-## 4. Everyone moves at once
+## 4. How a bean picks its move
 
-**Ali** · ~33 s
+**Kiril** · ~40 s
 
-Each tick has four phases. Read: everyone looks at a frozen snapshot of the last tick. Decide: every agent picks one move and one message, all at the same time. Apply: all moves land together, and ties go to a seeded lottery, never to agent ID. Resolve: pickups, deliveries and catches. Because nobody reads what anyone else is writing, there are no data races, and with seeded randomness one core and sixty-four cores give exactly the same run. That's our correctness test.
+So how does a bean actually decide what to do? It's five simple rules, checked in order, and the first one that fits wins. See a predator? Run. Carrying fruit? Go home. See a tree? Go to it. Heard something from a friend? React to it. Nothing going on? Just wander around. We're following one bean here, and you can see which rule it's using right now. Beans have no memory, so the only way to know about something out of sight is if someone tells them. The predators are even simpler: chase a bean, or hang around a tree. Declan?
 
-## 5. How a bean picks its move
+## 5. Four situations, one code each
 
-**Ali** · ~32 s
+**Declan** · ~40 s
 
-Bean behaviour is five hand-coded rules, and the first one that matches wins. Predator in sight: run. Carrying fruit: go home. Tree in sight: go to it. Heard a message: react to it. Otherwise: wander. The camera is following one bean, and the highlighted rule is what it's doing right now. Beans have no memory, so hearing is the only way to know what's out of sight. Predators are simpler: chase a bean they see, otherwise patrol a tree.
+Thanks Kiril. This is the bit that actually evolves. Every bean has four little eight-bit codes, one for each situation: I see food, I see danger, I'm carrying, or I've got nothing to say. Each tick it shouts the code for whatever it's doing. When another bean hears it, it compares it to its own codes and picks the closest one. So two beans only understand each other if their codes happen to be similar. Babies copy their parent's codes with the odd bit flipped. And fun detail: the bean's colour is its danger code, so watch the colours.
 
-## 6. Four situations, one code each
+## 6. Who hears whom
 
-**Ali** · ~40 s
+**Declan** · ~39 s
 
-This is the part that evolves. Each bean has four eight-bit codes: food, danger, carrying and nothing to say. Every tick it broadcasts the code for its situation. When it hears a code, it matches it to its own closest code, so two beans only understand each other if their codes have drifted together. Kids copy their parent's codes and each bit flips with a one percent chance. A teammate spotted that two codes could end up identical, so a bean's codes must now differ by at least two bits. And the bean's colour is its danger code; that matters later.
+So who hears whom? Each bean listens to the two closest beans that are talking. The red lines are beans running away because someone warned them, and the green lines are beans heading to food they heard about. But talking isn't free: a bean that talks is easier for predators to spot. At night, the City shares the food out down a ranking, and whoever's at the bottom doesn't eat. And keep this slide in mind, because finding the two closest beans turns out to be our biggest performance problem. I'll come back to it in a second.
 
-## 7. Who hears whom
+## 7. Prototype: talking vs silent
 
-**Declan** · ~28 s
+**Declan** · ~39 s
 
-Who hears whom? Each bean listens to its two closest speakers within range, with ties broken by a seeded hash so nobody has fixed favourites. Red dashed lines are beans running from a warning; green lines are beans walking to food they heard about. Talking isn't free, though: a bean that talks is easier for predators to spot. So there's a real trade-off between warning your friends and staying hidden.
+Before writing any C++, we wanted to check the idea actually works, so we built a quick toy version in Python and JavaScript. Here are two copies of the same world, and on the right the beans can't talk at all. And this surprised us: over eight runs, the talking beans agree on a danger code fifty-nine percent of the time, but the silent ones still get to forty-eight, just because kids copy their parents. So agreement on its own doesn't prove anything. Every experiment needs a silent version next to it, which means even more runs.
 
-## 8. Shared food, hunger from the bottom
+## 8. Twice the beans, 4 times the work
 
-**Declan** · ~30 s
+**Declan** · ~40 s
 
-At night all food is shared. The City ranks the beans that made it home and feeds them one food each from the top down. When the store runs out, everyone below starves, and beans still outside starve too. If food is left over, fed beans have one kid each, again from the top. This panel is the real ranking from last night in the simulation. The predators follow the same rules at their Lair.
+Which brings us to why this needs HPC. We timed the toy on a single core. Every time you double the number of beans, each tick gets about four times slower, because every bean is checking every other bean. That's n squared. And then the science needs lots of runs: four experiment phases, around thirty seeds each, and about ten parameter settings. That's roughly twelve hundred runs. With sixteen hundred beans, one run takes thirty-five minutes, so we're looking at around seven hundred core-hours. So we need two things: big worlds, and lots of runs. Javi will show you how.
 
-## 9. Who eats first?
+## 9. Split the map, thread the agents
 
-**Declan** · ~38 s
+**Javi** · ~40 s
 
-So who eats first? We have three options. Random is our control. Food brought ranks you by how much you carried today. The talk-chain score gives you credit for your own food, plus a shrinking share of food brought by beans you talked to, and by the beans they talked to. Here X brought nothing but talked to Y and Z, so X scores four point one four. Each bean counts once and the chain stops at three hops, so talking to everyone doesn't pay. Which ranking to use is our first question for you.
+Thanks Declan. So here's how we handle big worlds. We cut the map into strips, and each strip goes to its own MPI process, spread over two nodes. A bean can only see and hear so far, so each tick the neighbouring strips just swap a thin border, these green bands, and beans that walk across get handed over. Inside each strip, OpenMP threads split up the beans. And look at the bars on the right: beans crowd around the City, so the middle strips do way more work. We expect that load imbalance to be our second bottleneck.
 
-## 10. Colour is genetics
+## 10. Why these four tools
 
-**Javi** · ~28 s
+**Javi** · ~39 s
 
-Here's the fun part. Every bean is coloured by its danger code, and we're running about three days a second. At the start the field is confetti: every bean has its own code. Watch the chart and the colour bar. As generations pass, one colour takes over. That's the population agreeing on one code for danger. When agreement passes seventy percent, we call it: a language has emerged in this run.
+So why these four tools? MPI, because a really big map won't fit on one node, and only the borders need to talk. OpenMP, because inside a strip every bean decides on its own from the same snapshot, so splitting them over threads is the easiest win. CUDA as a side experiment, because it's the same few rules for thousands of beans, which is exactly what GPUs like, and we'll race it against a full OpenMP node. And Slurm job arrays, because every seed is its own run. Everything gets compared to a plain serial C++ version.
 
-## 11. Talking vs silent
+## 11. Where we are today
 
-**Javi** · ~28 s
+**Javi** · ~36 s
 
-But is that really language? These are two copies of the same world; on the right the beans can't talk at all. Over eight runs of three hundred days, talking beans reach fifty-nine percent agreement, but silent beans still reach forty-eight, just from genetic drift, because kids copy their parents. And talking populations are smaller: forty-eight beans against sixty-eight. So agreement alone proves nothing, and the silent control is essential.
+So, honestly, where are we? On the done side: the full spec and our list of open decisions, the toy model, the repo with config files, CMake and Slurm scripts, and some timing and profiling of the toy. Not done yet: the C++ version, so no OpenMP, MPI or CUDA code yet. On SciTech, our first job is an environment probe that tells us the nodes, cores, GPUs and modules, so we can set up our builds properly. So right now, what actually runs is the toy, on a laptop.
 
-## 12. Four phases, many seeds
+## 12. Where a tick goes
 
-**Javi** · ~30 s
+**Javi** · ~38 s
 
-That's why we run four phases, each over many seeds. A: nobody talks, our control. B: only beans talk. C: only predators talk. D: both talk. We'll measure agreement, whether codes actually carry meaning about the situation, whether listeners react the right way, and an ablation where we scramble messages in a late population to see if survival drops. We'll also sweep message length, range and mutation rate. Matteo will cover the HPC side.
+But we did get some first numbers. We profiled the toy with eight hundred beans, and about seventy percent of every tick goes to one question: who's near me? Listening for the two closest speakers, checking if a predator caught someone, looking for trees. All of that loops over every single bean. So our first optimization is a cell grid: each bean only checks its own cell and the ones around it. We'll measure before and after. What's still missing is the real stuff: C++ timings, speedup and scaling. Matteo will take it from here.
 
-## 13. Split the map, thread the agents
+## 13. Problems so far
+
+**Matteo** · ~37 s
+
+Thanks Javi. We've already hit a few problems. First, a bean could end up with two identical codes, and its whole family inherited the confusion, so now codes have to differ by at least two bits. Second, as Declan showed, codes agree even without talking, so we added the silent control. Third, beans have no memory, so nothing tells them to go home at night, and they starve. The toy cheats with a dusk rule, but we haven't decided that yet. And fourth, the n squared search, which the cell grid should fix.
+
+## 14. Plan to 15 December
 
 **Matteo** · ~40 s
 
-For HPC we cut the map into strips, one per MPI rank, across two nodes. Each tick neighbouring ranks swap a halo of border cells, the green bands, and beans that cross a border migrate. Inside each strip, OpenMP threads split the agents. As a side experiment we port the decide step to a GPU with CUDA, and every run goes through Slurm with job arrays for the seeds. Look at the bars: beans crowd around the City, so those ranks do most of the work. Load imbalance is our expected bottleneck, and profiling will tell us if we're right.
+So here's the plan to get to the fifteenth. This week: the serial C++ version, plus a test that it gives the same output every time. By the first of December: OpenMP and the cell grid, with a first speedup on one node. By the eighth: MPI across two nodes, scaling tests, profiling and the CUDA experiment. And the last week is for running all the experiments, writing the report and recording the video. On the right you can see who owns what: Ali the C++ core, Declan OpenMP, me MPI, Javi the analysis, and Kiril Slurm and CUDA.
 
-## 14. Four questions for you
+## 15. Four questions for you
 
 **Matteo** · ~29 s
 
-We'd love your input on four decisions. One: which ranking should decide who eats first? Two: do hand-coded rules with evolving message codes count as a realistic application? Three: is a two-node map split plus job-array sweeps enough for the multi-node requirement? Four: how much GPU time can we use for the CUDA experiment? We also have a few open questions of our own, like what should send beans home at dusk.
+And we'd really love your feedback on a few things. One: who should eat first: random, whoever brought the most food, or a score that rewards talking? Two: does our model count as a realistic application? Three: is splitting the map over two nodes plus job arrays enough for the multi-node part? Four: how much GPU time can we get for CUDA? And honestly, does this plan look doable by the fifteenth?
 
-## 15. Thanks!
+## 16. Thanks!
 
 **Matteo (everyone)** · ~5 s
 
-That's Bean Talk. Thanks for listening! We're happy to take any questions.
+That's Bean Talk! Thanks for listening, and we're happy to take any questions.
 

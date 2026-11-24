@@ -1,6 +1,6 @@
 # Bean Talk check-in presentation
 
-A 15-slide live deck: every slide is the real toy simulation (`../mockup/live/`) drawn in the Pixel Lab style (`../docs/art-style.md`).
+A 16-slide live deck: every slide is the real toy simulation (`../mockup/live/`) drawn in the Pixel Lab style (`../docs/art-style.md`).
 
 ## Present
 
@@ -20,7 +20,7 @@ The URL keeps the slide number (`index.html#7`). Fonts load from Google Fonts, s
 
 ## Script
 
-`SCRIPT.md` is the speaker script (about 40 s per slide, split across the five of us). It is generated from `notes.js`:
+`SCRIPT.md` is the speaker script (about 35 s per slide, split across the five of us). It is generated from `notes.js`:
 
 ```sh
 node make_script.js
