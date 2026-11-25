@@ -3,7 +3,7 @@ const fs = require('fs');
 global.window = {};
 eval(fs.readFileSync(__dirname + '/notes.js', 'utf8'));
 const N = window.NOTES;
-let md = '# Bean Talk check-in: speaker script\n\nAbout 35 seconds per slide, under 10 minutes in total. Press **N** in the deck to open the presenter view with these notes, a timer and the next slide.\n\n';
+let md = '# Bean Talk: speaker script\n\nAbout 35 seconds per slide, under 10 minutes in total. Press **N** in the deck to open the presenter view with these notes, a timer and the next slide.\n\n';
 const bySpeaker = {};
 N.forEach((n, i) => { (bySpeaker[n.speaker] = bySpeaker[n.speaker] || []).push(i + 1); });
 md += '| Speaker | Slides |\n|---|---|\n' + Object.entries(bySpeaker).map(([s, v]) => `| ${s} | ${v.join(', ')} |`).join('\n') + '\n\n';
