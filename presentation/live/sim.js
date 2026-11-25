@@ -1,4 +1,4 @@
-// Bean Talk toy simulation, browser port of mockup/toy_sim.py.
+// Bean Talk toy simulation for the check-in deck (old pre-25 Nov model; the Python original was removed).
 // Same rules and simplifications; seeded RNG so a run replays the same way.
 (function (global) {
   'use strict';

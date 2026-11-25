@@ -114,7 +114,7 @@
   // Each slide: ≤ ~6 lines of text; data-step="n" reveals an element on the n-th click.
   let world, S, idx = 0, acc = 0, paused = false, build = 0, geneOf = new Map();
 
-  // measured on the toy model, one core (mockup/bench.py, numbers in mockup/bench.txt)
+  // measured on the toy model, one core (numbers in presentation/data/bench.txt, from the old toy model)
   const TICK_MS = [[50, '0.7', 0.67], [100, '1.7', 1.71], [200, '4.8', 4.77], [400, '15', 15.06], [800, '53', 53.43], [1600, '234', 233.89], [3200, '904', 904.34]];
   const PROFILE = [['Listening: 2 closest', 42], ['Catch check', 17], ['Seeing preds, trees', 13], ['Everything else', 28]];
 
