@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bean Talk · check-in</title>
+<title>Bean Talk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=VT323&display=swap">
 <style>
@@ -112,6 +112,16 @@
   @keyframes bannerIn { from { transform: translate(-50%, -50%) scale(.4); } }
   .pulse { animation: pulse .5s steps(2, end) 3; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 8px var(--yellow); } }
+
+  /* status stamps: what exists vs what is only designed (every unbuilt item on a slide carries one) */
+  .nd, .dn, .est, .old { display: inline-block; font-size: 44px; line-height: 1; padding: 6px 12px 2px; color: var(--ink); white-space: nowrap; vertical-align: middle; }
+  .nd { background: var(--coral); } .dn { background: var(--mint); } .est { background: var(--yellow); } .old { background: var(--grey); }
+  .toytag { position: absolute; white-space: nowrap; font-size: 48px; line-height: 1; padding: 6px 14px 2px; background: var(--ink); color: var(--grey);
+            box-shadow: 0 -4px 0 0 var(--line), 0 4px 0 0 var(--line), -4px 0 0 0 var(--line), 4px 0 0 0 var(--line); }
+  .flow { display: flex; align-items: center; gap: 20px; width: 100%; }
+  .flow .card { flex: 1; margin: 0; }
+  .arrow { font-size: 96px; color: var(--mint); line-height: 1; }
+  .bitlbl { font-size: 44px; color: var(--grey); text-align: center; }
 
   #wipe { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; pointer-events: none; }
   .hidden { display: none !important; }

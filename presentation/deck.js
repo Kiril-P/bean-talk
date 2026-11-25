@@ -1,4 +1,5 @@
-// Bean Talk check-in deck: every slide is the live simulation in the Pixel Lab style.
+// Bean Talk deck: the redesigned model (docs/PROJECT.md), drawn over the old toy simulation in the Pixel Lab style.
+// Anything only designed, not built, is stamped on the slide (ND); the background animation is the old toy (toyTag).
 // Keys: → / space / click = next step or slide, ← back, N presenter view, P pause, B black screen.
 // URL: #5 opens slide 5. ?presenter = speaker notes window. ?capture&slide=N = one still for the PDF.
 (async function () {
@@ -18,7 +19,7 @@
 
   const CAPTURE = q.has('capture');
   const TEAM = [['Ali', 0], ['Declan', 2], ['Javi', 4], ['Kiril', 7], ['Matteo', 9]];   // name, gene colour
-  const SECTIONS = [['Model', 1, 5], ['Prototype', 6, 7], ['HPC', 8, 10], ['Progress', 11, 12], ['Plan', 13, 15]];
+  const SECTIONS = [['Model', 1, 6], ['Toy', 7, 8], ['HPC', 9, 11], ['Progress', 12, 13], ['Plan', 14, 15]];
   const RES = window.RESULTS || {};   // toy cluster results, job 36634 (results.js; source summary in data/)
   const TS = RES.experiments && RES.experiments.talk && RES.experiments.silent ? RES.experiments : null;   // talk vs silent, else the old laptop numbers
 
@@ -48,7 +49,14 @@
     view.style.width = NW * k + 'px'; view.style.height = NH * k + 'px';
     vctx.imageSmoothingEnabled = false;
   }
-  const std = (zoom = 1) => setWin(96, TOP, 2, true, zoom);
+  // the animation behind the slides is the old rule-based toy, not the new model: say so on every live slide
+  function toyTag() {
+    if (S && S.dim) return;
+    const d = document.createElement('div'); d.className = 'toytag'; d.textContent = 'Animation: old toy model';
+    d.style.left = (WIN.x + NW * WIN.k - 16) + 'px'; d.style.top = (WIN.y + NH * WIN.k - 16) + 'px'; d.style.transform = 'translate(-100%, -100%)';
+    $('overlay').appendChild(d);
+  }
+  const std = (zoom = 1) => { setWin(96, TOP, 2, true, zoom); toyTag(); };
   const toScreen = (cx, cy) => [WIN.x + ((cx + 0.5) * CELL - CAM.x) * CAM.k, WIN.y + ((cy + 0.5) * CELL - CAM.y) * CAM.k];
   function setPanel(html, x = 1296, y = TOP, w = 528, h = NH * 2) {   // centred against the world window
     const p = $('panel'); p.innerHTML = html || ''; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.width = w + 'px'; p.style.height = h ? h + 'px' : 'auto';
@@ -116,31 +124,37 @@
   // Each slide: ≤ ~6 lines of text; data-step="n" reveals an element on the n-th click.
   let world, S, idx = 0, acc = 0, paused = false, build = 0, geneOf = new Map();
 
-  // measured on the toy model, one core (numbers in presentation/data/bench.txt, from the old toy model)
-  const TICK_MS = [[50, '0.7', 0.67], [100, '1.7', 1.71], [200, '4.8', 4.77], [400, '15', 15.06], [800, '53', 53.43], [1600, '234', 233.89], [3200, '904', 904.34]];
+  // measured on the old toy model, one core (presentation/data/bench.txt)
   const PROFILE = [['Listening: 2 closest', 42], ['Catch check', 17], ['Seeing preds, trees', 13], ['Everything else', 28]];
 
+  // status stamps: everything that only exists on paper is marked on the slide
+  const ND = (t = 'Not built yet') => `<span class="nd">${t}</span>`;
+  const DN = (t = 'Done') => `<span class="dn">${t}</span>`;
+  const EST = (t = 'Estimate') => `<span class="est">${t}</span>`;
+  const OLD = (t = 'Old model') => `<span class="old">${t}</span>`;
+  const bitsN = (n, on = []) => Array.from({ length: n }, (_, i) => `<div class="bit j ${on.includes(i) ? 'on' : ''}" style="width:26px">${on.includes(i) ? 1 : 0}</div>`).join('');
+
   const SLIDES = [
-    { // 1 ----------------------------------------------------------------- title + problem
+    { // 1 ----------------------------------------------------------------- title + question
       title: '', hud: false, world: { days: 60, ticks: 7, preds: 4 }, tps: 2.2,
       enter() {
-        setWin(96, 54, 3);
+        setWin(96, 54, 3); toyTag();
         setPanel(`<div class="card dark hl" style="padding:48px 56px 44px">
           <p class="j" style="font-size:224px;line-height:0.8">Bean Talk</p>
-          <p class="t" style="margin-top:40px">Can beans invent a word for danger nobody designed?</p>
-          <p class="t soft" style="margin-top:16px">And does talking help them survive?</p>
+          <p class="t" style="margin-top:40px">Can agents learn to <b>cooperate</b> by talking?</p>
+          <p class="t soft" style="margin-top:16px">One neural network per bean, as many as the cluster holds</p>
           <div id="team" style="display:flex;justify-content:space-between;margin-top:48px;padding-top:32px;border-top:4px solid var(--line)"></div></div>`, 152, 136, 940, 0);
         TEAM.forEach(([n, g], i) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px';
           d.appendChild(actor(g, [0, 1, 0, 4], 4, 6, i * 0.7)); d.insertAdjacentHTML('beforeend', `<p class="t soft" style="font-size:52px">${n}</p>`); $('team').appendChild(d); });
       },
     },
-    { // 2 ----------------------------------------------------------------- world
-      title: 'A grid with three places', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
+    { // 2 ----------------------------------------------------------------- the world
+      title: 'A small world, on purpose', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
       enter() {
         std();
         const item = (id, name, s) => `<div style="display:flex;align-items:center;gap:24px" data-step="${s}"><div id="${id}" style="flex:none;width:104px;display:flex;justify-content:center"></div><p class="t">${name}</p></div>`;
-        setPanel(`<div class="card" style="display:flex;flex-direction:column;gap:24px">${item('i1', 'City', 0)}${item('i2', 'Trees', 1)}${item('i3', 'Evil Lair', 2)}</div>
-          <div class="card" data-step="3"><p class="t soft"><span class="j" style="font-size:72px;color:var(--white)">5</span> cells a tick<br><span class="j" style="font-size:72px;color:var(--white)">30</span> ticks a day</p></div>`);
+        setPanel(`<div class="card" style="display:flex;flex-direction:column;gap:24px">${item('i1', 'City: 1 cell, safe', 0)}${item('i2', '33 trees × 5 fruit', 1)}${item('i3', 'Lairs on the edge', 2)}</div>
+          <div class="card tabbed" data-step="3">${tab('Derived, not chosen')}<p class="t soft" style="line-height:1.1"><span class="j" style="font-size:72px;color:var(--white)">64</span> × 64 map<br><span class="j" style="font-size:72px;color:var(--white)">26</span> ticks a day</p></div>`);
         fill('i1', spriteEl(R.places.img, R.places.rows[2][0], 2));
         fill('i2', spriteEl(R.props.img, R.props.rows[1][0], 3));
         fill('i3', spriteEl(R.places.img, R.places.rows[2][1], 2));
@@ -148,11 +162,11 @@
         callout('City', cx, cy - 3, '', 44, 0);
         const t = world.trees.slice().sort((a, b) => a[1] - b[1])[3];
         callout('Tree', t[0], t[1] - 2, 'fruit', 44, 1);
-        callout('Evil Lair', P.LAIR.x - 1, P.LAIR.y - 2, 'violet', 44, 2);
+        callout('Lair', P.LAIR.x - 1, P.LAIR.y - 2, 'violet', 44, 2);
       },
-      hudText: () => `<span>Every number is a <b>config value</b> (data/*.ini)</span>`,
+      hudText: () => `<span>Sizes come from formulas</span>${DN('balance.py works')}`,
     },
-    { // 3 ----------------------------------------------------------------- one tick (the algorithm)
+    { // 3 ----------------------------------------------------------------- one tick
       title: 'Everyone moves at once', world: { days: 60, ticks: 8, preds: 4 }, tps: 0.45,
       ease: (a) => Math.min(1, Math.max(0, (a - 0.5) * 4)),
       enter() {
@@ -160,61 +174,57 @@
         setPanel(['Read', 'Decide', 'Apply', 'Resolve'].map((t, i) => `<div class="card step" id="st${i}"><span class="j" style="font-size:64px">${i + 1}</span>&nbsp;&nbsp;${t}</div>`).join(''));
       },
       frame() { const ph = Math.min(3, Math.floor(acc * 4)); for (let i = 0; i < 4; i++) $('st' + i).classList.toggle('on', i === ph); },
-      hudText: () => `<span>Frozen snapshot + seeded RNG: <b>1 core = 2 nodes</b></span>`,
+      hudText: () => `<span>Same result on 1 core or 3 nodes</span>${ND('Test not built')}`,
     },
-    { // 4 ----------------------------------------------------------------- bean rules (camera follows one bean)
-      title: 'How a bean picks its move', world: { days: 60, ticks: 10, preds: 4 }, tps: 2.2, focus: true, zoom: 2,
-      enter() {
-        std(2); R.geneMode = false;
-        const rules = [['flee', 'Predator: run'], ['carry', 'Fruit: go home'], ['tree', 'Tree: go to it'], ['heard', 'Heard a friend'], ['wander', 'Else: wander']];
-        setPanel(`<div class="card tabbed" style="padding:20px">${tab('First match wins')}${rules.map(([m, t], i) => `<div class="rule" data-m="${m}" data-step="${i}">${t}</div>`).join('')}</div>`);
-        this.co = callout('', 0, 0);
-      },
-      frame() {
-        const b = world.beans.find((x) => x.id === R.focus && x.alive);
-        if (!b || !R.focusPos) return;
-        let m = 'wander';
-        if (b.mode === 'flee' || (b.mode === 'home' && b.sit === PRED)) m = 'flee';
-        else if (b.mode === 'carry') m = 'carry'; else if (b.mode === 'tree') m = 'tree'; else if (b.mode === 'approach' || b.mode === 'flee_heard') m = 'heard';
-        document.querySelectorAll('.rule').forEach((r) => r.classList.toggle('on', r.dataset.m === m));
-        follow(this.co, { flee: 'Run!', carry: 'Got fruit', tree: 'A tree!', heard: 'Heard a friend', wander: b.mode === 'home' ? 'Going home' : 'Wandering' }[m]);
-      },
-      hudText: () => `<span>Predators chase, or patrol a tree</span>`,
-    },
-    { // 5 ----------------------------------------------------------------- genome (camera follows one bean)
-      title: 'Four situations, one code each', world: { days: 60, ticks: 10, preds: 4 }, tps: 1.6, focus: true, zoom: 2,
-      enter() {
-        std(2);
-        const names = ['Food', 'Danger', 'Carry', 'Quiet'];
-        setPanel(`<div class="card"><div style="display:flex;align-items:center;gap:24px"><div id="gb" style="flex:none"></div><p class="t" style="font-size:56px">Colour = its <b>danger</b> code</p></div>
-          <div style="margin-top:20px;display:flex;flex-direction:column;gap:6px">${names.map((n, i) => `<div class="grow" id="g${i}" data-step="${i ? 1 : 0}"><p class="gl">${n}</p><div class="bits" id="gb${i}"></div></div>`).join('')}</div></div>`);
-        this.co = callout('', 0, 0); this.last = null;
-      },
-      frame() {
-        const b = world.beans.find((x) => x.id === R.focus && x.alive);
-        if (!b || !R.focusPos) return;
-        if (this.last !== b.id) {
-          this.last = b.id;
-          fill('gb', beanEl(geneIndex(b.genome[PRED]), 0, 0, 6));
-          for (let i = 0; i < 4; i++) $('gb' + i).innerHTML = bitsHTML(b.genome[i]);
-        }
-        for (let i = 0; i < 4; i++) $('g' + i).classList.toggle('on', i === b.sit);
-        follow(this.co, b.sit === FOOD || b.sit === PRED ? 'Says ' + b.genome[b.sit].toString(2).padStart(8, '0') : 'Quiet');
-      },
-      hudText: () => `<span>Kids copy the codes, <b>1% of bits flip</b></span>`,
-    },
-    { // 6 ----------------------------------------------------------------- hearing
-      title: 'Who hears whom', world: { days: 130, ticks: 6, preds: 4 }, tps: 2.2, hear: true,
+    { // 4 ----------------------------------------------------------------- the brain
+      title: 'A brain for every bean', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        setPanel(`<div class="card hl"><p class="t">Each bean hears the <b>2 closest</b> speakers.</p></div>
-          <div class="card" data-step="1"><p class="t"><span style="color:var(--coral)">- -</span> heard danger<br><span style="color:var(--mint)">- -</span> heard food</p></div>
-          <div class="card tabbed" data-step="2">${tab('Night')}<p class="t soft">Fed down a ranking; the bottom starves</p></div>`);
+        overlayBox(`<div class="flow">
+            <div class="card dark tabbed" data-step="0">${tab('Sees')}<p class="t" style="line-height:1.15;font-size:52px">3 trees<br>3 predators<br>3 beans<br>+ what they say</p></div>
+            <span class="arrow" data-step="1">›</span>
+            <div class="card dark hl tabbed" data-step="1">${tab('Network')}<p class="t" style="line-height:1.15">Its own<br>weights<br><b>+ memory</b></p></div>
+            <span class="arrow" data-step="2">›</span>
+            <div class="card dark tabbed" data-step="2">${tab('Does')}<p class="t" style="line-height:1.15">Go home<br>Stay<br>Go to #ID<br><b>+ says 13 bits</b></p></div></div>`, 24);
+        setPanel(`<div class="card tabbed" data-step="3">${tab('Every tick')}<p class="t" style="line-height:1.1">1 action<br>1 signal<br>No fixed rules</p></div>
+          <div class="card" data-step="3"><p class="t soft" style="line-height:1.1">35,546 weights<br>per bean</p></div>`);
       },
-      hudText: () => `<span>Finding the 2 closest is a <b>neighbour search</b></span>`,
+      hudText: () => `<span>Memory turns talk into <b>coordination</b></span>${ND()}`,
     },
-    { // 7 ----------------------------------------------------------------- prototype: talking vs silent (a live race)
-      title: 'Prototype: talking vs silent', tps: 60, ab: true, capDays: 110,
+    { // 5 ----------------------------------------------------------------- IDs and messages
+      title: 'Everything has an ID', world: { days: 130, ticks: 6, preds: 4 }, tps: 2.2, hear: true,
+      enter() {
+        std();
+        setPanel(`<div class="card tabbed">${tab('A 13-bit message')}<div class="bits">${bitsN(13, [0, 4, 8])}</div>
+            <div style="display:flex;margin-top:8px"><span class="bitlbl" style="width:28px">T</span><span class="bitlbl" style="width:252px">ID</span><span class="bitlbl" style="width:112px">spare</span></div>
+            <p class="t soft" style="margin-top:12px;line-height:1.1">Big enough to name<br>any tree or bean</p></div>
+          <div class="card hl" data-step="1"><p class="t" style="line-height:1.1">Hear the <b>3 nearest</b>,<br>City included.<br>Meaning is learned</p></div>`);
+      },
+      hudText: () => `<span>“Everyone to tree 17” is <b>sayable</b></span>${ND()}`,
+    },
+    { // 6 ----------------------------------------------------------------- learning at night
+      title: 'Learning happens at night', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+      enter() {
+        std();
+        const rows = [['1', 'Feed', 'Random order; the rest starve', 'fed'], ['2', 'Train', 'Each bean, its own day, PPO', 'kid'], ['3', 'Kids', 'Extra food: exact copies', 'kid']];
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Every night in the City')}<div class="ladder" style="margin-top:8px">
+          ${rows.map(([n, a, d], i) => `<div class="rung" data-step="${i}" style="height:96px"><span class="j rk" style="font-size:72px;color:var(--yellow)">${n}</span><span class="t" style="width:200px">${a}</span><span class="t soft">${d}</span></div>`).join('')}</div></div>`, 32);
+        setPanel(`<div class="card tabbed" data-step="3">${tab('Reward')}<p class="t" style="line-height:1.15">+0.5 pick a fruit<br>+0.5 bring it home<br>−0.5 lose it at dusk</p></div>
+          <div class="card hl tabbed" data-step="4">${tab('Teamwork')}<p class="t" style="line-height:1.1">Half mine,<br>half the colony's.<br>Talk alone earns 0</p></div>`);
+      },
+      hudText: () => `<span>By day networks <b>run</b>; at night they <b>learn</b></span>${ND()}`,
+    },
+    { // 7 ----------------------------------------------------------------- predators
+      title: 'Predators never change', world: { days: 60, ticks: 9, preds: 6 }, tps: 2.2,
+      enter() {
+        std();
+        setPanel(`<div class="card tabbed">${tab('Fixed rules')}<p class="t" style="line-height:1.15">Chase the <b>loneliest</b><br>Else circle a tree<br>Faster, same sight</p></div>
+          <div class="card tabbed" data-step="1" style="--edge:var(--coral)">${tab('One catch', true)}<p class="t" style="line-height:1.1">Then eats for<br>2 ticks: the group<br>can run</p></div>`);
+      },
+      hudText: () => `<span>The pressure stays fixed; only <b>beans</b> learn</span>${ND()}`,
+    },
+    { // 8 ----------------------------------------------------------------- old toy: talking vs silent (a live race)
+      title: 'Old toy: talking vs silent', tps: 60, ab: true, capDays: 110,
       enter() {
         setWin(96, TOP, 2, false);
         this.worlds = [makeWorld({ days: 0 }), makeWorld({ days: 0, talk: false })];
@@ -227,7 +237,7 @@
         setPanel(`<div class="row"><div class="card tabbed" style="padding:24px">${tab('Talk')}<p class="j num" id="a0" style="font-size:104px">0%</p></div>
           <div class="card tabbed" style="padding:24px;--edge:var(--coral)">${tab('Silent', true)}<p class="j num" id="a1" style="font-size:104px">0%</p></div></div>
           <div class="card"><canvas id="race" width="116" height="44" style="width:448px;height:176px;image-rendering:pixelated;display:block"></canvas></div>
-          <div class="card hl tabbed" data-step="1">${tab(`${TS ? TS.talk.n : 8} runs`)}<p class="t"><b>${TS ? pct(TS.talk.agree_pred.mean) : '59%'}</b> vs ${TS ? pct(TS.silent.agree_pred.mean) : '48%'}</p></div>`, 1312, TOP, 512);
+          <div class="card hl tabbed" data-step="1">${tab(`${TS ? TS.talk.n : 8} runs, SciTech`)}<p class="t" style="line-height:1.1"><b>${TS ? pct(TS.talk.agree_pred.mean) : '59%'}</b> vs ${TS ? pct(TS.silent.agree_pred.mean) : '48%'} agree<br>Drift does it too</p></div>`, 1312, TOP, 512);
       },
       stepAll() {
         const d0 = this.worlds[0].day;
@@ -239,125 +249,107 @@
         this.rs.forEach((r, i) => { r.draw(ease, t); const v = this.views[i].getContext('2d'); v.imageSmoothingEnabled = false; v.drawImage(r.canvas, 144, 0, 288, 324, 0, 0, 288, 324); });
         this.worlds.forEach((w, i) => { $('a' + i).textContent = pct(w.consistency(PRED)); });
       },
-      hudText() { return `<span>Day <b>${this.worlds[0].day}</b></span><span>Talking costs lives: <b>${TS ? Math.round(TS.talk.beans.mean) + ' vs ' + Math.round(TS.silent.beans.mean) : '48 vs 68'}</b> beans</span>`; },
+      hudText() { return `${OLD()}<span>Talking cost lives: <b>${TS ? Math.round(TS.talk.beans.mean) + ' vs ' + Math.round(TS.silent.beans.mean) : '48 vs 68'}</b> beans</span>`; },
     },
-    { // 8 ----------------------------------------------------------------- first cluster runs (numbers come from results.js)
-      title: 'First runs on the cluster', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+    { // 9 ----------------------------------------------------------------- first cluster runs (numbers come from results.js)
+      title: 'Why we changed the question', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
         const E = RES.experiments || {};
         const val = (k) => (E[k] ? E[k].intel.mean : 0);
         const rows = [['talk', 'Talking'], ['silent', 'Silent'], ['mu_low', 'Few mutations'], ['mu_high', 'Many mutations']];
         const chance = E.talk ? pct(E.talk.intel_day0) : '?';
-        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Beans that understand each other')}
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Old toy on SciTech: beans that understand each other')}
           <div class="ladder" style="margin-top:8px">${rows.map(([k, l], i) => `<div class="rung" data-step="${i}" style="height:96px">
             <span class="t" style="width:400px">${l}</span>
             <div class="bar" style="width:${Math.round(val(k) * 440)}px;background:${k === 'silent' ? 'var(--coral)' : 'var(--mint)'}"></div>
             <span class="j" style="font-size:80px;margin-left:auto">${pct(val(k))}</span></div>`).join('')}</div>
           <p class="t soft" style="margin-top:20px">Day 0, random codes: ${chance}</p></div>`, 32);
-        const n = Object.values(E).reduce((a, e) => a + e.n, 0);
-        const ab = E.talk && E.talk.ablation;
-        setPanel(`<div class="card tabbed">${tab(`${n} runs`)}<p class="t" style="line-height:1.15">Slurm job array<br>12 at a time</p></div>
-          <div class="card hl tabbed" data-step="4">${tab('Scramble test')}<p class="t" style="line-height:1.15">Codes swapped for noise<br><b>${ab ? Math.round(ab.scrambled.beans) : '?'}</b> vs ${ab ? Math.round(ab.real.beans) : '?'} beans</p></div>`);
+        setPanel(`<div class="card tabbed">${tab(`${Object.values(E).reduce((a, e) => a + e.n, 0)} runs`)}<p class="t" style="line-height:1.15">Slurm job array<br>12 at a time</p><p style="margin-top:12px">${DN()}</p></div>
+          <div class="card hl tabbed" data-step="4">${tab('Lesson')}<p class="t" style="line-height:1.1">Fixed rules can't<br>use what they hear.<br><b>So: learning beans</b></p></div>`);
       },
-      hudText: () => `<span>Toy model · last 50 of <b>300 days</b> · 12 seeds each</span>`,
+      hudText: () => `${OLD()}<span>Last 50 of <b>300 days</b> · 12 seeds each</span>`,
     },
-    { // 9 ----------------------------------------------------------------- workload: why HPC (measured)
-      title: 'Twice the beans, 4 times the work', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+    { // 10 ---------------------------------------------------------------- why HPC
+      title: 'Why this needs a cluster', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        const mx = TICK_MS[TICK_MS.length - 1][2];
-        const bars = TICK_MS.map(([n, lab, v]) => `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:124px;gap:8px">
-            <span class="j" style="font-size:56px;line-height:1">${lab}</span>
-            <div style="width:88px;height:${Math.max(4, Math.round(v / mx * 300))}px;background:${n >= 1600 ? 'var(--coral)' : 'var(--mint)'}"></div>
-            <span class="t soft" style="font-size:52px">${n}</span></div>`).join('');
-        overlayBox(`<p class="lbl">Measured: ms per tick, toy model, 1 core</p>
-          <div style="display:flex;align-items:flex-end;gap:24px;height:420px">${bars}</div>
-          <p class="t soft" style="font-size:52px">beans in the world</p>`);
-        setPanel(`<div class="card tabbed" data-step="1">${tab('Runs needed')}<p class="t" style="line-height:1.1">4 phases<br>× 30 seeds<br>× 10 sweeps<br><b>≈ 1,200 runs</b></p></div>
-          <div class="card tabbed" data-step="2">${tab('At 1,600 beans')}<p class="t" style="line-height:1.1">35 min a run<br><b>≈ 700 core-h</b></p></div>`);
+        const rows = [['1', '165', '26'], ['16', '2,610', '103'], ['256', '41,795', '410']];
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Same density, bigger world')}
+          <div class="ladder" style="margin-top:8px"><div class="rung" style="height:72px;background:none"><span class="t soft" style="width:240px">Scale</span><span class="t soft" style="width:340px">Beans (max)</span><span class="t soft">Ticks a day</span></div>
+          ${rows.map(([a, b, c], i) => `<div class="rung" data-step="${i}" style="height:96px"><span class="j" style="width:240px;font-size:80px">×${a}</span><span class="j" style="width:340px;font-size:80px;color:var(--mint)">${b}</span><span class="j" style="font-size:80px">${c}</span></div>`).join('')}</div>
+          <p class="t soft" style="margin-top:16px">From balance.py ${DN('Computed')}</p></div>`, 32);
+        setPanel(`<div class="card tabbed" data-step="3">${tab('Per bean, per tick')}<p class="t" style="line-height:1.1">~70,000 flops to act<br>Several × that<br>to train at night</p><p style="margin-top:12px">${EST()}</p></div>
+          <div class="card tabbed" data-step="4">${tab('Runs needed')}<p class="t" style="line-height:1.1">5 experiments<br>× 30 seeds<br>+ scaling runs</p></div>`);
       },
-      hudText: () => `<span>Two needs: <b>big worlds</b> and <b>many runs</b></span>`,
+      hudText: () => `<span>Many brains, long days, <b>many runs</b></span>`,
     },
-    { // 10 ---------------------------------------------------------------- design: MPI strips + OpenMP
-      title: 'Split the map, thread the agents', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
+    { // 11 ---------------------------------------------------------------- how we split the work
+      title: 'How we split the work', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        setPanel(`<div class="card tabbed">${tab('Beans per rank')}<div id="bars" style="display:flex;flex-direction:column;gap:12px"></div></div>
-          <div class="card tabbed" data-step="1">${tab('Each tick')}<p class="t" style="line-height:1.1">Swap a halo<br>Migrate beans<br>Threads in a strip</p></div>`);
-        for (let i = 0; i < 4; i++) { const d = document.createElement('div'); d.className = 'callout flat'; d.textContent = 'Rank ' + i; d.style.left = (WIN.x + (i + 0.5) * 144 * 2) + 'px'; d.style.top = (WIN.y + 84) + 'px'; $('overlay').appendChild(d); }
+        const tools = [['MPI', 'Beans split by ID<br>over ranks, nodes'], ['OpenMP', 'Threads over beans:<br>sense, act, move'], ['CUDA', 'Our own kernel:<br>every brain at once'], ['LibTorch', 'Night training,<br>chunks of 32 beans']];
+        overlayBox(tools.map(([n, why], i) => `<div class="card dark" data-step="${i}" style="margin:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 32px"><p class="j" style="font-size:96px;line-height:0.8;color:var(--mint)">${n}</p><p class="t">${why}</p></div>`).join(''), 32, true);
+        setPanel(`<div class="card tabbed" data-step="4">${tab('Then')}<p class="t" style="line-height:1.1">Map strips with<br>halo exchange,<br>as in Practice 2</p></div>
+          <div class="card tabbed" data-step="4">${tab('Baseline')}<p class="t" style="line-height:1.1">Serial C++, 1 rank,<br>1 thread: the<br>bit-for-bit reference</p></div>`);
       },
-      after() {   // strip borders with dithered halo bands, drawn on the native canvas
-        const x = R.ctx; x.fillStyle = '#30e1b9';
-        for (let k = 1; k < 4; k++) { const bx = k * 144; for (let y = 0; y < NH; y++) for (let dx = -6; dx < 6; dx++) if (((bx + dx + y) & 1) === 0 && (Math.abs(dx) > 3 || y % 4 < 2)) x.fillRect(bx + dx, y, 1, 1); }
-        const counts = [0, 0, 0, 0]; aliveBeans(world).forEach((b) => counts[Math.min(3, Math.floor(b.x * CELL / 144))]++);
-        const mx = Math.max(...counts, 1);
-        $('bars').innerHTML = counts.map((n, i) => `<div style="display:flex;align-items:center;gap:16px"><span class="j" style="font-size:56px;width:36px;color:var(--grey)">${i}</span><div class="bar" style="width:${Math.max(6, n / mx * 280)}px;background:${n === mx ? 'var(--coral)' : 'var(--mint)'}"></div><span class="j" style="font-size:56px">${n}</span></div>`).join('');
-      },
-      hudText: () => `<span>Beans crowd the City: <b>load imbalance</b></span>`,
+      hudText: () => `<span>Every network is separate: <b>nothing to lock</b></span>${ND('None built yet')}`,
     },
-    { // 11 ---------------------------------------------------------------- why these technologies
-      title: 'Why these four tools', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+    { // 12 ---------------------------------------------------------------- the cluster
+      title: 'The cluster we have', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        const tools = [['MPI', 'Big maps over<br>2 nodes'], ['OpenMP', 'Agents in a strip<br>share memory'], ['CUDA', 'Same rules for<br>1000s of agents'], ['Slurm', 'Job arrays:<br>1 task per seed']];
-        overlayBox(tools.map(([n, why], i) => `<div class="card dark" data-step="${i}" style="margin:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px 36px"><p class="j" style="font-size:104px;line-height:0.8;color:var(--mint)">${n}</p><p class="t">${why}</p></div>`).join(''), 32, true);
-        setPanel(`<div class="card tabbed" data-step="4">${tab('Baseline')}<p class="t" style="line-height:1.1">Serial C++<br>1 rank<br>1 thread</p></div>
-          <div class="card tabbed" data-step="4">${tab('Side test', true)}<p class="t soft" style="line-height:1.1">CUDA vs a full OpenMP node</p></div>`);
+        const nodes = [['fortran', '756 GB', '2 GPUs'], ['haskell', '406 GB', '2 GPUs'], ['julia', '515 GB', '1 GPU']];
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('SciTech, from our probe job')}<div class="ladder" style="margin-top:8px">
+          ${nodes.map(([n, m, g], i) => `<div class="rung" data-step="${i}" style="height:96px"><span class="t" style="width:230px">${n}</span><span class="t soft" style="width:300px;white-space:nowrap">256 cores</span><span class="t soft" style="width:180px">${m}</span><span class="t soft" style="white-space:nowrap">${g}</span></div>`).join('')}</div>
+          <p class="t soft" style="margin-top:16px">AMD EPYC 9755 · RTX 6000 ${DN('Probed')}</p></div>`, 32);
+        setPanel(`<div class="card tabbed" data-step="3">${tab('Ran on it')}<p class="t" style="line-height:1.1">Env probe<br>108-run toy array</p><p style="margin-top:12px">${DN()}</p></div>
+          <div class="card tabbed" data-step="4" style="--edge:var(--coral)">${tab('Next on it', true)}<p class="t" style="line-height:1.1">LibTorch test job<br>Pin modules</p><p style="margin-top:12px">${ND('Not done')}</p></div>`);
       },
-      hudText: () => `<span>No races to lock: agents read a <b>frozen snapshot</b></span>`,
+      hudText: () => `<span>768 cores across <b>3 nodes</b></span>`,
     },
-    { // 12 ---------------------------------------------------------------- status: what exists and what has run
-      title: 'Where we are today', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
-      enter() {
-        std();
-        overlayBox(`<div class="card dark hl tabbed" style="margin:52px 0 0">${tab('Done')}<p class="t" style="line-height:1.15">Spec, decisions<br>Toy model, Py + JS<br>Repo, config, CMake<br>Toy: 108 runs on SciTech</p></div>
-          <div class="card dark tabbed" data-step="1" style="margin:52px 0 0;--edge:var(--coral)">${tab('Not yet', true)}<p class="t" style="line-height:1.15">C++ serial baseline<br>OpenMP<br>MPI<br>CUDA</p></div>`, 32, true);
-        setPanel(`<div class="card tabbed" data-step="2" style="--edge:var(--yellow)">${tab('SciTech', true)}<p class="t" style="line-height:1.1">Env probe: done<br>3 nodes<br>2 × 128 cores<br>RTX 6000 GPUs</p></div>
-          <div class="card" data-step="2"><p class="t soft" style="line-height:1.1">Job array:<br>12 tasks at a time</p></div>`);
-      },
-      hudText: () => `<span>Runs today: <b>the toy, on SciTech</b></span>`,
-    },
-    { // 13 ---------------------------------------------------------------- first measurements: profile
-      title: 'Where a tick goes', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+    { // 13 ---------------------------------------------------------------- first measurements: toy profile
+      title: 'First measurement: toy profile', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
         const rows = PROFILE.map(([n, v], i) => `<div style="display:flex;align-items:center;gap:24px;width:100%">
             <p class="t" style="width:520px;font-size:56px;${i === 3 ? 'color:var(--grey)' : ''}">${n}</p>
             <div style="width:${Math.round(v / 42 * 360)}px;height:52px;background:${i === 3 ? 'var(--line)' : i === 0 ? 'var(--coral)' : 'var(--mint)'}"></div>
             <span class="j" style="font-size:64px;line-height:1">${v}%</span></div>`).join('');
-        overlayBox(`<p class="lbl" style="align-self:flex-start">Profile: 800 beans, toy, 1 core</p>${rows}
+        overlayBox(`<p class="lbl" style="align-self:flex-start">Profile: 800 beans, old toy, 1 core</p>${rows}
           <p class="t" data-step="1" style="align-self:flex-start;color:var(--yellow)">~70% is “who is near me?”</p>`);
-        setPanel(`<div class="card hl tabbed" data-step="2">${tab('Fix 1')}<p class="t" style="line-height:1.1">Cell grid: check<br>9 cells, not<br>every bean</p></div>
-          <div class="card tabbed" data-step="3" style="--edge:var(--coral)">${tab('Still missing', true)}<p class="t" style="line-height:1.1">C++ timings<br>Speedup, scaling</p></div>`);
+        setPanel(`<div class="card hl tabbed" data-step="2">${tab('Fix')}<p class="t" style="line-height:1.1">Cell grid: check<br>9 cells, not<br>every bean</p><p style="margin-top:12px">${ND()}</p></div>
+          <div class="card tabbed" data-step="3" style="--edge:var(--coral)">${tab('Still missing', true)}<p class="t" style="line-height:1.1">Any C++ timing,<br>speedup, scaling</p></div>`);
       },
-      hudText: () => `<span>Next to measure: <b>load imbalance</b> per rank</span>`,
+      hudText: () => `${OLD('Old toy')}<span>Twice the beans: <b>4×</b> the work (n²)</span>`,
     },
-    { // 14 ---------------------------------------------------------------- problems so far
-      title: 'Problems so far', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+    { // 14 ---------------------------------------------------------------- status
+      title: 'Where we are today', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        const ps = [['Twin codes', 'Two codes could<br>match: now 2+ bits'], ['Drift', 'Silent beans agree<br>too: control run'], ['No memory', 'Out at night =<br>starve: dusk rule?'], ['n² search', 'Every bean scans<br>all: cell grid']];
-        overlayBox(ps.map(([t, d], i) => `<div class="card dark tabbed" data-step="${i}" style="margin:52px 0 0;--edge:var(--coral)">${tab(`${i + 1} · ${t}`, true)}<p class="t" style="margin-top:4px;line-height:1.1">${d}</p></div>`).join(''), 32, true);
-        setPanel(`<div class="card tabbed" data-step="4">${tab('Still open')}<p class="t" style="line-height:1.15">Dusk rule?<br>Eavesdropping?<br>Bits per message?</p></div>`);
+        overlayBox(`<div class="card dark hl tabbed" style="margin:52px 0 0">${tab('Done')}<p class="t" style="line-height:1.15">Full design + rules<br>Balance calculator<br>Configs, repo layout<br>Cluster probe<br>Old toy on SciTech</p></div>
+          <div class="card dark tabbed" data-step="1" style="margin:52px 0 0;--edge:var(--coral)">${tab('Not built yet', true)}<p class="t" style="line-height:1.15">Bean network + PPO<br>Serial C++<br>OpenMP · MPI<br>CUDA kernel<br>Any experiment</p></div>`, 32, true);
+        setPanel(`<div class="card tabbed" data-step="2">${tab('Design docs')}<p class="t" style="line-height:1.1">Project<br>Implementation<br>Balancing<br>What can change</p></div>
+          <div class="card" data-step="2"><p class="t soft" style="line-height:1.1">Same spec for<br>all five of us</p></div>`);
       },
-      hudText: () => `<span>All found by the toy, <b>before any C++</b></span>`,
+      hudText: () => `<span>Design is <b>done</b>; code starts now</span>`,
     },
     { // 15 ---------------------------------------------------------------- plan + who does what
       title: 'Plan to 15 December', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        const plan = [['24 Nov', 'Serial C++, same-output test'], ['1 Dec', 'OpenMP + cell grid, 1 node'], ['8 Dec', 'MPI 2 nodes, scaling, CUDA'], ['15 Dec', 'Seed sweeps, report, video']];
-        overlayBox(plan.map(([d, t], i) => `<div class="card dark" data-step="${i}" style="margin:0;width:100%;display:flex;align-items:center;gap:32px;padding:20px 32px"><p class="j" style="width:200px;font-size:72px;line-height:1;color:var(--yellow)">${d}</p><p class="t">${t}</p></div>`).join(''));
-        setPanel(`<div class="card tabbed" data-step="4">${tab('Who owns it')}<p class="t" style="line-height:1.15">Ali · C++ core<br>Declan · OpenMP<br>Matteo · MPI<br>Javi · analysis<br>Kiril · Slurm, CUDA</p></div>`);
+        const plan = [['27 Nov', 'LibTorch test, prototype', 'All'], ['1 Dec', 'Serial C++ + training', 'Ali'], ['4 Dec', 'OpenMP + cell grid', 'Declan'], ['8 Dec', 'MPI, 1 vs 2 nodes', 'Matteo'], ['10 Dec', 'CUDA kernel', 'Kiril'], ['12 Dec', 'Experiments', 'Javi']];
+        overlayBox(plan.map(([d, t, o], i) => `<div class="card dark" data-step="${Math.min(i, 5)}" style="margin:0;width:100%;display:flex;align-items:center;gap:24px;padding:4px 24px"><p class="j" style="width:170px;font-size:60px;line-height:1;color:var(--yellow)">${d}</p><p class="t" style="flex:1;font-size:56px">${t}</p><p class="t soft" style="width:150px;font-size:56px">${o}</p></div>`).join(''), 16);
+        setPanel(`<div class="card tabbed" data-step="5">${tab('15 Dec')}<p class="t" style="line-height:1.1">Report, slides,<br>video, EuroHPC</p></div>
+          <div class="card" data-step="5"><p class="t soft" style="line-height:1.1">None started</p><p style="margin-top:12px">${ND('Not done')}</p></div>`);
       },
       hudText: () => `<span>Each step is <b>measured</b> against the serial baseline</span>`,
     },
-    { // 16 ---------------------------------------------------------------- questions
-      title: 'Four questions for you', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
+    { // 16 ---------------------------------------------------------------- open questions
+      title: 'Still open', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
       enter() {
         std();
-        const qs = [['Ranking', 'Random, food or talk chain?'], ['The model', 'Do evolving codes count?'], ['Multi-node', 'Is 2 nodes plus job arrays enough?'], ['GPU', 'How much GPU time?']];
+        const qs = [['The model', 'Is a network per bean OK?'], ['The brief', 'Final requirements?'], ['LibTorch', 'Will it run on SciTech?'], ['Predators', 'Eat for 1 tick or 2?']];
         overlayBox(qs.map(([t, qq], i) => `<div class="card dark tabbed" data-step="${i}" style="margin:52px 0 0;--edge:var(--yellow)">${tab(`${i + 1} · ${t}`, true)}<p class="t" style="margin-top:4px">${qq}</p></div>`).join(''), 32, true);
         setPanel(`<div class="card hl tabbed" data-step="4">${tab('And')}<p class="t" style="line-height:1.15">Is this plan<br>enough for<br>15 December?</p></div>`);
       },

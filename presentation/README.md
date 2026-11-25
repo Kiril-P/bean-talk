@@ -1,8 +1,10 @@
 # Bean Talk check-in presentation
 
-**A separate, self-contained project inside the repo.** Nothing here is part of the simulation, and nothing in the simulation depends on it. It shows the **old model** from before the 25 Nov redesign (fixed rules, Hamming codes), so don't use it as a reference for the simulation; that lives in `../docs/`.
+**A separate, self-contained project inside the repo.** Nothing here is part of the simulation, and nothing in the simulation depends on it.
 
-A 16-slide live deck: every slide runs a small toy simulation in the browser (`live/`), drawn in the Pixel Lab style (`art-style.md`).
+The slides present the **redesigned model** (25 Nov, `../docs/PROJECT.md`). Rules for keeping it honest: anything only designed carries a red **Not built yet** stamp, toy results carry a grey **Old model** stamp, estimates a yellow one, and every live background says **Animation: old toy model**, because the animation is still the old rule-based toy (`live/sim.js`), not the new model. When something gets built, remove its stamp in `deck.js` and the "not built yet" line in `notes.js`.
+
+A 17-slide live deck drawn in the Pixel Lab style (`art-style.md`), with the old toy simulation running in the background (`live/`).
 
 ## Layout
 
