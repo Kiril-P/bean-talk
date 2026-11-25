@@ -2,59 +2,70 @@
 
 An HPC agent simulation for the High Performance Computing course (IE University).
 
-Beans gather fruit on a grid and bring it to a shared City while predators hunt them. Each agent carries an inherited, mutating genome that decides which bit-message it sends in each situation. We test whether a shared signalling language emerges, and whether it changes survival compared with a no-communication control.
+**Can agents learn to cooperate via communication?** Beans gather fruit from a few trees and bring it to a shared City, while scripted predators hunt them. Every bean is driven by its own recurrent neural network. Each tick it picks one action (go home, stay, or go to a tree or bean by ID) and one signal for a shared communication array. Every bean trains nightly with PPO, and kids are copies of their parent. We use HPC (our own OpenMP, MPI across nodes and CUDA, run through Slurm on the SciTech cluster) to run as many neural-network agents as the cluster allows.
 
-**Stack:** C++ with MPI + OpenMP (main implementation), a CUDA port of the tick kernel (extra experiment), everything run through Slurm on the SciTech cluster (2 nodes). Analysis and plots in Python.
+## Documents
 
-- Full spec: [docs/spec.md](docs/spec.md)
-- Open questions and decisions: [docs/decisions.md](docs/decisions.md)
-- How to reproduce every result: [REPRODUCE.md](REPRODUCE.md)
+| Read | For |
+|---|---|
+| [docs/WHAT_CAN_CHANGE.md](docs/WHAT_CAN_CHANGE.md) | What is locked, pinned, tunable or open, and how to change it |
+| [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | **The build contract:** exact rules, tests, milestones |
+| [docs/BALANCING.md](docs/BALANCING.md) | How world sizes are derived, and the balance checks |
+| [docs/PROJECT.md](docs/PROJECT.md) | The question, the model in plain words, the decision log, the plan |
+| [AGENTS.md](AGENTS.md) | Working rules for people and AI agents in this repo |
+| [REPRODUCE.md](REPRODUCE.md) | How to reproduce every result |
 
 ## Repo layout
 
 | Path | What lives there |
 |---|---|
-| `src/` | C++ simulation: `world/`, `agents/`, `comm/`, `mpi/`, `cuda/` |
-| `env/` | Module list, compiler flags, cluster specs log |
-| `slurm/` | One sbatch script per experiment |
-| `data/` | Small config files (INI) per experiment |
-| `results/` | CSVs, logs, plots. Job outputs land in `results/runs/` (not committed) |
-| `analysis/` | Python: plots, language metrics, replays |
-| `docs/` | Spec, decisions, report, EuroHPC plan, slides |
+| `src/` | C++ simulation: `core/`, `world/`, `agents/`, `comm/`, `nn/`, `mpi/`, `cuda/`, `io/` |
+| `tests/` | Tests T1–T7 (IMPLEMENTATION.md section 22) and PyTorch reference vectors |
+| `prototype/` | PyTorch prototype of the network and PPO; reference for the C++ |
+| `third_party/` | Vendored Random123 (Philox) |
+| `data/` | `default.ini`, `debug.ini`, experiment overlays in `exp/` |
+| `analysis/` | `balance.py` (balance calculator), metrics and plots |
+| `slurm/` | One numbered sbatch script per job |
+| `env/` | Pinned modules, LibTorch version, cluster specs |
+| `results/` | Curated CSVs and figures; raw job output in `results/runs/` (not committed) |
+| `docs/` | Design documents, report, EuroHPC plan, slides |
+| `presentation/` | **Separate:** the 24 Nov check-in deck, its live renderer and pixel art. Self-contained, shows the old model, not part of the simulation (see `presentation/README.md`) |
 
 ## Plan
 
-Follows the professor's milestones: serial baseline through Slurm first, then OpenMP, then MPI, then measurement and optimisation, with CUDA last.
+| Milestone | By | Done when (details: IMPLEMENTATION.md section 24) |
+|---|---|---|
+| M0 Setup | 27 Nov | Env probe and LibTorch test job ran on SciTech; modules pinned; PyTorch prototype learns |
+| M2 Serial | 1 Dec | Full serial simulation with LibTorch training; T1, T4–T7 pass |
+| M3 OpenMP | 4 Dec | Bit-identical with threads (T2a/b); cell grid (T3); thread scaling |
+| M4 MPI | 8 Dec | By-bean decomposition, bit-identical with ranks (T2c/d); 1 vs 2 nodes; profiling |
+| CUDA | 10 Dec | Forward kernel vs a full OpenMP node |
+| Science | 12 Dec | Experiments as job arrays; metrics and plots |
+| Final | 15 Dec | Report, EuroHPC plan, slides, `REPRODUCE.md`, video |
+| Phase 2 | after | Map strips; fully hand-written C++ training |
 
-| # | Step | Milestone | Status |
-|---|---|---|---|
-| 1 | Setup: repo, structure, Slurm job that records `sinfo`, `lscpu`, `nvidia-smi` into `env/` | | In progress |
-| 2 | Serial baseline: world, beans, predators, comm array, day-end feeding, plug-in ranking, counter-based RNG, per-day CSV, baseline timing job | M2 | |
-| 3 | OpenMP: parallel decide step, bit-identical to serial, thread-scaling job on 1 node | M3 | |
-| 4 | MPI: strip decomposition, halo exchange, migration, day-end gather, identical to serial, 1-vs-2-node runs | M4 | |
-| 5 | Science runs: job arrays for phases A–D × seeds, language and survival metrics | | |
-| 6 | Profile and optimise: per-phase timers + `perf`, cell-grid neighbour search, load balancing if needed | M5 | |
-| 7 | CUDA experiment: GPU decide kernel vs OpenMP, Nsight Systems | | |
-| 8 | Write-up: report (5–7 pages), EuroHPC plan (1–2 pages), 5 slides, `REPRODUCE.md` | Final | |
+## Quick start
 
-## Cluster workflow
+```sh
+# Check a config is balanced (pure Python, no dependencies)
+python3 analysis/balance.py data/default.ini data/debug.ini
 
-1. `git clone` on the login node.
-2. `source env/modules.sh` (GCC + OpenMPI, + CUDA for the GPU build).
-3. Build with CMake on the login node:
-   ```sh
-   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-   cmake --build build -j
-   ```
-4. Run **only** through `sbatch` + `srun`. Nothing heavier than a compile runs on the login node.
-5. Every job writes its CSV and Slurm log into `results/runs/`, tagged with the git commit.
+# Build (on the cluster: source env/modules.sh first)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_TORCH=ON -DTorch_DIR=$HOME/libtorch/share/cmake/Torch
+cmake --build build -j
+
+# Run, only through Slurm on the cluster
+bean_talk --config data/default.ini --config data/debug.ini --set run.seed=1
+```
+
+**Cluster rules:** build on the login node, or inside a job when using `BT_NATIVE=ON`. Run **only** through `sbatch` + `srun`. Every run writes to `results/runs/`, tagged with the git commit.
 
 ## Team
 
-| Name | GitHub | Focus |
+| Name | GitHub | Proposed milestone |
 |---|---|---|
-| Kiril Petrovski | @Kiril-P | |
-| Ali | @Allaawii | |
-| Declan | @Declamski | |
-| Javi Cruz | @javocruz | |
-| Matteo | @Inventure72 | |
+| Kiril Petrovski | @Kiril-P | CUDA, Slurm |
+| Ali | @Allaawii | Serial core (M2) |
+| Declan | @Declamski | OpenMP (M3) |
+| Javi Cruz | @javocruz | Science runs and analysis |
+| Matteo | @Inventure72 | MPI (M4) |
