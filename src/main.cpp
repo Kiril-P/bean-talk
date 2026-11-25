@@ -1,8 +1,8 @@
-// Bean Talk entry point. Placeholder until the serial baseline (step 2) lands.
+// Bean Talk entry point. Built at milestone M2 (docs/IMPLEMENTATION.md section 24).
+// Command line, config layering and outputs: docs/IMPLEMENTATION.md sections 1, 3 and 21.
 #include <cstdio>
 
-int main(int argc, char** argv) {
-    const char* config = argc > 1 ? argv[1] : "data/default.ini";
-    std::printf("bean_talk: config %s (simulation not implemented yet)\n", config);
-    return 0;
+int main() {
+    std::puts("bean_talk: not implemented yet; see docs/IMPLEMENTATION.md");
+    return 1;
 }

@@ -1,0 +1,23 @@
+Toy model timing, one core, Apple M-series laptop, Python 3.9.6, 2026-11-24 (python3 bench.py)
+
+beans  ms per tick   (predators = max(5, beans/10), 20 ticks averaged; 5 ticks for 1600+)
+   50      0.67
+  100      1.71
+  200      4.77
+  400     15.06
+  800     53.43
+ 1600    233.89
+ 3200    904.34
+=> doubling beans costs ~4x per tick: the neighbour searches are O(n^2).
+
+Full run, 60 beans, 300 days: 4.63 s
+
+cProfile, 800 beans, 10 ticks (0.98 s), share of tick time:
+  listen (2 closest speakers within range)     42%  (cumulative 0.415 s)
+  predator catch check (scan all beans)        17%  (0.170 s)
+  bean sees predators / trees                  ~13% (0.103 s + 0.029 s)
+  everything else                              ~28%
+=> ~70% of a tick is "who is near me?"
+
+Extrapolation used in the deck: 1600 beans x 9000 ticks (300 days) = 2106 s = 35 min per run;
+4 phases x 30 seeds x ~10 sweep settings = 1200 runs -> ~700 core-hours (toy speed).
