@@ -5,10 +5,10 @@ About 35 seconds per slide, under 10 minutes in total. Press **N** in the deck t
 | Speaker | Slides |
 |---|---|
 | Kiril | 1, 2, 3, 4 |
-| Declan | 5, 6, 7, 8 |
-| Javi | 9, 10, 11, 12 |
-| Matteo | 13, 14, 15 |
-| Matteo (everyone) | 16 |
+| Declan | 5, 6, 7, 8, 9 |
+| Javi | 10, 11, 12, 13 |
+| Matteo | 14, 15, 16 |
+| Matteo (everyone) | 17 |
 
 ## 1. Bean Talk
 
@@ -48,59 +48,65 @@ So who hears whom? Each bean listens to the two closest beans that are talking. 
 
 ## 7. Prototype: talking vs silent
 
-**Declan** · ~39 s
+**Declan** · ~42 s
 
-Before writing any C++, we wanted to check the idea actually works, so we built a quick toy version in Python and JavaScript. Here are two copies of the same world, and on the right the beans can't talk at all. And this surprised us: over eight runs, the talking beans agree on a danger code fifty-nine percent of the time, but the silent ones still get to forty-eight, just because kids copy their parents. So agreement on its own doesn't prove anything. Every experiment needs a silent version next to it, which means even more runs.
+Before writing any C++, we wanted to check the idea actually works, so we built a quick toy version in Python and JavaScript. Here are two copies of the same world, and on the right the beans can't talk at all. And this surprised us: over twelve runs on the cluster, the talking beans agree on a danger code fifty-eight percent of the time, but the silent ones still get to fifty, just because kids copy their parents. And talking populations are smaller: fifty-two beans against sixty-five. So agreement on its own proves nothing, and every experiment needs a silent version next to it.
 
-## 8. Twice the beans, 4 times the work
+## 8. First runs on the cluster
+
+**Declan** · ~37 s
+
+We then ran the toy on SciTech: a hundred and eight runs as one Slurm job array, twelve at a time. The bars show how often two beans understand each other. With random codes it's thirty-one percent. Talking gets seventy-three, silent sixty-nine, so copying parents does most of the work. The mutation rate matters more: eighty-one percent with few mutations, forty-seven with many. Then the key test: we swapped every message for noise in the talking populations, and fewer beans survived in ten of twelve runs. The messages are doing real work.
+
+## 9. Twice the beans, 4 times the work
 
 **Declan** · ~40 s
 
 Which brings us to why this needs HPC. We timed the toy on a single core. Every time you double the number of beans, each tick gets about four times slower, because every bean is checking every other bean. That's n squared. And then the science needs lots of runs: four experiment phases, around thirty seeds each, and about ten parameter settings. That's roughly twelve hundred runs. With sixteen hundred beans, one run takes thirty-five minutes, so we're looking at around seven hundred core-hours. So we need two things: big worlds, and lots of runs. Javi will show you how.
 
-## 9. Split the map, thread the agents
+## 10. Split the map, thread the agents
 
 **Javi** · ~40 s
 
 Thanks Declan. So here's how we handle big worlds. We cut the map into strips, and each strip goes to its own MPI process, spread over two nodes. A bean can only see and hear so far, so each tick the neighbouring strips just swap a thin border, these green bands, and beans that walk across get handed over. Inside each strip, OpenMP threads split up the beans. And look at the bars on the right: beans crowd around the City, so the middle strips do way more work. We expect that load imbalance to be our second bottleneck.
 
-## 10. Why these four tools
+## 11. Why these four tools
 
 **Javi** · ~39 s
 
 So why these four tools? MPI, because a really big map won't fit on one node, and only the borders need to talk. OpenMP, because inside a strip every bean decides on its own from the same snapshot, so splitting them over threads is the easiest win. CUDA as a side experiment, because it's the same few rules for thousands of beans, which is exactly what GPUs like, and we'll race it against a full OpenMP node. And Slurm job arrays, because every seed is its own run. Everything gets compared to a plain serial C++ version.
 
-## 11. Where we are today
+## 12. Where we are today
 
-**Javi** · ~36 s
+**Javi** · ~38 s
 
-So, honestly, where are we? On the done side: the full spec and our list of open decisions, the toy model, the repo with config files, CMake and Slurm scripts, and some timing and profiling of the toy. Not done yet: the C++ version, so no OpenMP, MPI or CUDA code yet. On SciTech, our first job is an environment probe that tells us the nodes, cores, GPUs and modules, so we can set up our builds properly. So right now, what actually runs is the toy, on a laptop.
+So, honestly, where are we? On the done side: the full spec and our list of open decisions, the toy model, the repo with config files, CMake and Slurm scripts, and some timing and profiling of the toy. On SciTech, the environment probe has run, so we know the nodes, cores and GPUs, and the toy has run there as a hundred-and-eight-task job array. Not done yet: the C++ version, so no OpenMP, MPI or CUDA code yet. So right now, what actually runs on the cluster is the toy, serially, one run per task.
 
-## 12. Where a tick goes
+## 13. Where a tick goes
 
 **Javi** · ~38 s
 
 But we did get some first numbers. We profiled the toy with eight hundred beans, and about seventy percent of every tick goes to one question: who's near me? Listening for the two closest speakers, checking if a predator caught someone, looking for trees. All of that loops over every single bean. So our first optimization is a cell grid: each bean only checks its own cell and the ones around it. We'll measure before and after. What's still missing is the real stuff: C++ timings, speedup and scaling. Matteo will take it from here.
 
-## 13. Problems so far
+## 14. Problems so far
 
 **Matteo** · ~37 s
 
 Thanks Javi. We've already hit a few problems. First, a bean could end up with two identical codes, and its whole family inherited the confusion, so now codes have to differ by at least two bits. Second, as Declan showed, codes agree even without talking, so we added the silent control. Third, beans have no memory, so nothing tells them to go home at night, and they starve. The toy cheats with a dusk rule, but we haven't decided that yet. And fourth, the n squared search, which the cell grid should fix.
 
-## 14. Plan to 15 December
+## 15. Plan to 15 December
 
 **Matteo** · ~40 s
 
 So here's the plan to get to the fifteenth. This week: the serial C++ version, plus a test that it gives the same output every time. By the first of December: OpenMP and the cell grid, with a first speedup on one node. By the eighth: MPI across two nodes, scaling tests, profiling and the CUDA experiment. And the last week is for running all the experiments, writing the report and recording the video. On the right you can see who owns what: Ali the C++ core, Declan OpenMP, me MPI, Javi the analysis, and Kiril Slurm and CUDA.
 
-## 15. Four questions for you
+## 16. Four questions for you
 
 **Matteo** · ~29 s
 
 And we'd really love your feedback on a few things. One: who should eat first: random, whoever brought the most food, or a score that rewards talking? Two: does our model count as a realistic application? Three: is splitting the map over two nodes plus job arrays enough for the multi-node part? Four: how much GPU time can we get for CUDA? And honestly, does this plan look doable by the fifteenth?
 
-## 16. Thanks!
+## 17. Thanks!
 
 **Matteo (everyone)** · ~5 s
 

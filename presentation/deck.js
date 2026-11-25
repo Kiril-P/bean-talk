@@ -18,7 +18,9 @@
 
   const CAPTURE = q.has('capture');
   const TEAM = [['Ali', 0], ['Declan', 2], ['Javi', 4], ['Kiril', 7], ['Matteo', 9]];   // name, gene colour
-  const SECTIONS = [['Model', 1, 5], ['Prototype', 6, 6], ['HPC', 7, 9], ['Progress', 10, 11], ['Plan', 12, 14]];
+  const SECTIONS = [['Model', 1, 5], ['Prototype', 6, 7], ['HPC', 8, 10], ['Progress', 11, 12], ['Plan', 13, 15]];
+  const RES = window.RESULTS || {};   // toy cluster results, job 36634 (results.js; source summary in data/)
+  const TS = RES.experiments && RES.experiments.talk && RES.experiments.silent ? RES.experiments : null;   // talk vs silent, else the old laptop numbers
 
   const view = $('world'), vctx = view.getContext('2d');
   const R = new Renderer(document.createElement('canvas'), new World(144, { beans: 60, preds: 5 }));
@@ -119,7 +121,7 @@
   const PROFILE = [['Listening: 2 closest', 42], ['Catch check', 17], ['Seeing preds, trees', 13], ['Everything else', 28]];
 
   const SLIDES = [
-    { // 1 ----------------------------------------------------------- title + problem
+    { // 1 ----------------------------------------------------------------- title + problem
       title: '', hud: false, world: { days: 60, ticks: 7, preds: 4 }, tps: 2.2,
       enter() {
         setWin(96, 54, 3);
@@ -132,7 +134,7 @@
           d.appendChild(actor(g, [0, 1, 0, 4], 4, 6, i * 0.7)); d.insertAdjacentHTML('beforeend', `<p class="t soft" style="font-size:52px">${n}</p>`); $('team').appendChild(d); });
       },
     },
-    { // 2 ----------------------------------------------------------- world
+    { // 2 ----------------------------------------------------------------- world
       title: 'A grid with three places', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
       enter() {
         std();
@@ -150,7 +152,7 @@
       },
       hudText: () => `<span>Every number is a <b>config value</b> (data/*.ini)</span>`,
     },
-    { // 3 ----------------------------------------------------------- one tick (the algorithm)
+    { // 3 ----------------------------------------------------------------- one tick (the algorithm)
       title: 'Everyone moves at once', world: { days: 60, ticks: 8, preds: 4 }, tps: 0.45,
       ease: (a) => Math.min(1, Math.max(0, (a - 0.5) * 4)),
       enter() {
@@ -158,9 +160,9 @@
         setPanel(['Read', 'Decide', 'Apply', 'Resolve'].map((t, i) => `<div class="card step" id="st${i}"><span class="j" style="font-size:64px">${i + 1}</span>&nbsp;&nbsp;${t}</div>`).join(''));
       },
       frame() { const ph = Math.min(3, Math.floor(acc * 4)); for (let i = 0; i < 4; i++) $('st' + i).classList.toggle('on', i === ph); },
-      hudText: () => `<span>Frozen snapshot + seeded RNG: <b>1 core = 64 cores</b></span>`,
+      hudText: () => `<span>Frozen snapshot + seeded RNG: <b>1 core = 2 nodes</b></span>`,
     },
-    { // 4 ----------------------------------------------------------- bean rules (camera follows one bean)
+    { // 4 ----------------------------------------------------------------- bean rules (camera follows one bean)
       title: 'How a bean picks its move', world: { days: 60, ticks: 10, preds: 4 }, tps: 2.2, focus: true, zoom: 2,
       enter() {
         std(2); R.geneMode = false;
@@ -179,7 +181,7 @@
       },
       hudText: () => `<span>Predators chase, or patrol a tree</span>`,
     },
-    { // 5 ----------------------------------------------------------- genome (camera follows one bean)
+    { // 5 ----------------------------------------------------------------- genome (camera follows one bean)
       title: 'Four situations, one code each', world: { days: 60, ticks: 10, preds: 4 }, tps: 1.6, focus: true, zoom: 2,
       enter() {
         std(2);
@@ -201,7 +203,7 @@
       },
       hudText: () => `<span>Kids copy the codes, <b>1% of bits flip</b></span>`,
     },
-    { // 6 ----------------------------------------------------------- hearing
+    { // 6 ----------------------------------------------------------------- hearing
       title: 'Who hears whom', world: { days: 130, ticks: 6, preds: 4 }, tps: 2.2, hear: true,
       enter() {
         std();
@@ -211,7 +213,7 @@
       },
       hudText: () => `<span>Finding the 2 closest is a <b>neighbour search</b></span>`,
     },
-    { // 7 ----------------------------------------------------------- prototype: talking vs silent (a live race)
+    { // 7 ----------------------------------------------------------------- prototype: talking vs silent (a live race)
       title: 'Prototype: talking vs silent', tps: 60, ab: true, capDays: 110,
       enter() {
         setWin(96, TOP, 2, false);
@@ -225,7 +227,7 @@
         setPanel(`<div class="row"><div class="card tabbed" style="padding:24px">${tab('Talk')}<p class="j num" id="a0" style="font-size:104px">0%</p></div>
           <div class="card tabbed" style="padding:24px;--edge:var(--coral)">${tab('Silent', true)}<p class="j num" id="a1" style="font-size:104px">0%</p></div></div>
           <div class="card"><canvas id="race" width="116" height="44" style="width:448px;height:176px;image-rendering:pixelated;display:block"></canvas></div>
-          <div class="card hl tabbed" data-step="1">${tab('8 runs')}<p class="t"><b>59%</b> vs 48%</p></div>`, 1312, TOP, 512);
+          <div class="card hl tabbed" data-step="1">${tab(`${TS ? TS.talk.n : 8} runs`)}<p class="t"><b>${TS ? pct(TS.talk.agree_pred.mean) : '59%'}</b> vs ${TS ? pct(TS.silent.agree_pred.mean) : '48%'}</p></div>`, 1312, TOP, 512);
       },
       stepAll() {
         const d0 = this.worlds[0].day;
@@ -237,9 +239,30 @@
         this.rs.forEach((r, i) => { r.draw(ease, t); const v = this.views[i].getContext('2d'); v.imageSmoothingEnabled = false; v.drawImage(r.canvas, 144, 0, 288, 324, 0, 0, 288, 324); });
         this.worlds.forEach((w, i) => { $('a' + i).textContent = pct(w.consistency(PRED)); });
       },
-      hudText() { return `<span>Day <b>${this.worlds[0].day}</b></span><span>Agree = share of beans on <b>one danger code</b></span>`; },
+      hudText() { return `<span>Day <b>${this.worlds[0].day}</b></span><span>Talking costs lives: <b>${TS ? Math.round(TS.talk.beans.mean) + ' vs ' + Math.round(TS.silent.beans.mean) : '48 vs 68'}</b> beans</span>`; },
     },
-    { // 8 ----------------------------------------------------------- workload: why HPC (measured)
+    { // 8 ----------------------------------------------------------------- first cluster runs (numbers come from results.js)
+      title: 'First runs on the cluster', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
+      enter() {
+        std();
+        const E = RES.experiments || {};
+        const val = (k) => (E[k] ? E[k].intel.mean : 0);
+        const rows = [['talk', 'Talking'], ['silent', 'Silent'], ['mu_low', 'Few mutations'], ['mu_high', 'Many mutations']];
+        const chance = E.talk ? pct(E.talk.intel_day0) : '?';
+        overlayBox(`<div class="card dark tabbed" style="margin:52px 0 0;width:100%">${tab('Beans that understand each other')}
+          <div class="ladder" style="margin-top:8px">${rows.map(([k, l], i) => `<div class="rung" data-step="${i}" style="height:96px">
+            <span class="t" style="width:400px">${l}</span>
+            <div class="bar" style="width:${Math.round(val(k) * 440)}px;background:${k === 'silent' ? 'var(--coral)' : 'var(--mint)'}"></div>
+            <span class="j" style="font-size:80px;margin-left:auto">${pct(val(k))}</span></div>`).join('')}</div>
+          <p class="t soft" style="margin-top:20px">Day 0, random codes: ${chance}</p></div>`, 32);
+        const n = Object.values(E).reduce((a, e) => a + e.n, 0);
+        const ab = E.talk && E.talk.ablation;
+        setPanel(`<div class="card tabbed">${tab(`${n} runs`)}<p class="t" style="line-height:1.15">Slurm job array<br>12 at a time</p></div>
+          <div class="card hl tabbed" data-step="4">${tab('Scramble test')}<p class="t" style="line-height:1.15">Codes swapped for noise<br><b>${ab ? Math.round(ab.scrambled.beans) : '?'}</b> vs ${ab ? Math.round(ab.real.beans) : '?'} beans</p></div>`);
+      },
+      hudText: () => `<span>Toy model · last 50 of <b>300 days</b> · 12 seeds each</span>`,
+    },
+    { // 9 ----------------------------------------------------------------- workload: why HPC (measured)
       title: 'Twice the beans, 4 times the work', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -256,7 +279,7 @@
       },
       hudText: () => `<span>Two needs: <b>big worlds</b> and <b>many runs</b></span>`,
     },
-    { // 9 ----------------------------------------------------------- design: MPI strips + OpenMP
+    { // 10 ---------------------------------------------------------------- design: MPI strips + OpenMP
       title: 'Split the map, thread the agents', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2,
       enter() {
         std();
@@ -273,7 +296,7 @@
       },
       hudText: () => `<span>Beans crowd the City: <b>load imbalance</b></span>`,
     },
-    { // 10 ---------------------------------------------------------- why these technologies
+    { // 11 ---------------------------------------------------------------- why these technologies
       title: 'Why these four tools', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -284,18 +307,18 @@
       },
       hudText: () => `<span>No races to lock: agents read a <b>frozen snapshot</b></span>`,
     },
-    { // 11 ---------------------------------------------------------- status: what exists and what has run
+    { // 12 ---------------------------------------------------------------- status: what exists and what has run
       title: 'Where we are today', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
-        overlayBox(`<div class="card dark hl tabbed" style="margin:52px 0 0">${tab('Done')}<p class="t" style="line-height:1.15">Spec, decisions<br>Toy model, Py + JS<br>Repo, config, CMake<br>Toy timing + profile</p></div>
+        overlayBox(`<div class="card dark hl tabbed" style="margin:52px 0 0">${tab('Done')}<p class="t" style="line-height:1.15">Spec, decisions<br>Toy model, Py + JS<br>Repo, config, CMake<br>Toy: 108 runs on SciTech</p></div>
           <div class="card dark tabbed" data-step="1" style="margin:52px 0 0;--edge:var(--coral)">${tab('Not yet', true)}<p class="t" style="line-height:1.15">C++ serial baseline<br>OpenMP<br>MPI<br>CUDA</p></div>`, 32, true);
-        setPanel(`<div class="card tabbed" data-step="2" style="--edge:var(--yellow)">${tab('SciTech: job 00', true)}<p class="t" style="line-height:1.1">Env probe:<br>sinfo, lscpu,<br>nvidia-smi,<br>module avail</p></div>
-          <div class="card" data-step="2"><p class="t soft" style="line-height:1.1">→ pins modules<br>and node sizes</p></div>`);
+        setPanel(`<div class="card tabbed" data-step="2" style="--edge:var(--yellow)">${tab('SciTech', true)}<p class="t" style="line-height:1.1">Env probe: done<br>3 nodes<br>2 × 128 cores<br>RTX 6000 GPUs</p></div>
+          <div class="card" data-step="2"><p class="t soft" style="line-height:1.1">Job array:<br>12 tasks at a time</p></div>`);
       },
-      hudText: () => `<span>Runs today: <b>the toy, on a laptop</b></span>`,
+      hudText: () => `<span>Runs today: <b>the toy, on SciTech</b></span>`,
     },
-    { // 12 ---------------------------------------------------------- first measurements: profile
+    { // 13 ---------------------------------------------------------------- first measurements: profile
       title: 'Where a tick goes', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -310,7 +333,7 @@
       },
       hudText: () => `<span>Next to measure: <b>load imbalance</b> per rank</span>`,
     },
-    { // 13 ---------------------------------------------------------- problems so far
+    { // 14 ---------------------------------------------------------------- problems so far
       title: 'Problems so far', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -320,7 +343,7 @@
       },
       hudText: () => `<span>All found by the toy, <b>before any C++</b></span>`,
     },
-    { // 14 ---------------------------------------------------------- plan + who does what
+    { // 15 ---------------------------------------------------------------- plan + who does what
       title: 'Plan to 15 December', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true,
       enter() {
         std();
@@ -330,7 +353,7 @@
       },
       hudText: () => `<span>Each step is <b>measured</b> against the serial baseline</span>`,
     },
-    { // 15 ---------------------------------------------------------- questions
+    { // 16 ---------------------------------------------------------------- questions
       title: 'Four questions for you', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
       enter() {
         std();
@@ -339,7 +362,7 @@
         setPanel(`<div class="card hl tabbed" data-step="4">${tab('And')}<p class="t" style="line-height:1.15">Is this plan<br>enough for<br>15 December?</p></div>`);
       },
     },
-    { // 16 ---------------------------------------------------------- thanks
+    { // 17 ---------------------------------------------------------------- thanks
       title: '', world: { days: 60, ticks: 9, preds: 4 }, tps: 2.2, dim: true, hud: false,
       enter() {
         setWin(96, 54, 3);

@@ -15,6 +15,7 @@ A 16-slide live deck: every slide runs a small toy simulation in the browser (`l
 | `art/` | The sprite pipeline (`handmade.py` draws the bean and predator; `slice_sprites.py` and `pixelize.py` turn the `pixel-primer/` sheets into the place and prop atlases) |
 | `art-style.md` | Art style, pixel craft and slide readability rules |
 | `data/bench.txt` | Toy timing and profile numbers quoted on the "why HPC" slides |
+| `results.js`, `data/toy-lang-36634-*` | Results of 108 toy runs on SciTech (Slurm job 36634, by Ali), shown on slide 8. The toy run code is in git history (commit `fa9a072`). |
 | `out/` | Exports from `capture.py` (not committed) |
 
 ## Present

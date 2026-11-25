@@ -19,3 +19,4 @@ Every number in the report must trace back to a row here: a commit, a config and
 | Result | Commit | Config (default + overlays + `--set`) | Job script | Output |
 |---|---|---|---|---|
 | Cluster specs | | — | `slurm/00_env_probe.sbatch` | `env/cluster-specs/` |
+| Toy-model cluster runs (check-in deck slide 8, old model) | `fa9a072` (Ali; the toy code is in that commit's history) | `data/toy_runs.ini` at that commit | `slurm/01_toy_language.sbatch` at that commit, job 36634 | `presentation/results.js`, `presentation/data/toy-lang-36634-*` |
