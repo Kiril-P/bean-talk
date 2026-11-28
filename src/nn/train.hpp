@@ -1,0 +1,43 @@
+// Night training interface (docs/IMPLEMENTATION.md section 18).
+// The real trainer is LibTorch PPO (built with BT_TORCH). Without BT_TORCH a stub is
+// linked that trains nothing; run.json and stderr say so, so such a run is never
+// mistaken for a learning run.
+#pragma once
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "core/config.hpp"
+#include "nn/net.hpp"
+
+namespace bt {
+
+// Read-only view of every bean's day log. Entry (bean, t) is at bean * D + t.
+struct DayLogView {
+    int D = 0, I = 0, T = 0, B = 0;
+    const float* x = nullptr;      // [max_beans][D][I] inputs
+    const uint8_t* type = nullptr; // [max_beans][D] sampled action type
+    const uint8_t* tgt = nullptr;  // [max_beans][D][T] sampled target bits
+    const uint8_t* sig = nullptr;  // [max_beans][D][B] sampled signal bits
+    const double* r = nullptr;     // [max_beans][D] rewards
+    const int* len = nullptr;      // [max_beans] entries in the log
+};
+
+class Trainer {
+public:
+    virtual ~Trainer() {}
+    // "none" or the LibTorch version, for run.json.
+    virtual std::string name() const = 0;
+    virtual bool trains() const = 0;
+    // Train every bean in `fed` (sorted by index) on its own day log, in place in
+    // `weights` ([max_beans][P]), each with its own Adam state.
+    virtual void train(const std::vector<int>& fed, std::vector<float>& weights,
+                       const DayLogView& logs) = 0;
+    // A kid starts with zero Adam state and step count.
+    virtual void reset_optimizer(int bean) = 0;
+};
+
+std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape);
+
+}  // namespace bt

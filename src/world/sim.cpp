@@ -1,0 +1,436 @@
+#include "world/sim.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <stdexcept>
+
+#include "agents/predators.hpp"
+#include "core/hash.hpp"
+#include "world/grid.hpp"
+#include "world/setup.hpp"
+
+namespace bt {
+
+const char* const PHASE_NAMES[PH_COUNT] = {"sense",     "decide",   "move",  "allgather",
+                                           "resolve",   "predators", "rank_feed", "train",
+                                           "births",    "io"};
+
+namespace {
+
+typedef std::chrono::steady_clock Clock;
+
+double since(Clock::time_point t0) {
+    return std::chrono::duration<double>(Clock::now() - t0).count();
+}
+
+}  // namespace
+
+Sim::Sim(const Config& c)
+    : c_(c),
+      rng_(c.seed),
+      ids_(IdSpace::from(c)),
+      shape_(NetShape::make(c.input_size, c.hidden_units, c.memory_units, c.id_bits,
+                            c.message_bits)),
+      D_(c.ticks_per_day),
+      trainer_(make_trainer(c, shape_)) {
+    const size_t nb = size_t(c.max_beans), D = size_t(D_);
+    S_.allocate(c);
+    N_.allocate(c);
+    weights_.assign(nb * shape_.total, 0.0f);
+    h_.assign(nb * size_t(c.memory_units), 0.0f);
+    birth_.assign(nb, 0);
+    deliveries_today_.assign(nb, 0);
+    talk_ticks_today_.assign(nb, 0);
+    log_x_.assign(nb * D * size_t(c.input_size), 0.0f);
+    log_type_.assign(nb * D, 0);
+    log_tgt_.assign(nb * D * size_t(c.id_bits), 0);
+    log_sig_.assign(nb * D * size_t(c.message_bits), 0);
+    log_r_.assign(nb * D, 0.0);
+    log_len_.assign(nb, 0);
+    dec_.assign(nb, Decision());
+    info_.assign(nb, SenseInfo());
+    own_.assign(nb, 0.0);
+    chase_.assign(size_t(c.pred_start_count), -1);
+    type_p_.assign(nb * ACTION_TYPES, 0.0f);
+    tgt_p_.assign(nb * size_t(c.id_bits), 0.0f);
+    sig_p_.assign(nb * size_t(c.message_bits), 0.0f);
+    value_.assign(nb, 0.0f);
+    h_new_.assign(nb * size_t(c.memory_units), 0.0f);
+}
+
+void Sim::setup() {
+    place_trees(c_, rng_, S_);
+    place_predators(c_, S_);
+    for (int b = 0; b < c_.bean_start_count; ++b) {
+        S_.alive[size_t(b)] = 1;
+        S_.bx[size_t(b)] = S_.city;
+        S_.by[size_t(b)] = S_.city;
+        S_.carrying[size_t(b)] = 0;
+        init_weights(shape_, &weights_[size_t(b) * shape_.total], b, rng_);
+        birth_[size_t(b)] = next_birth_++;
+    }
+    std::fill(S_.msg.begin(), S_.msg.end(), 0);
+    std::fill(h_.begin(), h_.end(), 0.0f);
+    day_ = 0;
+}
+
+int Sim::alive_count() const {
+    int n = 0;
+    for (int b = 0; b < c_.max_beans; ++b) n += S_.alive[size_t(b)];
+    return n;
+}
+
+uint64_t Sim::weights_hash() const {
+    uint64_t h = FNV_OFFSET;
+    for (int b = 0; b < c_.max_beans; ++b) {
+        if (!S_.alive[size_t(b)]) continue;
+        const uint64_t bh = bean_hash(&weights_[size_t(b) * shape_.total], shape_.total);
+        h = fnv1a_u64(uint64_t(b), h);
+        h = fnv1a_u64(bh, h);
+    }
+    return h;
+}
+
+DayStats Sim::run_day(Timers& timers) {
+    DayStats stats;
+    stats.day = day_;
+    stats.beans_start = alive_count();
+    std::fill(deliveries_today_.begin(), deliveries_today_.end(), 0);
+    std::fill(talk_ticks_today_.begin(), talk_ticks_today_.end(), 0);
+    std::fill(log_len_.begin(), log_len_.end(), 0);
+    long long ones = 0, bits = 0;
+    for (int t = 0; t < D_; ++t) {
+        tick(t, stats, timers);
+        // message_ones_frac: ones among the messages set this tick (integer counts).
+        for (int b = 0; b < c_.max_beans; ++b) {
+            if (!S_.alive[size_t(b)]) continue;
+            const uint8_t* m = S_.message(b);
+            for (int k = 0; k < c_.message_bits; ++k) ones += m[k];
+            bits += c_.message_bits;
+        }
+    }
+    stats.message_ones_frac = bits > 0 ? double(ones) / double(bits) : 0.0;
+    day_end(stats);
+    night(stats, timers);
+    return stats;
+}
+
+void Sim::tick(int t, DayStats& stats, Timers& timers) {
+    const uint32_t gtick = uint32_t(day_) * uint32_t(D_) + uint32_t(t);
+    const int M = c_.memory_units, T = c_.id_bits, B = c_.message_bits;
+    N_ = S_;  // S_{t+1} starts as a copy; every write below goes to N_
+
+    alive_.clear();
+    for (int b = 0; b < c_.max_beans; ++b)
+        if (S_.alive[size_t(b)]) alive_.push_back(b);
+    const int n_alive = int(alive_.size());
+
+    // 1. Sense (beans), from S_t. Each iteration writes only its own bean's slots.
+    Clock::time_point t0 = Clock::now();
+    {
+        SenseScratch scratch;
+        for (int i = 0; i < n_alive; ++i) {
+            const int b = alive_[size_t(i)];
+            sense_bean(S_, c_, ids_, b, gtick, rng_, log_x(b, t), info_[size_t(b)], scratch);
+        }
+    }
+    timers.seconds[PH_SENSE] += since(t0);
+
+    // 2. Decide (beans): forward one step, update memory, sample.
+    t0 = Clock::now();
+    {
+        ForwardScratch scratch(shape_);
+        for (int i = 0; i < n_alive; ++i) {
+            const int b = alive_[size_t(i)];
+            const size_t bi = size_t(b);
+            float* h = &h_[bi * size_t(M)];
+            float* hn = &h_new_[bi * size_t(M)];
+            forward(shape_, &weights_[bi * shape_.total], log_x(b, t), h, hn,
+                    &type_p_[bi * ACTION_TYPES], &tgt_p_[bi * size_t(T)],
+                    &sig_p_[bi * size_t(B)], &value_[bi], scratch);
+            std::copy(hn, hn + M, h);
+            sample_decision(c_, ids_, S_, b, gtick, rng_, &type_p_[bi * ACTION_TYPES],
+                            &tgt_p_[bi * size_t(T)], &sig_p_[bi * size_t(B)], log_tgt(b, t),
+                            log_sig(b, t), dec_[bi]);
+            log_type_[entry(b, t)] = dec_[bi].type;
+        }
+    }
+    timers.seconds[PH_DECIDE] += since(t0);
+
+    // 3. Decide (predators) and their part of 4. Move, from S_t.
+    t0 = Clock::now();
+    for (int q = 0; q < c_.pred_start_count; ++q)
+        chase_[size_t(q)] = predator_step(c_, S_, N_, q, gtick, rng_);
+    timers.seconds[PH_PREDATORS] += since(t0);
+
+    // 4. Move (beans) from their S_t positions.
+    t0 = Clock::now();
+    for (int i = 0; i < n_alive; ++i) {
+        const int b = alive_[size_t(i)];
+        int nx, ny;
+        move_bean(c_, S_, b, dec_[size_t(b)], nx, ny);
+        N_.bx[size_t(b)] = nx;
+        N_.by[size_t(b)] = ny;
+    }
+    timers.seconds[PH_MOVE] += since(t0);
+
+    // Steps 5 to 11: resolution.
+    t0 = Clock::now();
+    for (int i = 0; i < n_alive; ++i) own_[size_t(alive_[size_t(i)])] = 0.0;
+
+    // 5. City deliveries.
+    int deliveries_tick = 0;
+    for (int i = 0; i < n_alive; ++i) {
+        const int b = alive_[size_t(i)];
+        if (N_.in_city(b) && S_.carrying[size_t(b)]) {
+            N_.carrying[size_t(b)] = 0;
+            ++deliveries_tick;
+            own_[size_t(b)] += c_.reward_delivery;
+            ++deliveries_today_[size_t(b)];
+        }
+    }
+    stats.fruit_delivered += deliveries_tick;
+
+    // 6. Pickups: claimants on each tree, a lottery when they exceed its fruit.
+    {
+        std::vector<std::vector<int>> claims(size_t(c_.tree_count));
+        for (int i = 0; i < n_alive; ++i) {
+            const int b = alive_[size_t(i)];
+            const Decision& d = dec_[size_t(b)];
+            if (d.type != GO_TO || d.target_kind != 0) continue;
+            const int X = d.target_index;
+            if (S_.emptied[size_t(X)] || N_.carrying[size_t(b)]) continue;
+            if (cheb(N_.bx[size_t(b)], N_.by[size_t(b)], S_.tx[size_t(X)], S_.ty[size_t(X)]) >
+                c_.pick_radius)
+                continue;
+            claims[size_t(X)].push_back(b);  // in index order
+        }
+        for (int X = 0; X < c_.tree_count; ++X) {
+            std::vector<int>& cl = claims[size_t(X)];
+            if (cl.empty()) continue;
+            const int fruit = S_.fruit[size_t(X)];
+            int winners = int(cl.size());
+            if (winners > fruit) {
+                rng_.pick_m(cl, fruit, uint32_t(X), gtick, PICK_LOTTERY);
+                winners = fruit;
+            }
+            for (int k = 0; k < winners; ++k) {
+                const int b = cl[size_t(k)];
+                N_.carrying[size_t(b)] = 1;
+                own_[size_t(b)] += c_.reward_pickup;
+            }
+            N_.fruit[size_t(X)] -= winners;
+            stats.fruit_picked += winners;
+        }
+    }
+
+    // 7. Catches, on the new positions.
+    const std::vector<int> caught = resolve_catches(c_, S_, N_, chase_, gtick, rng_);
+    for (int b : caught) log_len_[size_t(b)] = 0;  // a bean that dies loses its log
+    stats.caught += int(caught.size());
+
+    // 8. Trees: fruit 0 means emptied until night.
+    for (int X = 0; X < c_.tree_count; ++X)
+        if (N_.fruit[size_t(X)] == 0) N_.emptied[size_t(X)] = 1;
+
+    // 9. Messages: the sampled signal becomes the message in S_{t+1}.
+    const bool ablate = c_.ablation != "none" && day_ >= c_.ablation_from_day;
+    for (int b = 0; b < c_.max_beans; ++b) {
+        uint8_t* m = N_.message(b);
+        if (!N_.alive[size_t(b)] || !c_.beans_talk || (ablate && c_.ablation == "silence")) {
+            std::fill(m, m + B, 0);
+        } else if (ablate && c_.ablation == "scramble") {
+            for (int k = 0; k < B; ++k)
+                m[k] = rng_.bernoulli(0.5, uint32_t(b), gtick, SCRAMBLE, uint32_t(k));
+        } else {
+            const uint8_t* sig = log_sig(b, t);
+            std::copy(sig, sig + B, m);
+        }
+        if (N_.alive[size_t(b)]) {
+            bool nonzero = false;
+            for (int k = 0; k < B; ++k) nonzero = nonzero || m[k];
+            if (nonzero) ++talk_ticks_today_[size_t(b)];
+        }
+    }
+
+    // 10. Rewards and 11. the day log, for every bean alive at the end of the tick.
+    const double w = c_.teamwork_weight;
+    const double colony = n_alive > 0 ? double(deliveries_tick) / double(n_alive) : 0.0;
+    for (int i = 0; i < n_alive; ++i) {
+        const int b = alive_[size_t(i)];
+        if (!N_.alive[size_t(b)]) continue;
+        log_r_[entry(b, t)] = (1.0 - w) * own_[size_t(b)] + w * colony;
+        log_len_[size_t(b)] = t + 1;
+    }
+    timers.seconds[PH_RESOLVE] += since(t0);
+
+    // 12. S_{t+1} becomes the snapshot.
+    std::swap(S_, N_);
+
+    t0 = Clock::now();
+    if (comm_log_ && c_.comm_log_every > 0 && gtick % uint32_t(c_.comm_log_every) == 0)
+        write_comm_rows(t);
+    timers.seconds[PH_IO] += since(t0);
+}
+
+void Sim::write_comm_rows(int t) {
+    const int B = c_.message_bits;
+    for (int b = 0; b < c_.max_beans; ++b) {
+        if (!S_.alive[size_t(b)]) continue;
+        const Decision& d = dec_[size_t(b)];
+        const SenseInfo& info = info_[size_t(b)];
+        // Message as hex, MSB first, padded at the front to whole nibbles.
+        std::string hex;
+        const uint8_t* m = S_.message(b);
+        const int pad = (4 - B % 4) % 4;
+        int nib = 0, nbits = pad;
+        for (int k = 0; k < B; ++k) {
+            nib = (nib << 1) | m[k];
+            if (++nbits == 4) {
+                hex += "0123456789abcdef"[nib];
+                nib = 0;
+                nbits = 0;
+            }
+        }
+        std::string heard;
+        for (int k = 0; k < info.heard_count; ++k) {
+            if (k) heard += ";";
+            heard += std::to_string(info.heard[size_t(k)]);
+        }
+        std::fprintf(comm_log_, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%u,%d,%s,%s\n", day_, t, b,
+                     S_.bx[size_t(b)], S_.by[size_t(b)], int(S_.carrying[size_t(b)]),
+                     int(S_.in_city(b)), info.nearest_tree, info.nearest_tree_fruit,
+                     info.predators_seen, int(d.type), unsigned(d.target_id),
+                     int(d.target_valid), hex.c_str(), heard.c_str());
+    }
+}
+
+void Sim::day_end(DayStats& stats) {
+    const double w = c_.teamwork_weight;
+    for (int b = 0; b < c_.max_beans; ++b) {
+        if (!S_.alive[size_t(b)] || S_.in_city(b)) continue;
+        if (S_.carrying[size_t(b)]) {
+            log_r_[entry(b, D_ - 1)] += (1.0 - w) * c_.reward_lost_at_day_end;
+            S_.carrying[size_t(b)] = 0;
+            ++stats.fruit_lost_day_end;
+        }
+        S_.bx[size_t(b)] = S_.city;
+        S_.by[size_t(b)] = S_.city;
+    }
+}
+
+void Sim::night(DayStats& stats, Timers& timers) {
+    const uint32_t gtick = uint32_t(day_ + 1) * uint32_t(D_) - 1;  // "the last tick of the day"
+
+    // Mean reward over the survivors' day logs, summed in bean-index order.
+    {
+        double sum = 0.0;
+        long long n = 0;
+        for (int b = 0; b < c_.max_beans; ++b) {
+            if (!S_.alive[size_t(b)]) continue;
+            for (int t = 0; t < log_len_[size_t(b)]; ++t) sum += log_r_[entry(b, t)];
+            n += log_len_[size_t(b)];
+        }
+        stats.reward_mean = n > 0 ? sum / double(n) : 0.0;
+    }
+    stats.trips_mean =
+        stats.beans_start > 0 ? double(stats.fruit_delivered) / double(stats.beans_start) : 0.0;
+
+    // 1. Store: fruit delivered today. 2. Rank. 3. Feed. 4. Free IDs.
+    Clock::time_point t0 = Clock::now();
+    int store = stats.fruit_delivered;
+    std::vector<int> order;
+    for (int b = 0; b < c_.max_beans; ++b)
+        if (S_.alive[size_t(b)]) order.push_back(b);
+    rng_.shuffle(order, WORLD, gtick, RANKING);
+    if (c_.ranking_method == "food") {
+        std::stable_sort(order.begin(), order.end(), [this](int a, int b) {
+            return deliveries_today_[size_t(a)] > deliveries_today_[size_t(b)];
+        });
+    } else if (c_.ranking_method == "talk") {
+        std::stable_sort(order.begin(), order.end(), [this](int a, int b) {
+            return talk_ticks_today_[size_t(a)] > talk_ticks_today_[size_t(b)];
+        });
+    } else if (c_.ranking_method != "random") {
+        throw std::runtime_error("ranking.method " + c_.ranking_method + " is not implemented");
+    }
+    const int n = int(order.size());
+    const int n_fed = std::min(store, n);
+    std::vector<int> fed_rank(order.begin(), order.begin() + n_fed);  // in ranking order
+    for (int i = n_fed; i < n; ++i) {
+        S_.alive[size_t(order[size_t(i)])] = 0;  // starved
+        log_len_[size_t(order[size_t(i)])] = 0;
+    }
+    store -= n_fed;
+    stats.fed = n_fed;
+    stats.starved = n - n_fed;
+    std::vector<int> free_ids;  // every index not alive, lowest first
+    for (int b = 0; b < c_.max_beans; ++b)
+        if (!S_.alive[size_t(b)]) free_ids.push_back(b);
+    timers.seconds[PH_RANK_FEED] += since(t0);
+
+    // 5. Train: every fed bean on its own day log.
+    t0 = Clock::now();
+    std::vector<int> fed_sorted = fed_rank;
+    std::sort(fed_sorted.begin(), fed_sorted.end());
+    if (!fed_sorted.empty()) {
+        DayLogView logs;
+        logs.D = D_;
+        logs.I = c_.input_size;
+        logs.T = c_.id_bits;
+        logs.B = c_.message_bits;
+        logs.x = log_x_.data();
+        logs.type = log_type_.data();
+        logs.tgt = log_tgt_.data();
+        logs.sig = log_sig_.data();
+        logs.r = log_r_.data();
+        logs.len = log_len_.data();
+        trainer_->train(fed_sorted, weights_, logs);
+    }
+    timers.seconds[PH_TRAIN] += since(t0);
+
+    // 6. Births: down the fed beans in ranking order, cycling, one kid per leftover food.
+    t0 = Clock::now();
+    if (n_fed == 0) {
+        stats.extinct = true;
+    } else {
+        size_t next_free = 0;
+        for (int i = 0; store > 0; ++i, --store) {
+            const int parent = fed_rank[size_t(i % n_fed)];
+            if (next_free >= free_ids.size())
+                throw std::runtime_error("internal: no free bean index for a birth");
+            const int kid = free_ids[next_free++];
+            std::copy(&weights_[size_t(parent) * shape_.total],
+                      &weights_[size_t(parent) * shape_.total] + shape_.total,
+                      &weights_[size_t(kid) * shape_.total]);
+            trainer_->reset_optimizer(kid);
+            birth_[size_t(kid)] = next_birth_++;
+            S_.alive[size_t(kid)] = 1;
+            ++stats.births;
+        }
+    }
+    timers.seconds[PH_BIRTHS] += since(t0);
+
+    // 7. Reset for the morning.
+    for (int X = 0; X < c_.tree_count; ++X) {
+        S_.fruit[size_t(X)] = c_.fruit_per_tree;
+        S_.emptied[size_t(X)] = 0;
+    }
+    for (int b = 0; b < c_.max_beans; ++b) {
+        S_.bx[size_t(b)] = S_.city;
+        S_.by[size_t(b)] = S_.city;
+        S_.carrying[size_t(b)] = 0;
+    }
+    std::fill(h_.begin(), h_.end(), 0.0f);
+    std::fill(S_.msg.begin(), S_.msg.end(), 0);
+    for (int q = 0; q < c_.pred_start_count; ++q) S_.eating[size_t(q)] = 0;
+    std::fill(log_len_.begin(), log_len_.end(), 0);
+    stats.beans_end = alive_count();
+    if (c_.checksum_every_day) {
+        stats.has_hash = true;
+        stats.weights_hash = weights_hash();
+    }
+    ++day_;
+}
+
+}  // namespace bt
