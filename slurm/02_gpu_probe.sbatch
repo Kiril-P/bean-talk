@@ -22,7 +22,7 @@ git rev-parse HEAD > "$out/git-commit.txt" 2>&1
 hostname           > "$out/hostname.txt"
 srun nvidia-smi    > "$out/nvidia-smi.txt" 2>&1
 {
-  source /cvmfs/software.eessi.io/versions/2023.06/init/bash
+  set +u; source /cvmfs/software.eessi.io/versions/2023.06/init/bash; set -u
   module avail CUDA 2>&1
   module avail cuda 2>&1
 } > "$out/module-avail-cuda.txt" 2>&1
