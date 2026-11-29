@@ -12,5 +12,6 @@ One sbatch script per experiment, numbered in the order we need them. Always sub
 | `30_learning_sweep.sbatch` | Do the beans learn? 12 one-core runs of 100 days: no / fewer predators × trained / frozen (`ppo.epochs = 0`) / trained without the entropy bonus × 2 seeds; summarise with `analysis/learning.py` |
 | `31_training_variants.sbatch` | Which training settings let beans learn? 12 one-core runs of 100 days without predators: PPO learning rate, epochs, own-only reward, food ranking, a stronger combination × 2 seeds |
 | `32_critic_and_talk.sbatch` | Does the critic trained in the instinct make PPO learn, and does talking help? 12 one-core runs of 100 days with 3 predators: frozen / no critic / critic / critic without talk / critic with food ranking, plus critic without predators × 2 seeds |
+| `33_comm.sbatch` | Experiments A vs B: talk off (`data/exp/a_no_comm.ini`) vs talk on (default), 10 seeds each as one job array (`SEEDS=30` with `--array=0-59` for the report); compare with `analysis/paired.py` (command in the script) |
 
 Numbering: `0x` setup and probes, `1x` baselines and timing, `2x` scaling, `3x` science experiments (job arrays, array index = seed). Experiments are chosen with `--config data/exp/...` and `--set` (docs/IMPLEMENTATION.md section 19).
