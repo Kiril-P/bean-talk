@@ -47,7 +47,7 @@ IMPLEMENTATION.md section 23 is the authority. In short:
 - `src/mpi/`: by-bean decomposition (strips later)
 - `src/cuda/`: forward kernel
 - `src/io/`: outputs and timers
-- `tests/`: T1–T7
+- `tests/`: T1–T8
 - `prototype/`: the PyTorch reference
 - `analysis/`: `balance.py`, metrics, plots
 

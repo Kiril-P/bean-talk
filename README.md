@@ -20,7 +20,7 @@ An HPC agent simulation for the High Performance Computing course (IE University
 | Path | What lives there |
 |---|---|
 | `src/` | C++ simulation: `core/`, `world/`, `agents/`, `comm/`, `nn/`, `mpi/`, `cuda/`, `io/` |
-| `tests/` | Tests T1–T7 (IMPLEMENTATION.md section 22) and PyTorch reference vectors |
+| `tests/` | Tests T1–T8 (IMPLEMENTATION.md section 22) and PyTorch reference vectors |
 | `prototype/` | PyTorch prototype of the network and PPO; reference for the C++ |
 | `third_party/` | Vendored Random123 (Philox) |
 | `data/` | `default.ini`, `debug.ini`, experiment overlays in `exp/` |

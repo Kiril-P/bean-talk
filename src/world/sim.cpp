@@ -25,14 +25,16 @@ double since(Clock::time_point t0) {
 
 }  // namespace
 
-Sim::Sim(const Config& c)
+Sim::Sim(const Config& c, bool practice)
     : c_(c),
       rng_(c.seed),
       ids_(IdSpace::from(c)),
       shape_(NetShape::make(c.input_size, c.hidden_units, c.memory_units, c.id_bits,
                             c.message_bits)),
       D_(c.ticks_per_day),
-      trainer_(make_trainer(c, shape_)) {
+      trainer_(practice ? nullptr : make_trainer(c, shape_)),
+      practice_(practice),
+      gtick_base_(practice ? PRACTICE_TICK0 : 0) {
     const size_t nb = size_t(c.max_beans), D = size_t(D_);
     S_.allocate(c);
     N_.allocate(c);
@@ -72,6 +74,105 @@ void Sim::setup() {
     std::fill(S_.msg.begin(), S_.msg.end(), 0);
     std::fill(h_.begin(), h_.end(), 0.0f);
     day_ = 0;
+    if (!practice_ && c_.instinct_days > 0 && c_.bean_start_count > 0) learn_instinct();
+}
+
+// Section 11.1. A copy of the world with the same trees and starting beans but no predators
+// and no messages runs instinct.days practice days, every starting bean driven by the
+// scripted forager. Then every starting bean learns to copy its own practice actions. The
+// real world is untouched: day 0 starts exactly as section 6 sets it up.
+void Sim::learn_instinct() {
+    const Clock::time_point t0 = Clock::now();
+    Config pc = c_;
+    pc.pred_start_count = 0;
+    pc.beans_talk = false;
+    pc.ablation = "none";
+    pc.instinct_days = 0;
+    pc.comm_log_every = 0;
+    Sim p(pc, /*practice=*/true);
+    p.setup();
+
+    // Favourite trees: the tree indices shuffled with INSTINCT_TREE draws; bean b gets
+    // position b mod T, so every tree is the favourite of one or two starting beans.
+    std::vector<int> perm(size_t(c_.tree_count));
+    for (int X = 0; X < c_.tree_count; ++X) perm[size_t(X)] = X;
+    rng_.shuffle(perm, WORLD, PRACTICE_TICK0, INSTINCT_TREE);
+    p.favourite_.assign(size_t(c_.max_beans), -1);
+    for (int b = 0; b < c_.bean_start_count; ++b)
+        p.favourite_[size_t(b)] = perm[size_t(b % c_.tree_count)];
+
+    const int K = c_.instinct_days;
+    const size_t nk = static_cast<size_t>(K);
+    std::vector<std::vector<float>> xs(nk);
+    std::vector<std::vector<uint8_t>> types(nk), tgts(nk), sigs(nk);
+    std::vector<std::vector<int>> lens(nk);
+    practice_deliveries_.clear();
+    for (int k = 0; k < K; ++k) {
+        const DayStats st = p.run_practice_day();
+        practice_deliveries_.push_back(st.fruit_delivered);
+        xs[size_t(k)] = p.log_x_;
+        types[size_t(k)] = p.log_type_;
+        tgts[size_t(k)] = p.log_tgt_;
+        sigs[size_t(k)] = p.log_sig_;
+        lens[size_t(k)] = p.log_len_;
+        p.morning_reset();
+    }
+    std::vector<DayLogView> days(nk);
+    for (int k = 0; k < K; ++k) {
+        DayLogView& L = days[size_t(k)];
+        L.D = D_;
+        L.I = c_.input_size;
+        L.T = c_.id_bits;
+        L.B = c_.message_bits;
+        L.x = xs[size_t(k)].data();
+        L.type = types[size_t(k)].data();
+        L.tgt = tgts[size_t(k)].data();
+        L.sig = sigs[size_t(k)].data();
+        L.r = nullptr;  // imitation uses no rewards
+        L.len = lens[size_t(k)].data();
+    }
+    std::vector<int> beans;
+    for (int b = 0; b < c_.bean_start_count; ++b) beans.push_back(b);
+    trainer_->imitate(beans, weights_, days);
+    instinct_seconds_ = since(t0);
+}
+
+DayStats Sim::run_practice_day() {
+    DayStats stats;
+    Timers timers;
+    stats.day = day_;
+    stats.beans_start = alive_count();
+    std::fill(deliveries_today_.begin(), deliveries_today_.end(), 0);
+    std::fill(talk_ticks_today_.begin(), talk_ticks_today_.end(), 0);
+    std::fill(log_len_.begin(), log_len_.end(), 0);
+    for (int t = 0; t < D_; ++t) tick(t, stats, timers);
+    day_end(stats);
+    return stats;
+}
+
+// The scripted forager (section 11.1), from what bean b sensed this tick: carrying, go home;
+// else go to the nearest visible tree (the first tree slot); else go to its favourite tree.
+// It never stays and never signals.
+void Sim::teacher_decision(int b, int t) {
+    const size_t bi = size_t(b);
+    const int T = c_.id_bits, B = c_.message_bits;
+    Decision& d = dec_[bi];
+    d = Decision();
+    uint8_t* tb = log_tgt(b, t);
+    std::fill(tb, tb + T, 0);
+    std::fill(log_sig(b, t), log_sig(b, t) + B, 0);
+    if (S_.carrying[bi]) {
+        d.type = GO_HOME;
+    } else {
+        const int X = info_[bi].nearest_tree >= 0 ? info_[bi].nearest_tree : favourite_[bi];
+        d.type = GO_TO;
+        d.target_id = ids_.tree_id(X);
+        d.target_kind = 0;
+        d.target_index = X;
+        d.target_valid = true;
+        for (int j = 0; j < T; ++j) tb[j] = uint8_t((d.target_id >> (T - 1 - j)) & 1u);
+    }
+    log_type_[entry(b, t)] = d.type;
 }
 
 int Sim::alive_count() const {
@@ -116,7 +217,7 @@ DayStats Sim::run_day(Timers& timers) {
 }
 
 void Sim::tick(int t, DayStats& stats, Timers& timers) {
-    const uint32_t gtick = uint32_t(day_) * uint32_t(D_) + uint32_t(t);
+    const uint32_t gtick = gtick_base_ + uint32_t(day_) * uint32_t(D_) + uint32_t(t);
     const int M = c_.memory_units, T = c_.id_bits, B = c_.message_bits;
     N_ = S_;  // S_{t+1} starts as a copy; every write below goes to N_
 
@@ -143,6 +244,10 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
         for (int i = 0; i < n_alive; ++i) {
             const int b = alive_[size_t(i)];
             const size_t bi = size_t(b);
+            if (practice_) {  // section 11.1: the scripted forager decides
+                teacher_decision(b, t);
+                continue;
+            }
             float* h = &h_[bi * size_t(M)];
             float* hn = &h_new_[bi * size_t(M)];
             forward(shape_, &weights_[bi * shape_.total], log_x(b, t), h, hn,
@@ -416,6 +521,15 @@ void Sim::night(DayStats& stats, Timers& timers) {
     timers.seconds[PH_BIRTHS] += since(t0);
 
     // 7. Reset for the morning.
+    morning_reset();
+    stats.beans_end = alive_count();
+    if (c_.checksum_every_day) {
+        stats.has_hash = true;
+        stats.weights_hash = weights_hash();
+    }
+}
+
+void Sim::morning_reset() {
     for (int X = 0; X < c_.tree_count; ++X) {
         S_.fruit[size_t(X)] = c_.fruit_per_tree;
         S_.emptied[size_t(X)] = 0;
@@ -429,11 +543,6 @@ void Sim::night(DayStats& stats, Timers& timers) {
     std::fill(S_.msg.begin(), S_.msg.end(), 0);
     for (int q = 0; q < c_.pred_start_count; ++q) S_.eating[size_t(q)] = 0;
     std::fill(log_len_.begin(), log_len_.end(), 0);
-    stats.beans_end = alive_count();
-    if (c_.checksum_every_day) {
-        stats.has_hash = true;
-        stats.weights_hash = weights_hash();
-    }
     ++day_;
 }
 

@@ -175,6 +175,7 @@ All team decisions from the 25 Nov design session, plus the handwritten and Ali'
 | 25 Nov | MPI: by bean first, map strips second | Team |
 | 28 Nov | PINNED fix: a predator whose step would land on the City turns it 45° (clockwise first) instead of stopping, which froze predators whose path crossed the City | PR #4 review (Kiril, Ali) |
 | 28 Nov | PINNED fix: a predator restarts circling from its nearest ring cell after a chase or a walk, so it never jumps further than its speed | PR #4 review (Kiril, Ali) |
+| 29 Nov | Starting beans get an instinct before day 0: they practise beside a scripted forager (nearest tree, else a favourite tree; carry it home) with no predators and no messages, and copy it. Random brains never walk to one tree long enough to reach it, so day 0 fed almost nobody and nothing could learn (day 0: 0–4 fruit without, 47 with). The instinct teaches nothing about predators or talking, and both experiments start from it | Ali (proposal, team to confirm) |
 
 **Dropped:** Ali's fixed five-rule movement, the four-situation genome with Hamming decoding, predator feeding and births, the predators-talk phases, the walled 5 × 5 City, the 200 × 200 map with many trees; the "no talking in the City" rule; the separate City listening ring.
 

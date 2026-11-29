@@ -79,6 +79,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 | 11 | CATCH_CONFLICT | bean | 0 |
 | 12 | RANKING | WORLD | shuffle position |
 | 13 | SCRAMBLE | bean | bit position |
+| 14 | INSTINCT_TREE | WORLD | shuffle position (section 11.1) |
 
 **Standard procedures:**
 - **Pick m from a list** (lotteries and draws): sort the candidates by index, then run a partial Fisher–Yates: for i = 0 … m − 1, j = i + ⌊u_i × (n − i)⌋, swap(i, j); the picks are positions 0 … m − 1 in that order.
@@ -92,7 +93,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 2. **Trees:** place T trees on distinct cells, each at Chebyshev distance ≥ `world.tree_min_city_distance` from the City and not on the outer edge (1 ≤ x, y ≤ W − 2). Draw x = ⌊u × W⌋ and y = ⌊u × W⌋ with TREE_PLACEMENT draws; reject cells that break a rule or are taken, and keep drawing. Then sort the trees row-major and assign indices. Every tree starts with F fruit.
 3. **Lairs:** walk the outer edge clockwise from (0, 0): along the top (x = 0 … W − 1, y = 0), down the right side, back along the bottom, up the left side. That is 4(W − 1) cells. Lair i sits at edge position ⌊(i + 0.5) × 4(W − 1) ÷ L⌋, where L = `world.lair_count`.
 4. **Predators:** predator j starts at lair j mod L, not eating, with no patrol tree.
-5. **Beans:** `beans.start_count` beans with indices 0 … P₀ − 1, all in the City, not carrying, each with its **own** randomly initialised network (section 11), zero Adam state and zero memory.
+5. **Beans:** `beans.start_count` beans with indices 0 … P₀ − 1, all in the City, not carrying, each with its **own** randomly initialised network (section 11), zero Adam state and zero memory. Then, if `instinct.days` > 0, each starting bean learns the instinct (section 11.1); the world itself is unchanged by it.
 6. Messages all zero. Day 0, tick 0.
 
 ## 7. State
@@ -173,6 +174,24 @@ value  = W_val h' + b_val                        # 1, the critic
 - **Initialisation** (starting beans only): every parameter p with flat index i is uniform in [−1/√fan_in, 1/√fan_in] from an INIT_WEIGHTS draw (entity = bean, draw_index = i). fan_in is the layer's input size; the GRU uses M, as PyTorch does.
 - **Memory** h is zeros every morning and carried from tick to tick through the day.
 - **Daytime forward pass:** our own C++ code (and CUDA when `brain.forward = cuda`), float32, every dot product summed in index order j = 0 … n − 1 by a single thread. It must not call LibTorch. It must match the LibTorch and PyTorch forward to within 1e-5 absolute (test T4).
+
+### 11.1 The starting instinct (`instinct.*`)
+
+**Why:** a randomly initialised bean picks a fresh random target every tick, so it never keeps walking to one tree for the ~4 ticks it takes to reach it. Day 0 delivers almost no fruit, nearly every bean starves the first night, and PPO never gets a fed bean to learn from. The instinct gives the starting beans a basic foraging habit, the way animals are born with one, and then the normal rules take over. Measured on the start world (29 Nov): day 0 delivers 47 fruit with the instinct and 0–4 without.
+
+**What it is.** After section 6 step 5, if `instinct.days` = K > 0:
+
+1. **Practice world:** a copy of the world with the same trees and starting beans, **no predators and no messages** (every message is zero, `beans_talk` off). The real world is not touched.
+2. **Favourite trees:** shuffle the tree indices 0 … T − 1 (Shuffle, section 5) with INSTINCT_TREE draws, entity WORLD, global tick `PRACTICE_TICK0`. Starting bean b's favourite is the tree at position b mod T.
+3. **K practice days.** Each runs the normal tick (section 8) and day-end step, except that the decision of step 2 is made by the **scripted forager** from what the bean sensed this tick:
+   - carrying → go home;
+   - else, if a tree is in its first tree slot (the nearest visible tree, which has fruit) → go to that tree;
+   - else → go to its favourite tree.
+   It never stays and never signals (signal bits 0). Practice tick t of practice day k uses global tick `PRACTICE_TICK0` + k × D + t, with `PRACTICE_TICK0` = 2³¹, so practice draws never share a counter with the real run. Between practice days only the morning reset (section 17 step 7) runs: no ranking, feeding, training, births or deaths. Each starting bean's inputs, forager types and forager target bits are logged per practice day.
+4. **Imitation (behaviour cloning):** every starting bean, on its own logs only, takes `instinct.steps` steps. Step s uses practice day s mod K: rerun the whole day from zero memory with gradients on (as in section 18), loss = −mean over the day's ticks of [log π(type) + [type = go to] × Σ log Bernoulli(target bits)]. **The signal bits are not in the loss.** Then the bean's gradient clipping (`ppo.max_grad_norm`) and our Adam (section 18) with step size `instinct.learning_rate`, from a fresh, temporary Adam state. Chunks, padding and masking are exactly as in section 18, so a bean's result doesn't depend on its chunk (T5).
+5. The bean keeps the imitated weights. Its PPO Adam state and step count stay **zero**. Day 0 starts as section 6 set it up.
+
+**What it does not teach** (this is on purpose, so the research question stays open): nothing about **predators** (there are none in practice, so those input weights get no gradient and keep their random values), nothing about **messages** (all heard messages are zero, so those input weights keep their random values too, and the signal head isn't trained), and nothing about following other beans. The experiments with and without communication start from the same instinct. `instinct.days = 0` turns it off: starting beans keep their random weights, as before 29 Nov.
 
 ## 12. Action sampling and decoding
 
@@ -379,7 +398,7 @@ Each run writes to `results/runs/<run.name>-s<seed>-<git short sha>-<SLURM_JOB_I
 
 | File | Contents |
 |---|---|
-| `run.json` | The fully resolved config (every `auto` filled in), git sha, dirty flag, ranks, threads, host names, LibTorch version, start and end time, whether `allow_unbalanced` was used |
+| `run.json` | The fully resolved config (every `auto` filled in), git sha, dirty flag, ranks, threads, host names, LibTorch version, start and end time, whether `allow_unbalanced` was used, and the instinct (`seconds` it took, fruit delivered on each practice day) |
 | `days.csv` | One row per day: `day, beans_start, caught, fruit_picked, fruit_delivered, fruit_lost_day_end, fed, starved, births, beans_end, trips_mean, reward_mean, message_ones_frac, weights_hash` (the hash is empty unless `output.checksum_every_day`) |
 | `comm.csv` | Every `output.comm_log_every` ticks, one row per alive bean: `day, tick, bean, x, y, carrying, in_city, nearest_tree (−1 if none), nearest_tree_fruit, predators_seen, action_type, target_id, target_valid, message_hex, heard_ids` (heard_ids separated by `;`) |
 | `timings.csv` | `day, phase, seconds` for phases sense, decide, move, allgather, resolve, predators, rank_feed, train, births, io, the maximum over ranks |
@@ -400,6 +419,7 @@ Each run writes to `results/runs/<run.name>-s<seed>-<git short sha>-<SLURM_JOB_I
 | T5 Chunk independence | A bean trained alone, in a chunk of 32, and in the padded last chunk ends with identical weights | M2 |
 | T6 Training | One LibTorch PPO night on prototype vectors: weights within 1e-5 of the PyTorch prototype | M2 |
 | T7 Balance | Every config in `data/` passes `analysis/balance.py` | Always |
+| T8 Instinct | The scripted forager delivers fruit on practice days; a bean's imitated weights are identical alone and in a chunk; with the instinct, day 0 of the start world delivers more fruit than without it | M2 |
 
 Tests live in `tests/`. Prototype vectors live in `tests/vectors/`, generated by `prototype/make_vectors.py`.
 
@@ -416,7 +436,7 @@ Tests live in `tests/`. Prototype vectors live in `tests/vectors/`, generated by
 | `src/cuda/` | Forward kernel |
 | `src/io/` | `run.json`, CSV writers, timers |
 | `third_party/random123/` | Vendored Random123 headers |
-| `tests/` | T1–T7 |
+| `tests/` | T1–T8 |
 | `prototype/` | The PyTorch prototype: same network, inputs and PPO (sections 10 to 18) in Python, for checking that learning works and for the test vectors. It doesn't have to match the C++ run for run. |
 | `analysis/` | `balance.py`, metrics and plots from the CSVs |
 | `slurm/` | One numbered script per job, for example `01_libtorch_probe.sbatch`, `10_serial_baseline.sbatch` |

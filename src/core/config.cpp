@@ -230,6 +230,10 @@ Config resolve(const RawConfig& raw) {
     c.max_grad_norm = r.number("ppo", "max_grad_norm");
     c.train_chunk = r.integer("ppo", "train_chunk");
 
+    c.instinct_days = r.integer("instinct", "days");
+    c.instinct_steps = r.integer("instinct", "steps");
+    c.instinct_learning_rate = r.number("instinct", "learning_rate");
+
     c.teamwork_weight = r.number("reward", "teamwork_weight");
     c.reward_pickup = r.number("reward", "pickup");
     c.reward_delivery = r.number("reward", "delivery");
@@ -338,6 +342,10 @@ Config resolve(const RawConfig& raw) {
     require(c.bean_start_count >= 0 && c.bean_start_count <= c.max_beans,
             "beans.start_count must be between 0 and T x F");
     require(c.pred_start_count >= 0, "predators.start_count must be >= 0");
+    require(c.instinct_days >= 0 && c.instinct_steps >= 0,
+            "instinct.days and instinct.steps must be >= 0");
+    require(c.instinct_days == 0 || c.instinct_steps >= 1,
+            "instinct.steps must be at least 1 when instinct.days > 0");
     require(c.id_bits <= 31, "id_bits above 31 is not supported");
     require(c.message_bits >= 0, "comm.message_bits must be >= 0");
     require(c.visible_trees >= 0 && c.visible_predators >= 0 && c.heard_beans >= 0,
