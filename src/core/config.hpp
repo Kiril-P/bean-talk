@@ -60,6 +60,9 @@ struct Config {
     int ppo_epochs = 0, train_chunk = 0;
     double ppo_clip = 0, learning_rate = 0, adam_beta1 = 0, adam_beta2 = 0, adam_eps = 0,
            discount = 0, gae_lambda = 0, value_coef = 0, entropy_coef = 0, max_grad_norm = 0;
+    // [instinct]
+    int instinct_days = 0, instinct_steps = 0;
+    double instinct_learning_rate = 0;
     // [reward]
     double teamwork_weight = 0, reward_pickup = 0, reward_delivery = 0,
            reward_lost_at_day_end = 0;

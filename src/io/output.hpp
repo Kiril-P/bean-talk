@@ -21,6 +21,8 @@ struct RunInfo {
     int days_run = 0;
     int extinct_day = -1;  // -1 = no extinction
     std::string final_hash;
+    double instinct_seconds = 0;           // section 11.1 (0 when off)
+    std::vector<int> practice_deliveries;  // fruit delivered per practice day
 };
 
 const char* git_sha();

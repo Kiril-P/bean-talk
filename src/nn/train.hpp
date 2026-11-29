@@ -36,6 +36,12 @@ public:
                        const DayLogView& logs) = 0;
     // A kid starts with zero Adam state and step count.
     virtual void reset_optimizer(int bean) = 0;
+    // The starting beans' instinct (section 11.1): every bean in `beans` (sorted by index)
+    // learns to copy the scripted forager's actions in its own practice-day logs, by
+    // instinct.steps steps of behaviour cloning (step s uses practice day s mod K). Uses a
+    // separate, temporary Adam state; the bean's PPO Adam state stays zero.
+    virtual void imitate(const std::vector<int>& beans, std::vector<float>& weights,
+                         const std::vector<DayLogView>& days) = 0;
 };
 
 std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape);
