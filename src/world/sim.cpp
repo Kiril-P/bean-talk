@@ -264,19 +264,23 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
     }
     timers.seconds[PH_RESOLVE] += since(t0);
 
-    // 12. S_{t+1} becomes the snapshot.
-    std::swap(S_, N_);
-
+    // The communication log is written before the swap, so every column of a row is one
+    // moment: the bean's state in S_t, what it sensed from S_t and what it decided at t.
     t0 = Clock::now();
     if (comm_log_ && c_.comm_log_every > 0 && gtick % uint32_t(c_.comm_log_every) == 0)
         write_comm_rows(t);
     timers.seconds[PH_IO] += since(t0);
+
+    // 12. S_{t+1} becomes the snapshot.
+    std::swap(S_, N_);
 }
 
+// One row per bean alive in S_t: x, y, carrying, in_city and message_hex are its S_t state
+// (the message is what other beans heard this tick), nearest_tree, predators_seen and
+// heard_ids come from its sensing of S_t, and action_type and target_* are its decision.
 void Sim::write_comm_rows(int t) {
     const int B = c_.message_bits;
-    for (int b = 0; b < c_.max_beans; ++b) {
-        if (!S_.alive[size_t(b)]) continue;
+    for (int b : alive_) {
         const Decision& d = dec_[size_t(b)];
         const SenseInfo& info = info_[size_t(b)];
         // Message as hex, MSB first, padded at the front to whole nibbles.

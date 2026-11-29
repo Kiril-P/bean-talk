@@ -200,7 +200,7 @@ With `sample_actions = false` (evaluation only): type = arg-max (lowest index on
 | Predator | Up to `predators.max_move` king steps toward its target cell (section 15) | It reaches the target cell |
 
 - A bean is **in the City** exactly when its position is the City cell after moving. Passing through the City cell mid-move doesn't count.
-- **Predators never enter the City cell.** A predator step that would land on it is skipped, and the predator ends its move where it is.
+- **Predators never enter the City cell.** If a predator's step toward its target would land on it, the predator turns that step 45° clockwise (as seen on the map, with y growing downward), or, if that cell is off the map, 45° anticlockwise, and carries on with the rest of its move. With neither possible it ends its move where it is. (Skipping the step and stopping, the first version of this rule, froze any predator whose path crossed the City: PR #4.)
 - Leaving the City is any move off the City cell; it is never a separate action.
 
 ## 14. Trees
@@ -223,7 +223,7 @@ With `sample_actions = false` (evaluation only): type = arg-max (lowest index on
 3. **Patrol:**
    1. If there is no patrol tree, or it is emptied, or patrol ticks left = 0: pick a new patrol tree uniformly from the not-emptied trees (sorted by index) with a PRED_PATROL draw (draw_index = k, then k += 1), and set patrol ticks left = `predators.patrol_ticks`. If no tree is left, stay.
    2. If the predator is further than `predators.patrol_radius` from the tree, move toward the tree.
-   3. Otherwise **circle**. The ring is the cells at Chebyshev distance exactly `patrol_radius` from the tree, inside the map and not the City, listed clockwise from the top-left corner (x − r, y − r), along the top edge first. On the first circling tick, set the ring index to the nearest ring cell (first in list order on ties). Each circling tick: ring index += `predators.max_move` (wrapping), move to that cell, and patrol ticks left −= 1.
+   3. Otherwise **circle**. The ring is the cells at Chebyshev distance exactly `patrol_radius` from the tree, inside the map and not the City, listed clockwise from the top-left corner (x − r, y − r), along the top edge first. On the first circling tick, set the ring index to the nearest ring cell (first in list order on ties). The first circling tick is the first one after picking a patrol tree, after chasing a bean, or after walking toward the tree (step 2); so a predator never resumes from a ring position it left. Each circling tick: ring index += `predators.max_move` (wrapping), move to that cell, and patrol ticks left −= 1.
 
 ### 15.2 Lifetime
 

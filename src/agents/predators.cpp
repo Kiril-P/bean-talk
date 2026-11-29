@@ -8,14 +8,33 @@ namespace bt {
 
 namespace {
 
-// Up to max_move king steps toward (tx, ty); stops on the target cell; a step that would
-// land on the City cell is skipped and the predator ends its move where it is.
+// The 8 king-step directions clockwise as seen on the map (y grows downward), from north.
+const int DIRS[8][2] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+
+// Up to max_move king steps toward (tx, ty); stops on the target cell. Predators never
+// enter the City cell (IMPLEMENTATION.md section 13): if the step toward the target would
+// land on it, the predator turns that step 45 degrees clockwise, or else 45 degrees
+// anticlockwise, skipping a turned step that leaves the map; with neither left it ends
+// its move. (A bare "skip and stop" froze predators whose path crossed the City.)
 void predator_walk(const Config& c, int city, int& x, int& y, int tx, int ty) {
     for (int step = 0; step < c.pred_max_move; ++step) {
         if (x == tx && y == ty) break;
         int nx = x, ny = y;
         king_step(nx, ny, tx, ty);
-        if (nx == city && ny == city) break;
+        if (nx == city && ny == city) {
+            int d = 0;
+            while (DIRS[d][0] != nx - x || DIRS[d][1] != ny - y) ++d;
+            bool moved = false;
+            for (int turn : {1, 7}) {  // clockwise, then anticlockwise
+                const int ax = x + DIRS[(d + turn) % 8][0], ay = y + DIRS[(d + turn) % 8][1];
+                if (ax < 0 || ay < 0 || ax >= c.width || ay >= c.width) continue;
+                nx = ax;
+                ny = ay;
+                moved = true;
+                break;
+            }
+            if (!moved) break;
+        }
         x = nx;
         y = ny;
     }
@@ -88,6 +107,7 @@ int predator_step(const Config& c, const Snapshot& S, Snapshot& N, int q, uint32
         predator_walk(c, S.city, x, y, S.bx[size_t(target)], S.by[size_t(target)]);
         N.px[qi] = x;
         N.py[qi] = y;
+        N.ring_index[qi] = -1;  // circling restarts from the nearest ring cell
         return target;
     }
 
@@ -112,12 +132,13 @@ int predator_step(const Config& c, const Snapshot& S, Snapshot& N, int q, uint32
     const int tx = S.tx[size_t(tree)], ty = S.ty[size_t(tree)];
     if (cheb(x, y, tx, ty) > c.patrol_radius) {
         predator_walk(c, S.city, x, y, tx, ty);
+        ring_index = -1;  // circling restarts from the nearest ring cell
     } else {
         std::vector<std::pair<int, int>> ring;
         patrol_ring(c, tx, ty, S.city, ring);
         if (!ring.empty()) {
             const int n = int(ring.size());
-            if (ring_index < 0) {  // first circling tick: the nearest ring cell
+            if (ring_index < 0) {  // first circling tick (new tree, chase or walk): nearest ring cell
                 int best = 0, best_d = cheb(x, y, ring[0].first, ring[0].second);
                 for (int i = 1; i < n; ++i) {
                     const int d = cheb(x, y, ring[size_t(i)].first, ring[size_t(i)].second);

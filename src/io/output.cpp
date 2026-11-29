@@ -53,14 +53,39 @@ std::string json_string(const std::string& s) {
     return out + "\"";
 }
 
-// A config value as JSON: numbers and booleans unquoted, everything else a string.
-std::string json_value(const std::string& v) {
-    if (v == "true" || v == "false") return v;
-    if (!v.empty()) {
-        char* end = nullptr;
-        std::strtod(v.c_str(), &end);
-        if (*end == '\0' && v != "inf" && v != "nan" && v != "-inf") return v;
+// True if v matches the JSON number grammar -?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?
+// (strtod also takes ".0003", "1.", "+1", "0x10", "NAN" and "007", which JSON doesn't).
+bool is_json_number(const std::string& v) {
+    size_t i = 0;
+    const size_t n = v.size();
+    auto digits = [&]() {
+        const size_t start = i;
+        while (i < n && v[i] >= '0' && v[i] <= '9') ++i;
+        return i > start;
+    };
+    if (i < n && v[i] == '-') ++i;
+    if (i < n && v[i] == '0') {
+        ++i;
+    } else if (i < n && v[i] >= '1' && v[i] <= '9') {
+        digits();
+    } else {
+        return false;
     }
+    if (i < n && v[i] == '.') {
+        ++i;
+        if (!digits()) return false;
+    }
+    if (i < n && (v[i] == 'e' || v[i] == 'E')) {
+        ++i;
+        if (i < n && (v[i] == '+' || v[i] == '-')) ++i;
+        if (!digits()) return false;
+    }
+    return i == n;
+}
+
+// A config value as JSON: JSON numbers and true/false unquoted, everything else a string.
+std::string json_value(const std::string& v) {
+    if (v == "true" || v == "false" || is_json_number(v)) return v;
     return json_string(v);
 }
 

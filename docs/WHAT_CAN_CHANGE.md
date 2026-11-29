@@ -86,7 +86,7 @@ Fixed in the wrap-up for consistency. The full detail is in IMPLEMENTATION.md, i
 | Map shape | Square (height = width) | 2 |
 | City position | (⌊W/2⌋, ⌊W/2⌋) | 2 |
 | "In the City" | Ends its move on the City cell; passing through doesn't count | 13 |
-| Predators and the City | Never step onto the City cell | 13 |
+| Predators and the City | Never step onto the City cell; a step that would turns 45° clockwise, else anticlockwise (changed in PR #4) | 13 |
 | Config layering | default → overlays → `--set`; `auto` resolved at start-up; refuse unbalanced configs unless `run.allow_unbalanced` | 3 |
 | ID numbering | Trees row-major after placement; type bit = most significant bit; bits MSB first everywhere | 4 |
 | RNG | Philox4x32-10 (Random123); counter (entity, global tick, purpose, draw index); the purpose codes table; the Pick-m, Shuffle, Bernoulli and Categorical procedures | 5 |
@@ -101,7 +101,7 @@ Fixed in the wrap-up for consistency. The full detail is in IMPLEMENTATION.md, i
 | Sampling | Target and signal bits always sampled; target used only for "go to" | 12 |
 | Invalid target | The bean stays | 12 |
 | Following a bean | Walk to its snapshot cell | 13 |
-| Predator details | Tie order (loneliness, distance, draw); patrol ring clockwise; eating counter; catch-conflict lottery | 15 |
+| Predator details | Tie order (loneliness, distance, draw); patrol ring clockwise, restarted from the nearest ring cell after a new tree, a chase or a walk (PR #4); eating counter; catch-conflict lottery | 15 |
 | PPO details | GAE with V = 0 at day end; per-bean advantage normalisation; per-bean gradient clipping; our own Adam with per-bean step counts; old log-probs recomputed at night by LibTorch | 18 |
 | LibTorch use | 1 internal thread; chunks; a bean's result must not depend on its chunk (test T5) | 18 |
 | Kid optimiser | Adam state zeroed; weights copied | 17 |

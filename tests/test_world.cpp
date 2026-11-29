@@ -144,6 +144,69 @@ static void test_catches(const bt::Config& c) {
     CHECK((N.eating[0] == c.eat_ticks) != (N.eating[1] == c.eat_ticks));
 }
 
+// A predator patrolling with no bean in sight, from (x, y), walking to tree 0 at (tx, ty).
+static void patrol_one_tick(const bt::Config& c, int x, int y, int tx, int ty, int& nx, int& ny) {
+    bt::Rng rng(c.seed);
+    bt::Snapshot S;
+    S.allocate(c);
+    S.tx[0] = tx;
+    S.ty[0] = ty;
+    S.fruit[0] = c.fruit_per_tree;
+    S.px[0] = x;
+    S.py[0] = y;
+    S.patrol_tree[0] = 0;
+    S.patrol_left[0] = c.patrol_ticks;
+    bt::Snapshot N = S;
+    bt::predator_step(c, S, N, 0, 0, rng);
+    nx = N.px[0];
+    ny = N.py[0];
+}
+
+// PR #4 review: a predator whose path runs through the City side-steps it instead of
+// freezing next to it (IMPLEMENTATION.md section 13).
+static void test_predator_city(const bt::Config& c) {
+    const int city = c.width / 2;  // (32, 32)
+    int x, y;
+    // Straight down x = 32: 4 steps, the 5th would land on the City, so it turns 45 deg
+    // clockwise (south -> south-west) to (31, 32), then walks on to (32, 33).
+    patrol_one_tick(c, city, city - 5, city, city + 13, x, y);
+    CHECK(x == city && y == city + 1);
+    // Diagonal through the City: south-east is blocked, so it turns to south, (31, 32).
+    patrol_one_tick(c, city - 3, city - 3, city + 8, city + 8, x, y);
+    CHECK(x == city + 2 && y == city + 3);
+    // And from right next to the City it never stays stuck.
+    patrol_one_tick(c, city, city - 1, city, city + 13, x, y);
+    CHECK(!(x == city && y == city) && !(x == city && y == city - 1));
+}
+
+// PR #4 review: after a chase the predator restarts circling from the ring cell nearest to
+// it, so a circling move is never longer than max_move (here max_move = 4 < 2 x radius).
+static void test_ring_after_chase() {
+    const bt::Config c = debug_config("predators.max_move=4");
+    bt::Rng rng(c.seed);
+    bt::Snapshot S;
+    S.allocate(c);
+    S.tx[0] = 10;
+    S.ty[0] = 10;
+    S.fruit[0] = c.fruit_per_tree;
+    S.px[0] = 10;
+    S.py[0] = 13;  // on the ring, where it had been circling
+    S.patrol_tree[0] = 0;
+    S.patrol_left[0] = 5;
+    S.ring_index[0] = 0;  // its old place on the ring, (7, 7)
+    S.alive[0] = 1;       // a bean right next to it: chase
+    S.bx[0] = 10;
+    S.by[0] = 12;
+    bt::Snapshot N = S;
+    CHECK(bt::predator_step(c, S, N, 0, 0, rng) == 0);
+    S = N;
+    S.alive[0] = 0;  // the bean is gone: back to circling
+    N = S;
+    bt::predator_step(c, S, N, 0, 1, rng);
+    CHECK(bt::cheb(S.px[0], S.py[0], N.px[0], N.py[0]) <= c.pred_max_move);
+    CHECK(bt::cheb(N.px[0], N.py[0], 10, 10) == c.patrol_radius);
+}
+
 static void test_full_loop() {
     const bt::Config c = debug_config("run.seed=2");  // a seed whose colony lasts > 1 day
     bt::Sim sim(c);
@@ -172,6 +235,8 @@ int main() {
     test_hearing(c);
     test_movement(c);
     test_catches(c);
+    test_predator_city(c);
+    test_ring_after_chase();
     test_full_loop();
     if (failures == 0) std::printf("test_world: all checks passed\n");
     return failures == 0 ? 0 : 1;

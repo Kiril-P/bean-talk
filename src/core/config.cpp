@@ -53,26 +53,48 @@ void RawConfig::load_file(const std::string& path) {
     if (!in) throw std::runtime_error("cannot read " + path);
     const bool first = entries_.empty();
     std::vector<RawEntry> fresh;
+    std::vector<std::string> sections_seen, keys_seen;  // per file, for duplicate errors
     std::string line, section;
     int lineno = 0;
+    // The same rules as Python's configparser, which analysis/balance.py uses
+    // (ConfigParser(inline_comment_prefixes=(";",)), strict by default):
+    // - a line whose first non-blank character is '#' or ';' is a comment;
+    // - an inline comment is a ';' preceded by whitespace ("name = run;b" keeps "run;b");
+    // - keys are case-insensitive (lowercased), section names are case-sensitive;
+    // - '=' or ':' separates key and value, whichever comes first;
+    // - a section or key repeated within one file is an error.
     while (std::getline(in, line)) {
         ++lineno;
-        // Inline comments start with ';', the same rule as analysis/balance.py.
-        std::string::size_type c = line.find(';');
-        if (c != std::string::npos) line = line.substr(0, c);
-        line = trim(line);
-        if (line.empty() || line[0] == '#') continue;
         const std::string where = path + ":" + std::to_string(lineno);
-        if (line[0] == '[') {
-            if (line.back() != ']') throw std::runtime_error(where + ": bad section line");
-            section = trim(line.substr(1, line.size() - 2));
+        std::string t = trim(line);
+        if (t.empty() || t[0] == '#' || t[0] == ';') continue;
+        // configparser would read an indented line after a key as part of that key's value.
+        if (line.find_first_not_of(" \t") != 0 && !keys_seen.empty())
+            throw std::runtime_error(where + ": indented line (multi-line values are not supported)");
+        for (std::string::size_type i = 1; i < t.size(); ++i) {
+            if (t[i] == ';' && std::isspace(static_cast<unsigned char>(t[i - 1]))) {
+                t = trim(t.substr(0, i));
+                break;
+            }
+        }
+        if (t[0] == '[') {
+            if (t.back() != ']') throw std::runtime_error(where + ": bad section line");
+            section = t.substr(1, t.size() - 2);
+            if (std::find(sections_seen.begin(), sections_seen.end(), section) != sections_seen.end())
+                throw std::runtime_error(where + ": section [" + section + "] appears twice");
+            sections_seen.push_back(section);
             continue;
         }
-        std::string::size_type eq = line.find('=');
+        const std::string::size_type eq = t.find_first_of("=:");
         if (eq == std::string::npos) throw std::runtime_error(where + ": expected key = value");
         if (section.empty()) throw std::runtime_error(where + ": key outside a section");
-        std::string key = trim(line.substr(0, eq));
-        std::string value = trim(line.substr(eq + 1));
+        std::string key = lower(trim(t.substr(0, eq)));
+        std::string value = trim(t.substr(eq + 1));
+        if (key.empty()) throw std::runtime_error(where + ": empty key");
+        const std::string full = section + "." + key;
+        if (std::find(keys_seen.begin(), keys_seen.end(), full) != keys_seen.end())
+            throw std::runtime_error(where + ": key " + full + " appears twice in this file");
+        keys_seen.push_back(full);
         if (first)
             fresh.push_back(RawEntry{section, key, value});
         else
@@ -86,7 +108,7 @@ void RawConfig::set(const std::string& assignment) {
     std::string::size_type dot = assignment.find('.');
     if (eq == std::string::npos || dot == std::string::npos || dot > eq)
         throw std::runtime_error("--set expects section.key=value, got " + assignment);
-    put(trim(assignment.substr(0, dot)), trim(assignment.substr(dot + 1, eq - dot - 1)),
+    put(trim(assignment.substr(0, dot)), lower(trim(assignment.substr(dot + 1, eq - dot - 1))),
         trim(assignment.substr(eq + 1)), "--set " + assignment);
 }
 
@@ -318,6 +340,8 @@ Config resolve(const RawConfig& raw) {
     require(c.pred_start_count >= 0, "predators.start_count must be >= 0");
     require(c.id_bits <= 31, "id_bits above 31 is not supported");
     require(c.message_bits >= 0, "comm.message_bits must be >= 0");
+    require(c.visible_trees >= 0 && c.visible_predators >= 0 && c.heard_beans >= 0,
+            "beans.visible_trees, visible_predators and heard_beans must be >= 0");
     require(c.hidden_units >= 1 && c.memory_units >= 1, "brain sizes must be >= 1");
     // LOCKED rules that are code, not numbers (IMPLEMENTATION.md section 3).
     require(c.carry_capacity == 1, "beans.carry_capacity is LOCKED at 1");

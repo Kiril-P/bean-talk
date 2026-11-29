@@ -88,6 +88,9 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME T1_config
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/t1_config.py $<TARGET_FILE:bean_talk>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME config_parsing
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/config_parsing.py $<TARGET_FILE:bean_talk>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   add_test(NAME T7_balance
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/t7_balance.py
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

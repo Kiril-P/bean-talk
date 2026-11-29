@@ -10,6 +10,7 @@ int hear_naive(const Snapshot& s, const Config& c, int listener, uint32_t gtick,
                const Rng& rng, int* out, std::vector<std::pair<int, int>>& work,
                std::vector<int>& tied) {
     const int N = c.heard_beans, R = c.talk_range;
+    if (N <= 0) return 0;  // nothing to hear (and work[N - 1] below would be out of range)
     const int lx = s.bx[size_t(listener)], ly = s.by[size_t(listener)];
     work.clear();
     for (int b = 0; b < c.max_beans; ++b) {

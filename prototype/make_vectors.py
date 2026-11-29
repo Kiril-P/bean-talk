@@ -2,8 +2,11 @@
 
 - tests/vectors/forward.txt   (T4): weights, a day of inputs, and every tick's memory,
   type probabilities, target and signal probabilities and value from the PyTorch forward.
-- tests/vectors/ppo_night.txt (T6): weights, Adam state, a day log and the weights after
-  one PPO night (float32 values written with 9 significant digits, which is exact).
+- tests/vectors/ppo_night.txt (T6): weights, a day log (inputs, action types, target and
+  signal bits, rewards) and the weights after one PPO night. No Adam state is stored: the
+  night starts from zero Adam state (m = v = 0, step count 0, as for a newborn), so a T6
+  loader must start from zeros too.
+Float32 values are written with 9 significant digits, which is exact.
 
 The shapes are the start world's (I = 138, H = M = 64, id_bits 9, message bits 13,
 26 ticks), read from the config through analysis/balance.py so they follow data/.
@@ -110,7 +113,8 @@ def main():
     adam = Adam(beans, shape.total)
     trained = train_night(shape, flat, adam, x, act_type, tgt_bits, sig_bits, rewards, ppo)
     with open(os.path.join(OUT, "ppo_night.txt"), "w") as f:
-        f.write("# T6 PPO night vectors from prototype/make_vectors.py. name count values...\n")
+        f.write("# T6 PPO night vectors from prototype/make_vectors.py. name count values... "
+                "Adam state starts at zero (m = v = 0, step 0) and is not stored.\n")
         write(f, "dims", torch.tensor([shape.I, shape.H, shape.M, shape.T, shape.B, ticks, beans]))
         write(f, "weights_before", flat)
         write(f, "inputs", x)

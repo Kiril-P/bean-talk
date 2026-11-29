@@ -173,6 +173,8 @@ All team decisions from the 25 Nov design session, plus the handwritten and Ali'
 | 25 Nov | Predators: fixed number, deterministic behaviour tree, no network, feeding, births or deaths; edge lairs; faster than beans, same sight; chase the loneliest bean | Team |
 | 25 Nov | A catch takes one bean within 1 cell, then the predator eats for 2 ticks (1 may be tried) | Team |
 | 25 Nov | MPI: by bean first, map strips second | Team |
+| 28 Nov | PINNED fix: a predator whose step would land on the City turns it 45° (clockwise first) instead of stopping, which froze predators whose path crossed the City | PR #4 review (Kiril, Ali) |
+| 28 Nov | PINNED fix: a predator restarts circling from its nearest ring cell after a chase or a walk, so it never jumps further than its speed | PR #4 review (Kiril, Ali) |
 
 **Dropped:** Ali's fixed five-rule movement, the four-situation genome with Hamming decoding, predator feeding and births, the predators-talk phases, the walled 5 × 5 City, the 200 × 200 map with many trees; the "no talking in the City" rule; the separate City listening ring.
 
