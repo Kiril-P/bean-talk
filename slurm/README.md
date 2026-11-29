@@ -7,5 +7,7 @@ One sbatch script per experiment, numbered in the order we need them. Always sub
 | `00_env_probe.sbatch` | Record cluster specs into `env/cluster-specs/` |
 | `01_libtorch_probe.sbatch` | Build and run `tests/libtorch_probe/` on a compute node: LibTorch version, repeatability and the T5 chunk question. Unpack LibTorch in `~/libtorch` first (instructions in the script); record the result in `env/README.md` |
 | `02_gpu_probe.sbatch` | `nvidia-smi` and the CUDA modules on a `gpu` node with `--gres=gpu:1` (the 00 probe had no GPU) |
+| `03_build_and_test.sbatch` | Build with LibTorch and OpenMP on a compute node and run every test; leaves the binary in `build/` for the run scripts |
+| `10_serial_baseline.sbatch` | M2 serial baseline on 1 core: the debug config, plus one training night for 32 and 165 beans |
 
 Numbering: `0x` setup and probes, `1x` baselines and timing, `2x` scaling, `3x` science experiments (job arrays, array index = seed). Experiments are chosen with `--config data/exp/...` and `--set` (docs/IMPLEMENTATION.md section 19).

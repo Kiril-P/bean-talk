@@ -10,16 +10,22 @@
 |---|---|---|---|
 | fortran | 2 × AMD EPYC 9755 (2 × 128 cores, 512 threads, AVX-512) | 756 GB | 2 × RTX 6000 |
 | haskell | same | 406 GB | 2 × RTX 6000 Ada |
-| julia | same | 515 GB | 1 × RTX 6000 |
+| julia | 2 × AMD EPYC 9745 (lscpu, job 40298) | 515 GB | 1 × RTX 6000 |
 
 - Partitions: `cpu` (default, 7 days), `gpu` (3 days), `interactive` (8 h). All three nodes are in every partition.
 - GPUs are only visible with `--gres=gpu:N`; the probe didn't request one, so `nvidia-smi` saw none.
 - System compiler: GCC 14.2 (Debian). `module` is **not** defined in batch jobs: `env/modules.sh` loads EESSI first.
 - Raw output: `cluster-specs/2026-11-23-36633/`.
 
-## Known good (from our Practice 2, 14 Oct 2026)
+## Modules (M0 done, env probe job 40298, 29 Nov 2026)
 
-EESSI 2023.06 with `OpenMPI/4.1.6-GCC-13.2.0` (`mpicc` and `mpirun` from `/cvmfs/software.eessi.io/versions/2023.06/...`), partition `cpu`. Pin the exact `module load` lines in `modules.sh` after the env probe (milestone M0).
+`env/modules.sh` loads EESSI 2023.06, `OpenMPI/4.1.6-GCC-13.2.0` and `CMake/3.27.6-GCCcore-13.2.0` (the same toolchain as our Practice 2): GCC 13.2.0, OpenMPI 4.1.6, CMake 3.27.6. Raw output: `cluster-specs/2026-11-29-40298/` (`module-list.txt` is the loaded toolchain; `compilers-system.txt` is the system GCC 14.2 before loading).
+
+Two traps found on the way, both fixed:
+- **EESSI's init script reads unset variables**, so a job script with `set -u` exits while sourcing it (jobs 36633 and 40295 recorded nothing after it). `modules.sh` turns `-u` off around it.
+- **EESSI's loader picks its compat layer's old libstdc++ (GCC 10)**, so a program built with GCC 13 fails with `GLIBCXX_3.4.32 not found` (job 40299). `CMakeLists.txt` adds an rpath to the compiler's own libstdc++.
+
+EESSI has no CUDA module; the GPU probe (`slurm/02_gpu_probe.sbatch`) records what the GPU nodes have.
 
 ## Random123
 
@@ -37,6 +43,9 @@ ctest --test-dir build --output-on-failure
 
 On a 32-bit x86 compiler add `-DCMAKE_CXX_FLAGS="-msse2 -mfpmath=sse"` so floating point uses SSE like x86-64 (x87 extended precision would change results). Without OpenMP support pass `-DBT_OPENMP=OFF`. Without `BT_TORCH` the binary runs but **beans do not train**; it says so on stderr and in `run.json`.
 
-## LibTorch
+## LibTorch (M0 done)
 
-Record here: the LibTorch version and download URL (CPU, cxx11 ABI), where it is unpacked on SciTech, and the Slurm job that proved it runs on a compute node. Docs: `docs/IMPLEMENTATION.md` section 1.
+- **Version 2.5.1, CPU, cxx11 ABI:** https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-2.5.1%2Bcpu.zip, unpacked in `~/libtorch` (each of us in our own home; the build takes `-DCMAKE_PREFIX_PATH=$HOME/libtorch`).
+- **Runs on a compute node:** LibTorch probe job 40301 (julia): builds with GCC 13.2, 1 intra-op thread, repeatable bit for bit.
+- **Every test passes on a compute node** with LibTorch and OpenMP, T5 and T6 included: `slurm/03_build_and_test.sbatch`, job 40302 (julia).
+- **`ATEN_CPU_CAPABILITY=default` is required.** LibTorch's SIMD kernels (AVX2, AVX-512) give a bean different last bits depending on how many beans share its training chunk, which breaks T5 (the probe shows it: "T5 alone == in chunk of 32: NO"). The plain kernels don't. The trainer refuses to start without the variable; the Slurm scripts and ctest set it. Cost: training ~26 ms per bean per night in chunks of 32 (a development workstation, 1 thread), against ~61 ms for the spec's fallback of chunks of 1 with SIMD (`tests/bench_train.cpp`).

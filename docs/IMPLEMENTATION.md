@@ -300,6 +300,7 @@ Each fed bean trains **only on its own day log**, with its own weights and its o
 - Each bean's loss is computed and reduced **separately**: means are over that bean's ticks only. The chunk backward pass runs on the sum of the beans' losses; a bean's gradient then depends only on its own loss.
 - **Adam and gradient clipping are written by us**, on the stacked tensors, per bean. Do not use `torch::optim`, because its step count is shared across the tensor and clipping would mix beans.
 - **Requirement (test T5): a bean's trained weights must be bit-identical whether it trains alone or in any chunk.** If LibTorch can't guarantee this on SciTech, train with chunk size 1 until it can; correctness beats speed.
+  - *How it is met (29 Nov, measured with LibTorch 2.5.1 on SciTech and GCC 13):* the batched products are a broadcast multiply and a sum over the input dimension, not `bmm` (which picks its kernel by batch size), and LibTorch runs its plain kernels, `ATEN_CPU_CAPABILITY=default` (its SIMD kernels treat a tensor's tail differently, so results depend on the chunk's size). The trainer refuses to start without that variable. This keeps chunks of 32 at about 2.3× the speed of chunks of 1 (`env/README.md`).
 - Weights live in our own per-bean arrays between nights. They are copied into chunk tensors for training and back out afterwards.
 
 ## 19. Experiments

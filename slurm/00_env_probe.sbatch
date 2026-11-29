@@ -24,7 +24,7 @@ srun free -h                          > "$out/memory.txt" 2>&1
 srun nvidia-smi                       > "$out/nvidia-smi.txt" 2>&1 || echo "no GPU on this node" >> "$out/nvidia-smi.txt"
 # `module` is not defined in batch jobs until EESSI is initialised (job 36633 found this:
 # module-avail.txt only said "module: command not found"), so initialise it first.
-{ source /cvmfs/software.eessi.io/versions/2023.06/init/bash && module avail; } > "$out/module-avail.txt" 2>&1
+{ set +u; source /cvmfs/software.eessi.io/versions/2023.06/init/bash && module avail; set -u; } > "$out/module-avail.txt" 2>&1
 # The compilers as the build sees them: after env/modules.sh, so mpicc is EESSI's.
 { source env/modules.sh && module list && gcc --version && mpicc --version && cmake --version; } > "$out/module-list.txt" 2>&1
 { gcc --version; mpicc --version; nvcc --version; } > "$out/compilers-system.txt" 2>&1
