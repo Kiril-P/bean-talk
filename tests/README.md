@@ -11,6 +11,7 @@ Run them all with `ctest --test-dir build --output-on-failure` after building (c
 | `world` | `test_world.cpp` | Tree and lair placement, patrol ring, hearing ties, movement, catch conflicts, day/night invariants | passes |
 | `T1_config` | `t1_config.py` | `--print-config` derived values and balance checks == `analysis/balance.py`, every config | passes |
 | `T7_balance` | `t7_balance.py` | Every config in `data/` passes `balance.py` | passes |
+| `paired_outcomes` | `paired_outcomes.py` | `analysis/paired.py` on synthetic runs: seed pairing, daily metrics, refusal of mixed commits, truncated runs and inconsistent configs | passes |
 | `science_jobs` | `science_jobs.py` | Every task of the science job arrays (`slurm/33_comm.sbatch`) gives a config `bean_talk` accepts; each seed runs once per condition; conditions differ only in the experiment's key | passes |
 | `repeatable` | `repeatable.py` | Same binary and config twice: identical `days.csv`, `comm.csv`, final hash (the serial half of T2) | passes |
 | `T6_training` | `test_train.cpp` | One LibTorch PPO night vs `vectors/ppo_night.txt`, ≤ 1e-5 | passes (max diff ~5e-7), with `BT_TORCH` |
