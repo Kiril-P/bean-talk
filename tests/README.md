@@ -1,6 +1,6 @@
 # Tests
 
-The tests T1–T7 and when each must pass are defined in `docs/IMPLEMENTATION.md` section 22. `vectors/` holds the reference data written by `prototype/make_vectors.py`.
+The tests T1–T8 and when each must pass are defined in `docs/IMPLEMENTATION.md` section 22. `vectors/` holds the reference data written by `prototype/make_vectors.py`.
 
 Run them all with `ctest --test-dir build --output-on-failure` after building (ctest sets `ATEN_CPU_CAPABILITY=default` and `OMP_NUM_THREADS=1` itself; on SciTech use `slurm/03_build_and_test.sbatch`) (the Python ones need Python 3 on the path; T1 and T7 need only the standard library).
 
@@ -14,6 +14,7 @@ Run them all with `ctest --test-dir build --output-on-failure` after building (c
 | `repeatable` | `repeatable.py` | Same binary and config twice: identical `days.csv`, `comm.csv`, final hash (the serial half of T2) | passes |
 | `T6_training` | `test_train.cpp` | One LibTorch PPO night vs `vectors/ppo_night.txt`, ≤ 1e-5 | passes (max diff ~5e-7), with `BT_TORCH` |
 | `T5_chunks` | `test_chunk.cpp` | A bean's weights bit-identical alone, in a chunk of 32 and in the padded last chunk | passes, with `BT_TORCH` and `ATEN_CPU_CAPABILITY=default` |
+| `T8_instinct` | `test_instinct.cpp` | The scripted forager delivers on practice days; imitated weights bit-identical in chunks of 1, 32 and 7; day 0 delivers more with the instinct than without | with `BT_TORCH` and `ATEN_CPU_CAPABILITY=default` |
 | T2a–d, T3 | (M3, M4) | Threads and ranks bit-identical; naive vs grid sensing | later milestones |
 
 `bench_train.cpp` is not a test: it times one training night (`bench_train <beans> <chunk>`).

@@ -82,7 +82,7 @@ def main():
         # run.json stays valid JSON for values strtod would take but JSON wouldn't.
         out = os.path.join(tmp, "runs")
         r = subprocess.run([binary, "--config", "data/default.ini", "--set", "run.days=0",
-                            "--set", "run.name=007", "--set", "ppo.clip=.2",
+                            "--set", "instinct.days=0", "--set", "run.name=007", "--set", "ppo.clip=.2",
                             "--set", "ppo.adam_eps=1.e-8", "--out", out],
                            capture_output=True, text=True)
         check(r.returncode == 0, "zero-day run with odd number spellings starts")

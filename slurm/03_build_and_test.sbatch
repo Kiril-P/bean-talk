@@ -22,4 +22,4 @@ echo "host $(hostname), job ${SLURM_JOB_ID:-local}, commit $(git rev-parse --sho
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_TORCH=ON -DBT_OPENMP=ON \
       -DCMAKE_PREFIX_PATH="$LIBTORCH"
 cmake --build build -j "${SLURM_CPUS_PER_TASK:-8}"
-srun ctest --test-dir build --output-on-failure
+srun ctest --test-dir build --output-on-failure -j 4

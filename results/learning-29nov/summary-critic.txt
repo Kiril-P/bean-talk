@@ -1,0 +1,46 @@
+
+crit-critic  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        0.991        0.129      0.192    77.0        2.0
+   20-39        0.943        0.300      0.195    23.6        1.9
+   40-59        1.024        0.482      0.046    19.6        0.4
+
+crit-critic-food  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        1.055        0.099      0.090   116.3        2.0
+   20-39        0.985        0.109      0.082   102.9        2.0
+   40-59        0.995        0.125      0.047    84.0        2.0
+   60-79        0.999        0.150      0.030    85.1        2.0
+   80-99        0.987        0.182      0.020    59.8        2.0
+
+crit-critic-notalk  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        1.016        0.127      0.107    86.8        2.0
+   20-39        0.964        0.189      0.062    35.7        2.0
+   40-59        0.979        0.169      0.145    19.7        2.0
+   60-79        0.953        0.405      0.184    14.0        1.9
+   80-99        1.012        0.459      0.205    18.4        1.0
+
+crit-frozen  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        0.950        0.164      0.191    77.6        1.9
+   20-39        0.946        0.173      0.282    57.8        1.0
+   40-59        1.044        0.328      0.185    24.6        1.0
+   60-79        1.035        0.318      0.211    23.6        1.0
+   80-99        1.043        0.364      0.160    23.9        1.0
+
+crit-nocritic  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        1.019        0.145      0.166    84.0        2.0
+   20-39        0.971        0.166      0.100    42.8        2.0
+   40-59        1.000        0.259      0.090    27.2        2.0
+   60-79        1.004        0.327      0.112    25.6        2.0
+   80-99        0.973        0.477      0.101    24.5        1.4
+
+crit-nopred-critic  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-19        1.059        0.000      0.147   118.2        2.0
+   20-39        0.997        0.000      0.162   115.5        2.0
+   40-59        1.001        0.000      0.153   114.9        2.0
+   60-79        1.001        0.000      0.153   115.2        2.0
+   80-99        1.000        0.000      0.136   114.8        2.0

@@ -1,0 +1,45 @@
+
+sweep1-learn-nopred-frozen  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         1.023        0.000      0.306    60.8        2.0
+   10-19        0.979        0.000      0.314    63.6        2.0
+   20-29        1.006        0.000      0.331    49.5        2.0
+   30-39        1.005        0.000      0.285    51.8        2.0
+   40-49        1.011        0.000      0.288    52.0        2.0
+   50-59        1.011        0.000      0.270    53.6        2.0
+   60-69        0.996        0.000      0.295    53.5        2.0
+   70-79        1.020        0.000      0.263    51.8        2.0
+   80-89        0.998        0.000      0.240    52.6        2.0
+   90-99        0.988        0.000      0.231    52.6        2.0
+
+sweep1-learn-nopred-train  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         0.984        0.000      0.291    52.9        2.0
+   10-19        0.991        0.000      0.276    42.8        2.0
+   20-29        1.004        0.000      0.322    39.7        2.0
+   30-39        1.015        0.000      0.281    39.0        2.0
+   40-49        1.000        0.000      0.243    34.1        2.0
+   50-59        1.019        0.000      0.188    37.0        2.0
+   60-69        1.022        0.000      0.224    45.1        2.0
+   70-79        1.011        0.000      0.228    48.6        2.0
+   80-89        1.003        0.000      0.195    51.5        2.0
+   90-99        1.000        0.000      0.203    50.2        2.0
+
+sweep1-learn-tpp12-frozen  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         0.859        0.354      0.224    29.6        2.0
+   10-19        0.771        0.596      0.072    12.2        1.0
+
+sweep1-learn-tpp12-train  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         0.872        0.325      0.216    34.2        2.0
+   10-19        0.849        0.635      0.069     6.8        1.6
+
+sweep1-learn-tpp6-frozen  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         0.798        0.537      0.148    27.0        1.7
+   10-19        1.022        0.748      0.000     4.5        1.0
+
+sweep1-learn-tpp6-train  (2 seeds)
+  days      fruit/bean  caught/bean  lost/bean   beans  runs alive
+    0-9         0.654        0.573      0.129    22.8        1.6

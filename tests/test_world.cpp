@@ -27,6 +27,9 @@ static bt::Config debug_config(const char* extra = nullptr) {
     bt::RawConfig raw;
     raw.load_file("data/default.ini");
     raw.load_file("data/debug.ini");
+    // The day loop's invariants don't need a sharp instinct (T8 tests that); a short one
+    // keeps this test quick while still running the instinct's code path.
+    raw.set("instinct.steps=50");
     if (extra) raw.set(extra);
     return bt::resolve(raw);
 }

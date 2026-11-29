@@ -48,9 +48,14 @@ struct DayStats {
     bool extinct = false;
 };
 
+// The global tick of practice tick t on practice day k is PRACTICE_TICK0 + k x D + t
+// (section 11.1), far above any real tick, so practice draws never reuse a real counter.
+const uint32_t PRACTICE_TICK0 = 0x80000000u;
+
 class Sim {
 public:
-    explicit Sim(const Config& c);
+    // practice = true builds the scripted practice world of section 11.1 (no trainer).
+    explicit Sim(const Config& c, bool practice = false);
 
     // World set-up (section 6). Call once.
     void setup();
@@ -60,6 +65,10 @@ public:
     DayStats run_day(Timers& timers);
 
     uint64_t weights_hash() const;
+    // Wall-clock seconds the starting beans' instinct took in setup() (0 when off).
+    double instinct_seconds() const { return instinct_seconds_; }
+    // Fruit delivered on each practice day (section 11.1), for logs and tests.
+    const std::vector<int>& practice_deliveries() const { return practice_deliveries_; }
     int day() const { return day_; }
     int alive_count() const;
     const NetShape& shape() const { return shape_; }
@@ -73,6 +82,14 @@ public:
     const std::vector<float>& weights() const { return weights_; }
 
 private:
+    // Section 11.1: practice days with the scripted forager, then behaviour cloning.
+    void learn_instinct();
+    // One practice day: D ticks driven by the scripted forager and the day-end step.
+    // The day log is left in place for the caller; call morning_reset() afterwards.
+    DayStats run_practice_day();
+    void teacher_decision(int b, int t);
+    // Night step 7 (reset for the morning), then day += 1.
+    void morning_reset();
     void tick(int t, DayStats& stats, Timers& timers);
     void day_end(DayStats& stats);
     void night(DayStats& stats, Timers& timers);
@@ -121,6 +138,13 @@ private:
     std::vector<float> type_p_, tgt_p_, sig_p_, value_, h_new_;
 
     std::FILE* comm_log_ = nullptr;
+
+    // Practice world (section 11.1).
+    const bool practice_;
+    const uint32_t gtick_base_;   // PRACTICE_TICK0 in the practice world, else 0
+    std::vector<int> favourite_;  // per bean: its favourite tree (practice world only)
+    double instinct_seconds_ = 0;
+    std::vector<int> practice_deliveries_;
 };
 
 }  // namespace bt

@@ -12,6 +12,8 @@ public:
     bool trains() const override { return false; }
     void train(const std::vector<int>&, std::vector<float>&, const DayLogView&) override {}
     void reset_optimizer(int) override {}
+    void imitate(const std::vector<int>&, std::vector<float>&,
+                 const std::vector<DayLogView>&) override {}
 };
 
 }  // namespace

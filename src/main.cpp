@@ -117,6 +117,12 @@ int main(int argc, char** argv) {
         info.hosts.push_back(bt::host_name());
         info.allow_unbalanced = c.allow_unbalanced;
         info.start_time = bt::utc_now();
+        info.instinct_seconds = sim.instinct_seconds();
+        info.practice_deliveries = sim.practice_deliveries();
+        if (c.instinct_days > 0)
+            std::fprintf(stderr,
+                         "bean_talk: instinct: %d practice days, %d imitation steps, %.1f s\n",
+                         c.instinct_days, c.instinct_steps, info.instinct_seconds);
         out.write_run_json(info);
 
         for (int d = 0; d < c.days; ++d) {

@@ -150,6 +150,22 @@ public:
         }
     }
 
+    void imitate(const std::vector<int>& beans, std::vector<float>& weights,
+                 const std::vector<DayLogView>& days) override {
+        if (days.empty() || c_.instinct_steps < 1) return;
+        for (const DayLogView& L : days)
+            for (int b : beans)
+                if (L.len[size_t(b)] != L.D)
+                    throw std::runtime_error("internal: a practice log is not a whole day");
+        const size_t chunk = size_t(c_.train_chunk);
+        for (size_t start = 0; start < beans.size(); start += chunk) {
+            const size_t n = std::min(chunk, beans.size() - start);
+            imitate_chunk(
+                std::vector<int>(beans.begin() + long(start), beans.begin() + long(start + n)),
+                weights, days);
+        }
+    }
+
 private:
     void train_chunk(const std::vector<int>& beans, std::vector<float>& weights,
                      const DayLogView& L) {
@@ -216,19 +232,7 @@ private:
                 const Tensor loss = l_clip + c_.value_coef * l_v + c_.entropy_coef * l_h;
                 (loss * mask).sum().backward();
             }
-            Tensor grad = w.grad().detach();
-            // Clip each bean's gradient to global norm max_grad_norm, its own parameters only.
-            const Tensor norm = grad.norm(2, {1}, true);
-            grad = grad * (c_.max_grad_norm / (norm + 1e-6)).clamp_max(1.0);
-            // Our Adam, per bean: m-hat / (sqrt(v-hat) + eps), bias correction from each
-            // bean's own step count.
-            steps = steps + 1;
-            m.mul_(c_.adam_beta1).add_((1 - c_.adam_beta1) * grad);
-            v.mul_(c_.adam_beta2).add_((1 - c_.adam_beta2) * grad * grad);
-            const Tensor bc1 = (1 - torch::pow(c_.adam_beta1, steps)).to(torch::kFloat32);
-            const Tensor bc2 = (1 - torch::pow(c_.adam_beta2, steps)).to(torch::kFloat32);
-            const Tensor m_hat = m / bc1, v_hat = v / bc2;
-            flat = flat - c_.learning_rate * m_hat / (v_hat.sqrt() + c_.adam_eps);
+            clip_and_adam(w.grad().detach(), c_.learning_rate, flat, m, v, steps);
         }
 
         // Copy the real beans back into our own arrays.
@@ -243,6 +247,100 @@ private:
             std::copy(pm + k * P, pm + (k + 1) * P, &m_[wo]);
             std::copy(pv + k * P, pv + (k + 1) * P, &v_[wo]);
             steps_[size_t(b)] += c_.ppo_epochs;
+        }
+    }
+
+    // Clip each bean's gradient to global norm max_grad_norm, its own parameters only, then
+    // our Adam, per bean: m-hat / (sqrt(v-hat) + eps), bias correction from each bean's own
+    // step count.
+    void clip_and_adam(Tensor grad, double lr, Tensor& flat, Tensor& m, Tensor& v,
+                       Tensor& steps) const {
+        const Tensor norm = grad.norm(2, {1}, true);
+        grad = grad * (c_.max_grad_norm / (norm + 1e-6)).clamp_max(1.0);
+        steps = steps + 1;
+        m.mul_(c_.adam_beta1).add_((1 - c_.adam_beta1) * grad);
+        v.mul_(c_.adam_beta2).add_((1 - c_.adam_beta2) * grad * grad);
+        const Tensor bc1 = (1 - torch::pow(c_.adam_beta1, steps)).to(torch::kFloat32);
+        const Tensor bc2 = (1 - torch::pow(c_.adam_beta2, steps)).to(torch::kFloat32);
+        const Tensor m_hat = m / bc1, v_hat = v / bc2;
+        flat = flat - lr * m_hat / (v_hat.sqrt() + c_.adam_eps);
+    }
+
+    // Behaviour cloning for one chunk (section 11.1). Same chunking, masking, per-bean loss,
+    // clipping and Adam as PPO, so a bean's result does not depend on its chunk either.
+    // Loss per bean = -mean over the day's ticks of log pi(type) + [go to] x log p(target
+    // bits). The signal bits are left out: the instinct teaches nothing about talking.
+    // With instinct.train_value, + ppo.value_coef x mean (V_t - G_t)^2, where G_t is the
+    // practice day's discounted return from tick t (gamma = ppo.discount, nothing after the
+    // last tick): the critic starts out predicting what a forager earns.
+    void imitate_chunk(const std::vector<int>& beans, std::vector<float>& weights,
+                       const std::vector<DayLogView>& days) {
+        torch::NoGradGuard outer_no_grad;
+        const int64_t C = c_.train_chunk, n = int64_t(beans.size()), K = int64_t(days.size());
+        const int64_t D = days[0].D, I = days[0].I, T = days[0].T, P = int64_t(s_.total);
+        const auto f32 = torch::TensorOptions().dtype(torch::kFloat32);
+        Tensor flat = torch::empty({C, P}, f32), m = torch::zeros({C, P}, f32),
+               v = torch::zeros({C, P}, f32), mask = torch::zeros({C}, f32),
+               steps = torch::zeros({C, 1}, torch::kFloat64);
+        float* pf = flat.data_ptr<float>();
+        for (int64_t k = 0; k < C; ++k) {
+            const size_t wo = size_t(beans[size_t(k < n ? k : 0)]) * s_.total;
+            std::copy(&weights[wo], &weights[wo] + s_.total, pf + k * P);
+            if (k < n) mask.data_ptr<float>()[k] = 1.0f;
+        }
+        std::vector<Tensor> xs, acts, tgts, rets;
+        for (int64_t d = 0; d < K; ++d) {
+            const DayLogView& L = days[size_t(d)];
+            Tensor x = torch::zeros({C, D, I}, f32), tgt = torch::zeros({C, D, T}, f32);
+            Tensor act = torch::zeros({C, D}, torch::TensorOptions().dtype(torch::kInt64));
+            Tensor ret = torch::zeros({C, D}, f32);
+            float* px = x.data_ptr<float>();
+            float* pt = tgt.data_ptr<float>();
+            float* pg = ret.data_ptr<float>();
+            int64_t* pa = act.data_ptr<int64_t>();
+            for (int64_t k = 0; k < n; ++k) {
+                const int b = beans[size_t(k)];
+                for (int64_t t = 0; t < D; ++t) {
+                    const size_t e = size_t(b) * size_t(D) + size_t(t);
+                    std::copy(L.x + e * size_t(I), L.x + (e + 1) * size_t(I), px + (k * D + t) * I);
+                    for (int64_t j = 0; j < T; ++j) pt[(k * D + t) * T + j] = L.tgt[e * size_t(T) + size_t(j)];
+                    pa[k * D + t] = L.type[e];
+                }
+                if (c_.instinct_train_value) {  // discounted returns, in double, last tick first
+                    double g = 0.0;
+                    for (int64_t t = D - 1; t >= 0; --t) {
+                        g = L.r[size_t(b) * size_t(D) + size_t(t)] + c_.discount * g;
+                        pg[k * D + t] = float(g);
+                    }
+                }
+            }
+            xs.push_back(x);
+            acts.push_back(act);
+            tgts.push_back(tgt);
+            rets.push_back(ret);
+        }
+        const Tensor no_sig = torch::zeros({C, D, int64_t(s_.B)}, f32);
+        for (int step = 0; step < c_.instinct_steps; ++step) {
+            const size_t d = size_t(step % K);
+            Tensor w = flat.detach().clone();
+            {
+                torch::AutoGradMode grads_on(true);
+                w.requires_grad_(true);
+                const DayOut o = run_day(s_, w, xs[d]);
+                Tensor lp, ent;
+                logp_entropy(o, acts[d], tgts[d], no_sig, /*beans_talk=*/false, lp, ent);
+                Tensor loss = -lp.mean(1);
+                if (c_.instinct_train_value)
+                    loss = loss + c_.value_coef * (o.value - rets[d]).pow(2).mean(1);
+                (loss * mask).sum().backward();
+            }
+            clip_and_adam(w.grad().detach(), c_.instinct_learning_rate, flat, m, v, steps);
+        }
+        flat = flat.contiguous();
+        pf = flat.data_ptr<float>();
+        for (int64_t k = 0; k < n; ++k) {
+            const size_t wo = size_t(beans[size_t(k)]) * s_.total;
+            std::copy(pf + k * P, pf + (k + 1) * P, &weights[wo]);
         }
     }
 

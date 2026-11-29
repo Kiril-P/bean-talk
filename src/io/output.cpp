@@ -144,6 +144,11 @@ void RunOutput::write_run_json(const RunInfo& info) const {
     else
         std::fprintf(f, "  \"extinct_on_day\": null,\n");
     std::fprintf(f, "  \"final_weights_hash\": %s,\n", json_string(info.final_hash).c_str());
+    std::fprintf(f, "  \"instinct\": {\"seconds\": %s, \"practice_deliveries\": [",
+                 fmt_double(info.instinct_seconds).c_str());
+    for (size_t i = 0; i < info.practice_deliveries.size(); ++i)
+        std::fprintf(f, "%s%d", i ? ", " : "", info.practice_deliveries[i]);
+    std::fprintf(f, "]},\n");
     std::fprintf(f, "  \"balance_checks\": {\n");
     for (size_t i = 0; i < info.checks.size(); ++i)
         std::fprintf(f, "    %s: %s%s\n", json_string(info.checks[i].name).c_str(),
