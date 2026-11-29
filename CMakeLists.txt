@@ -123,6 +123,9 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME T7_balance
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/t7_balance.py
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME science_jobs
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/science_jobs.py $<TARGET_FILE:bean_talk>
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   add_test(NAME repeatable
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/repeatable.py $<TARGET_FILE:bean_talk>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
