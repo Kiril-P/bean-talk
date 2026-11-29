@@ -9,6 +9,16 @@ endif()
 # docs/IMPLEMENTATION.md section 1: never reorder floating-point maths (determinism).
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -ffp-contract=off")
 
+# Run against the libstdc++ of the compiler we built with. On SciTech, EESSI's loader would
+# otherwise pick its compat layer's older libstdc++ (GCC 10) and the program fails with
+# "GLIBCXX_3.4.32 not found" (LibTorch probe job 40299).
+execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++.so.6
+                OUTPUT_VARIABLE BT_LIBSTDCXX OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(BT_LIBSTDCXX AND IS_ABSOLUTE "${BT_LIBSTDCXX}")
+  get_filename_component(BT_LIBSTDCXX_DIR "${BT_LIBSTDCXX}" DIRECTORY)
+  list(APPEND CMAKE_BUILD_RPATH "${BT_LIBSTDCXX_DIR}")
+endif()
+
 option(BT_OPENMP "Build with OpenMP" ON)
 option(BT_MPI    "Build with MPI"    OFF)
 option(BT_TORCH  "Build with LibTorch for night training" OFF)
@@ -41,8 +51,10 @@ target_include_directories(bt_core PUBLIC src third_party ${BT_GENERATED})
 
 if(BT_TORCH)
   find_package(Torch REQUIRED)
-  # src/nn/train_torch.cpp (LibTorch PPO) is added here once it is written (milestone M2).
-  message(FATAL_ERROR "BT_TORCH=ON: src/nn/train_torch.cpp is not written yet")
+  target_sources(bt_core PRIVATE src/nn/train_torch.cpp)
+  target_link_libraries(bt_core PUBLIC ${TORCH_LIBRARIES})
+  target_compile_options(bt_core PUBLIC ${TORCH_CXX_FLAGS})
+  target_compile_definitions(bt_core PUBLIC BT_TORCH)
 else()
   target_sources(bt_core PRIVATE src/nn/train_none.cpp)
 endif()
@@ -70,6 +82,8 @@ endif()
 
 # Tests (docs/IMPLEMENTATION.md section 22): ctest --test-dir build
 enable_testing()
+# Every test runs with LibTorch's plain kernels, which the trainer requires (test T5).
+set(BT_TEST_ENV "ATEN_CPU_CAPABILITY=default;OMP_NUM_THREADS=1")
 find_package(Python3 COMPONENTS Interpreter)
 
 add_executable(test_core tests/test_core.cpp)
@@ -83,6 +97,18 @@ add_test(NAME T4_forward COMMAND test_forward ${CMAKE_SOURCE_DIR}/tests/vectors/
 add_executable(test_world tests/test_world.cpp)
 target_link_libraries(test_world PRIVATE bt_core)
 add_test(NAME world COMMAND test_world WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+if(BT_TORCH)
+  add_executable(test_train tests/test_train.cpp)
+  target_link_libraries(test_train PRIVATE bt_core)
+  add_test(NAME T6_training COMMAND test_train ${CMAKE_SOURCE_DIR}/tests/vectors/ppo_night.txt
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_executable(test_chunk tests/test_chunk.cpp)
+  target_link_libraries(test_chunk PRIVATE bt_core)
+  add_test(NAME T5_chunks COMMAND test_chunk WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_executable(bench_train tests/bench_train.cpp)  # not a test: night-training timing
+  target_link_libraries(bench_train PRIVATE bt_core)
+endif()
 
 if(Python3_Interpreter_FOUND)
   add_test(NAME T1_config
@@ -98,3 +124,6 @@ if(Python3_Interpreter_FOUND)
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/repeatable.py $<TARGET_FILE:bean_talk>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()
+
+get_property(bt_tests DIRECTORY PROPERTY TESTS)
+set_tests_properties(${bt_tests} PROPERTIES ENVIRONMENT "${BT_TEST_ENV}")
