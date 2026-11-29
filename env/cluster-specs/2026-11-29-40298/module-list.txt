@@ -1,0 +1,41 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path (/cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua) to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+
+Currently Loaded Modules:
+  1) GCCcore/13.2.0                     9) UCX/1.15.0-GCCcore-13.2.0
+  2) GCC/13.2.0                        10) libfabric/1.19.0-GCCcore-13.2.0
+  3) numactl/2.0.16-GCCcore-13.2.0     11) PMIx/4.2.6-GCCcore-13.2.0
+  4) libxml2/2.11.5-GCCcore-13.2.0     12) UCC/1.2.0-GCCcore-13.2.0
+  5) libpciaccess/0.17-GCCcore-13.2.0  13) OpenMPI/4.1.6-GCC-13.2.0
+  6) hwloc/2.9.2-GCCcore-13.2.0        14) cURL/8.3.0-GCCcore-13.2.0
+  7) OpenSSL/1.1                       15) libarchive/3.7.2-GCCcore-13.2.0
+  8) libevent/2.1.12-GCCcore-13.2.0    16) CMake/3.27.6-GCCcore-13.2.0
+
+ 
+
+gcc (GCC) 13.2.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+gcc (GCC) 13.2.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cmake version 3.27.6
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).

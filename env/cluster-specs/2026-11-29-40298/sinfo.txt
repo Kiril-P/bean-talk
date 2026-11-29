@@ -1,0 +1,10 @@
+PARTITION AVAIL TIMELIMIT NODES CPUS MEMORY GRES NODELIST
+cpu* up 7-00:00:00 1 512 756000 gpu:rtx6000bb:2 fortran
+cpu* up 7-00:00:00 1 512 406528 gpu:rtx6000ada:2 haskell
+cpu* up 7-00:00:00 1 512 515002 gpu:rtx6000bb:1 julia
+gpu up 3-00:00:00 1 512 756000 gpu:rtx6000bb:2 fortran
+gpu up 3-00:00:00 1 512 406528 gpu:rtx6000ada:2 haskell
+gpu up 3-00:00:00 1 512 515002 gpu:rtx6000bb:1 julia
+interactive up 8:00:00 1 512 756000 gpu:rtx6000bb:2 fortran
+interactive up 8:00:00 1 512 406528 gpu:rtx6000ada:2 haskell
+interactive up 8:00:00 1 512 515002 gpu:rtx6000bb:1 julia

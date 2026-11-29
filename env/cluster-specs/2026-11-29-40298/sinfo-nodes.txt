@@ -1,0 +1,11 @@
+Sun Nov 29 13:27:28 2026
+NODELIST   NODES   PARTITION       STATE CPUS    S:C:T MEMORY TMP_DISK WEIGHT AVAIL_FE REASON              
+fortran        1        cpu*      mixed- 512   2:128:2 756000        0      1   (null) none                
+fortran        1         gpu      mixed- 512   2:128:2 756000        0      1   (null) none                
+fortran        1 interactive      mixed- 512   2:128:2 756000        0      1   (null) none                
+haskell        1        cpu*       mixed 512   2:128:2 406528        0      1   (null) none                
+haskell        1         gpu       mixed 512   2:128:2 406528        0      1   (null) none                
+haskell        1 interactive       mixed 512   2:128:2 406528        0      1   (null) none                
+julia          1        cpu*       mixed 512   2:128:2 515002        0      1   (null) none                
+julia          1         gpu       mixed 512   2:128:2 515002        0      1   (null) none                
+julia          1 interactive       mixed 512   2:128:2 515002        0      1   (null) none                
