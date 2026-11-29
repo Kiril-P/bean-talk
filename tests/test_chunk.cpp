@@ -1,6 +1,7 @@
 // T5 Chunk independence (docs/IMPLEMENTATION.md sections 18 and 22): a bean's trained
 // weights must be bit-identical whether it trains alone (chunk size 1), in a full chunk of
-// 32, or in the padded last chunk. Run from the repo root.
+// 32, or in the padded last chunk. Run from the repo root. The same is checked with
+// ppo.history_days = 3 over 4 nights (each bean trains on its last 3 days).
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -23,10 +24,11 @@ struct World {
 };
 
 // 40 beans with their own Philox weights and a made-up but deterministic day log.
-void make_world(World& w, int chunk) {
+void make_world(World& w, int chunk, int history) {
     bt::RawConfig raw;
     raw.load_file("data/default.ini");
     raw.set("ppo.train_chunk=" + std::to_string(chunk));
+    raw.set("ppo.history_days=" + std::to_string(history));
     w.c = bt::resolve(raw);
     const bt::Config& c = w.c;
     w.s = bt::NetShape::make(c.input_size, c.hidden_units, c.memory_units, c.id_bits,
@@ -69,11 +71,18 @@ void make_world(World& w, int chunk) {
     w.logs.len = w.len.data();
 }
 
-std::vector<float> trained(int chunk, const std::vector<int>& fed, int bean) {
+// Train `nights` nights. Night k > 0 uses the same logs with the rewards shifted, so every
+// day in a bean's history is different.
+std::vector<float> trained(int chunk, const std::vector<int>& fed, int bean, int history = 1,
+                           int nights = 1) {
     World w;
-    make_world(w, chunk);
+    make_world(w, chunk, history);
     std::unique_ptr<bt::Trainer> t = bt::make_trainer(w.c, w.s);
-    t->train(fed, w.weights, w.logs);
+    for (int night = 0; night < nights; ++night) {
+        if (night > 0)
+            for (size_t e = 0; e < w.r.size(); ++e) w.r[e] = 0.5 - w.r[e] + 0.125 * night;
+        t->train(fed, w.weights, w.logs);
+    }
     return std::vector<float>(w.weights.begin() + long(size_t(bean) * w.s.total),
                               w.weights.begin() + long(size_t(bean + 1) * w.s.total));
 }
@@ -98,5 +107,17 @@ int main() {
     std::printf("T5: alone == in a chunk of 32: %s; alone == in the padded last chunk: %s\n",
                 a ? "yes" : "NO", b ? "yes" : "NO");
     if (!(a && b)) std::printf("=> train with ppo.train_chunk = 1 until this passes\n");
-    return a && b ? 0 : 1;
+
+    // ppo.history_days = 3, 4 nights (the 4th drops the oldest day).
+    const std::vector<float> h_alone5 = trained(1, {5}, 5, 3, 4);
+    const std::vector<float> h_chunk5 = trained(32, first32, 5, 3, 4);
+    const std::vector<float> h_alone35 = trained(1, {35}, 35, 3, 4);
+    const std::vector<float> h_padded35 = trained(32, all40, 35, 3, 4);
+    const std::vector<float> one_day5 = trained(1, {5}, 5, 1, 4);
+    const bool c = same(h_alone5, h_chunk5), d = same(h_alone35, h_padded35),
+               e = !same(h_alone5, one_day5);
+    std::printf("T5 (history_days = 3): alone == in a chunk of 32: %s; alone == padded: %s; "
+                "differs from history_days = 1: %s\n",
+                c ? "yes" : "NO", d ? "yes" : "NO", e ? "yes" : "NO");
+    return a && b && c && d && e ? 0 : 1;
 }

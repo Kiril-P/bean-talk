@@ -53,7 +53,7 @@ Every rule in Bean Talk has one of four labels. Check the label before changing 
 ### Learning and reward
 - Training happens only at night, in the City.
 - Night order: **feed → train → births**.
-- PPO with a recurrent actor-critic. Each bean trains only on its own day.
+- PPO with a recurrent actor-critic. Each bean trains only on its own day. (`ppo.history_days` > 1, a test switch added 29 Nov and off by default, trains on the bean's own last few days; making it the default needs the team.)
 - Kids are an **exact copy** of the parent's just-trained network.
 - Reward = (1 − w) × own + w × colony share. Own = **+0.5 pickup, +0.5 delivery, −0.5 if still holding at day end.**
 - Teamwork weight w: default 0.5; w = 0 / 0.5 / 0.9 is a core experiment.
@@ -128,6 +128,7 @@ Every number in `data/default.ini` not marked LOCKED or PINNED there. The main o
 | PPO | `ppo.*`: epochs, clip, learning rate, Adam settings, discount, GAE λ, coefficients, grad norm, chunk size |
 | Reward | `reward.teamwork_weight` (the experiment sweeps it) |
 | Starting instinct | `instinct.days` (0 = off), `instinct.steps`, `instinct.learning_rate`, `instinct.train_value` |
+| Test switches | `ppo.history_days` (default 1 = the LOCKED rule; values above 1 are for testing until the team agrees, see section 18) |
 | Experiment switches | `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
 | Run and output | `run.*`, `output.*`, `parallel.sensing`, `brain.forward`, `brain.sample_actions` (false is for evaluation only) |
 

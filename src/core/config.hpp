@@ -57,7 +57,7 @@ struct Config {
     bool sample_actions = true;
     std::string forward;
     // [ppo]
-    int ppo_epochs = 0, train_chunk = 0;
+    int ppo_epochs = 0, train_chunk = 0, history_days = 1;
     double ppo_clip = 0, learning_rate = 0, adam_beta1 = 0, adam_beta2 = 0, adam_eps = 0,
            discount = 0, gae_lambda = 0, value_coef = 0, entropy_coef = 0, max_grad_norm = 0;
     // [instinct]

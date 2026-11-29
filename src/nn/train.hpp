@@ -31,10 +31,12 @@ public:
     virtual std::string name() const = 0;
     virtual bool trains() const = 0;
     // Train every bean in `fed` (sorted by index) on its own day log, in place in
-    // `weights` ([max_beans][P]), each with its own Adam state.
+    // `weights` ([max_beans][P]), each with its own Adam state. With ppo.history_days = N
+    // > 1, the trainer also keeps each bean's last N - 1 trained days and trains on all of
+    // them (section 18).
     virtual void train(const std::vector<int>& fed, std::vector<float>& weights,
                        const DayLogView& logs) = 0;
-    // A kid starts with zero Adam state and step count.
+    // A kid starts with zero Adam state and step count, and no earlier days.
     virtual void reset_optimizer(int bean) = 0;
     // The starting beans' instinct (section 11.1): every bean in `beans` (sorted by index)
     // learns to copy the scripted forager's actions in its own practice-day logs, by

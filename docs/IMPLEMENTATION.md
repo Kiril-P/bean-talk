@@ -276,7 +276,7 @@ In this exact order, after the last tick's day-end step:
    - `chain`: the same, sorted by chain score, highest first. score(x) = Σ_{d=0..chain_depth} γ^d × Σ_{y ∈ contacts_d(x)} deliveries(y), with γ = `ranking.chain_gamma`. contacts_0(x) = {x}. contacts_1(x) = beans that heard x at least once today. contacts_d = beans first reached at hop d (each bean counts once, at its shortest hop). A contact's term is weighted by log(1 + times it heard its predecessor).
 3. **Feed:** going down the ranking, the first min(store, n) beans eat 1 food each. Every other bean **dies (starved)**. store −= fed.
 4. **Free IDs:** the indices of beans caught today and starved tonight become free.
-5. **Train:** every fed bean runs PPO on its day log (section 18).
+5. **Train:** every fed bean runs PPO on its day log (section 18), and with `ppo.history_days` > 1 on its earlier days too.
 6. **Births:** while store > 0, go down the fed beans in ranking order, cycling back to the top as often as needed. Each step makes one kid of that parent: the lowest free index, an exact copy of the parent's **just-trained** weights, zero Adam state and step count, a new birth number, in the City. store −= 1. If no bean was fed, nobody is born and the run ends (extinction, logged).
 7. **Reset for the morning:**
    - trees refill to F;
@@ -321,6 +321,13 @@ Each fed bean trains **only on its own day log**, with its own weights and its o
 - **Requirement (test T5): a bean's trained weights must be bit-identical whether it trains alone or in any chunk.** If LibTorch can't guarantee this on SciTech, train with chunk size 1 until it can; correctness beats speed.
   - *How it is met (29 Nov, measured with LibTorch 2.5.1 on SciTech and GCC 13):* the batched products are a broadcast multiply and a sum over the input dimension, not `bmm` (which picks its kernel by batch size), and LibTorch runs its plain kernels, `ATEN_CPU_CAPABILITY=default` (its SIMD kernels treat a tensor's tail differently, so results depend on the chunk's size). The trainer refuses to start without that variable. This keeps chunks of 32 at about 2.3× the speed of chunks of 1 (`env/README.md`).
 - Weights live in our own per-bean arrays between nights. They are copied into chunk tensors for training and back out afterwards.
+
+**Earlier days (`ppo.history_days` = N, test switch, default 1).** N = 1 is everything above, unchanged: each bean trains on today only, which is the LOCKED rule. N > 1 tests whether more data per update lets PPO learn (29 Nov: with one 26-tick day, trained beans did worse than beans that never train). It needs team agreement before it becomes the default.
+- The trainer keeps each bean's own last N trained days: tonight's log is appended after feeding, oldest first, and when there are already N the oldest is dropped. A kid starts with no earlier days (`reset_optimizer`), so it never uses its parent's experience. A bean that dies takes its days with it. With MPI, a bean's days stay on its owner rank and are never sent.
+- Each stored day is its own episode: memory from zero, V = 0 after its last tick, GAE within the day. Old log-probabilities and values are recomputed for every stored day with the weights before tonight's training, as above, so PPO's clipping also limits how far the bean moves from the policy that acted on the older days.
+- Advantages are normalised over all of the bean's stored ticks (n × D for n stored days), population std. L_clip, L_V and L_H are means over the same ticks.
+- In a chunk, row k × N + d holds bean k's stored day d, and bean k's weights are repeated over its N rows, so its gradient is the sum over its own days only. Empty day slots (a bean with fewer than N days) are zero and masked out. T5 is checked with N = 3 over 4 nights.
+- Cost: each night's forward and backward passes cover up to N days per bean instead of one.
 
 ## 19. Experiments
 
@@ -416,7 +423,7 @@ Each run writes to `results/runs/<run.name>-s<seed>-<git short sha>-<SLURM_JOB_I
 | T2 Determinism | The four runs in 20.1 on the debug config give identical `days.csv` (including the hash column) and final hash | T2a/b at M3, T2c/d at M4 |
 | T3 Sensing | naive and grid give identical runs | M3 |
 | T4 Forward | C++ forward (and CUDA) vs the PyTorch prototype vectors: max absolute difference ≤ 1e-5 | M2 (CUDA at its milestone) |
-| T5 Chunk independence | A bean trained alone, in a chunk of 32, and in the padded last chunk ends with identical weights | M2 |
+| T5 Chunk independence | A bean trained alone, in a chunk of 32, and in the padded last chunk ends with identical weights; the same with `ppo.history_days` = 3 over 4 nights | M2 |
 | T6 Training | One LibTorch PPO night on prototype vectors: weights within 1e-5 of the PyTorch prototype | M2 |
 | T7 Balance | Every config in `data/` passes `analysis/balance.py` | Always |
 | T8 Instinct | The scripted forager delivers fruit on practice days; a bean's imitated weights are identical alone and in a chunk; with the instinct, day 0 of the start world delivers more fruit than without it | M2 |

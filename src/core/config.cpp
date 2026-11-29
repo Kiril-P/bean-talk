@@ -229,6 +229,7 @@ Config resolve(const RawConfig& raw) {
     c.entropy_coef = r.number("ppo", "entropy_coef");
     c.max_grad_norm = r.number("ppo", "max_grad_norm");
     c.train_chunk = r.integer("ppo", "train_chunk");
+    c.history_days = r.integer("ppo", "history_days");
 
     c.instinct_days = r.integer("instinct", "days");
     c.instinct_steps = r.integer("instinct", "steps");
@@ -343,6 +344,7 @@ Config resolve(const RawConfig& raw) {
     require(c.bean_start_count >= 0 && c.bean_start_count <= c.max_beans,
             "beans.start_count must be between 0 and T x F");
     require(c.pred_start_count >= 0, "predators.start_count must be >= 0");
+    require(c.history_days >= 1, "ppo.history_days must be at least 1");
     require(c.instinct_days >= 0 && c.instinct_steps >= 0,
             "instinct.days and instinct.steps must be >= 0");
     require(c.instinct_days == 0 || c.instinct_steps >= 1,

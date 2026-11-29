@@ -118,9 +118,18 @@ public:
           s_(s),
           m_(size_t(c.max_beans) * s.total, 0.0f),
           v_(size_t(c.max_beans) * s.total, 0.0f),
-          steps_(size_t(c.max_beans), 0) {
+          steps_(size_t(c.max_beans), 0),
+          hist_n_(size_t(c.max_beans), 0) {
         torch::set_num_threads(1);
         if (c.train_chunk < 1) throw std::runtime_error("ppo.train_chunk must be >= 1");
+        if (c.history_days > 1) {
+            const size_t days = size_t(c.max_beans) * size_t(c.history_days) * size_t(c.ticks_per_day);
+            hist_x_.assign(days * size_t(s.I), 0.0f);
+            hist_type_.assign(days, 0);
+            hist_tgt_.assign(days * size_t(s.T), 0);
+            hist_sig_.assign(days * size_t(s.B), 0);
+            hist_r_.assign(days, 0.0);
+        }
     }
 
     std::string name() const override {
@@ -135,6 +144,7 @@ public:
         std::fill(m_.begin() + long(o), m_.begin() + long(o + s_.total), 0.0f);
         std::fill(v_.begin() + long(o), v_.begin() + long(o + s_.total), 0.0f);
         steps_[size_t(bean)] = 0;
+        hist_n_[size_t(bean)] = 0;
     }
 
     void train(const std::vector<int>& fed, std::vector<float>& weights,
@@ -143,6 +153,16 @@ public:
             if (logs.len[size_t(b)] != logs.D)
                 throw std::runtime_error("internal: a fed bean's day log is not a whole day");
         const size_t chunk = size_t(c_.train_chunk);
+        if (c_.history_days > 1) {
+            for (int b : fed) push_day(b, logs);
+            for (size_t start = 0; start < fed.size(); start += chunk) {
+                const size_t n = std::min(chunk, fed.size() - start);
+                train_chunk_history(
+                    std::vector<int>(fed.begin() + long(start), fed.begin() + long(start + n)),
+                    weights);
+            }
+            return;
+        }
         for (size_t start = 0; start < fed.size(); start += chunk) {
             const size_t n = std::min(chunk, fed.size() - start);
             train_chunk(std::vector<int>(fed.begin() + long(start), fed.begin() + long(start + n)),
@@ -346,6 +366,14 @@ private:
 
     // GAE with V = 0 after the last tick; advantages normalised over each bean's day.
     void gae(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns) const {
+        gae_raw(rewards, values, adv, returns);
+        const Tensor mean = adv.mean(1, true);
+        const Tensor std = adv.std(1, /*unbiased=*/false, /*keepdim=*/true);
+        adv = (adv - mean) / (std + 1e-8);
+    }
+
+    // GAE per row (one row = one day, its own episode), not normalised.
+    void gae_raw(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns) const {
         const int64_t C = rewards.size(0), D = rewards.size(1);
         adv = torch::zeros_like(rewards);
         Tensor last = torch::zeros({C}, rewards.options());
@@ -357,15 +385,149 @@ private:
             adv.select(1, t).copy_(last);
         }
         returns = adv + values;
-        const Tensor mean = adv.mean(1, true);
-        const Tensor std = adv.std(1, /*unbiased=*/false, /*keepdim=*/true);
-        adv = (adv - mean) / (std + 1e-8);
+    }
+
+    // ---- ppo.history_days > 1 (section 18, "Earlier days") ----
+
+    // Append bean b's day log (today) to its history: slots 0 .. n-1, oldest first. When
+    // the history is full, the oldest day is dropped.
+    void push_day(int b, const DayLogView& L) {
+        const size_t H = size_t(c_.history_days), D = size_t(L.D), I = size_t(L.I),
+                     T = size_t(L.T), B = size_t(L.B);
+        int& n = hist_n_[size_t(b)];
+        const size_t base = size_t(b) * H;  // day slot index of the bean's slot 0
+        if (size_t(n) == H) {
+            std::copy(&hist_x_[(base + 1) * D * I], &hist_x_[(base + H) * D * I], &hist_x_[base * D * I]);
+            std::copy(&hist_type_[(base + 1) * D], &hist_type_[(base + H) * D], &hist_type_[base * D]);
+            std::copy(&hist_tgt_[(base + 1) * D * T], &hist_tgt_[(base + H) * D * T], &hist_tgt_[base * D * T]);
+            if (B > 0)
+                std::copy(&hist_sig_[(base + 1) * D * B], &hist_sig_[(base + H) * D * B], &hist_sig_[base * D * B]);
+            std::copy(&hist_r_[(base + 1) * D], &hist_r_[(base + H) * D], &hist_r_[base * D]);
+            --n;
+        }
+        const size_t slot = base + size_t(n), e = size_t(b) * D;
+        std::copy(L.x + e * I, L.x + (e + D) * I, &hist_x_[slot * D * I]);
+        std::copy(L.type + e, L.type + e + D, &hist_type_[slot * D]);
+        std::copy(L.tgt + e * T, L.tgt + (e + D) * T, &hist_tgt_[slot * D * T]);
+        if (B > 0) std::copy(L.sig + e * B, L.sig + (e + D) * B, &hist_sig_[slot * D * B]);
+        std::copy(L.r + e, L.r + e + D, &hist_r_[slot * D]);
+        ++n;
+    }
+
+    // PPO on each bean's last n <= history_days days (section 18). Each day is its own
+    // episode (memory from zero, V = 0 after its last tick) and is one row of the batch:
+    // row k * H + d is bean k's day d, and the bean's weights are repeated over its H rows,
+    // so the backward pass adds up the bean's gradient over its own days only. Advantage
+    // normalisation and every mean are over the bean's own logged ticks (n x D); empty day
+    // slots are masked out. Same clipping and Adam as section 18.
+    void train_chunk_history(const std::vector<int>& beans, std::vector<float>& weights) {
+        torch::NoGradGuard outer_no_grad;
+        const int64_t C = c_.train_chunk, n = int64_t(beans.size()), H = c_.history_days,
+                      D = c_.ticks_per_day, I = s_.I, T = s_.T, B = s_.B, P = int64_t(s_.total);
+        const auto f32 = torch::TensorOptions().dtype(torch::kFloat32);
+
+        Tensor flat = torch::empty({C, P}, f32), m = torch::zeros({C, P}, f32),
+               v = torch::zeros({C, P}, f32);
+        Tensor x = torch::zeros({C * H, D, I}, f32), tgt = torch::zeros({C * H, D, T}, f32),
+               sig = torch::zeros({C * H, D, B}, f32), rew = torch::zeros({C * H, D}, f32);
+        Tensor act = torch::zeros({C * H, D}, torch::TensorOptions().dtype(torch::kInt64));
+        Tensor mask = torch::zeros({C}, f32), valid = torch::zeros({C, H}, f32),
+               steps = torch::zeros({C, 1}, torch::kFloat64);
+        float* pf = flat.data_ptr<float>();
+        float* pm = m.data_ptr<float>();
+        float* pv = v.data_ptr<float>();
+        float* px = x.data_ptr<float>();
+        float* pt = tgt.data_ptr<float>();
+        float* ps = sig.data_ptr<float>();
+        float* pr = rew.data_ptr<float>();
+        int64_t* pa = act.data_ptr<int64_t>();
+        for (int64_t k = 0; k < C; ++k) {
+            const int b = beans[size_t(k < n ? k : 0)];
+            const size_t wo = size_t(b) * s_.total;
+            std::copy(&weights[wo], &weights[wo] + s_.total, pf + k * P);
+            if (k >= n) continue;  // a dummy: zero Adam state, zero logs, mask 0
+            std::copy(&m_[wo], &m_[wo] + s_.total, pm + k * P);
+            std::copy(&v_[wo], &v_[wo] + s_.total, pv + k * P);
+            mask.data_ptr<float>()[k] = 1.0f;
+            steps.data_ptr<double>()[k] = double(steps_[size_t(b)]);
+            for (int64_t d = 0; d < hist_n_[size_t(b)]; ++d) {
+                valid.data_ptr<float>()[k * H + d] = 1.0f;
+                const size_t slot = size_t(b) * size_t(H) + size_t(d);
+                const int64_t row = k * H + d;
+                std::copy(&hist_x_[slot * size_t(D * I)], &hist_x_[(slot + 1) * size_t(D * I)],
+                          px + row * D * I);
+                for (int64_t t = 0; t < D; ++t) {
+                    const size_t e = slot * size_t(D) + size_t(t);
+                    for (int64_t j = 0; j < T; ++j) pt[(row * D + t) * T + j] = hist_tgt_[e * size_t(T) + size_t(j)];
+                    for (int64_t j = 0; j < B; ++j) ps[(row * D + t) * B + j] = hist_sig_[e * size_t(B) + size_t(j)];
+                    pr[row * D + t] = float(hist_r_[e]);
+                    pa[row * D + t] = hist_type_[e];
+                }
+            }
+        }
+        // Per-tick mask [C, H * D] and each bean's tick count (at least 1, for the dummies).
+        const Tensor tick_valid = valid.unsqueeze(2).expand({C, H, D}).reshape({C, H * D});
+        const Tensor count = tick_valid.sum(1).clamp_min(1.0);
+        auto rows = [&](const Tensor& w) { return w.unsqueeze(1).expand({C, H, P}).reshape({C * H, P}); };
+        auto bean_mean = [&](const Tensor& per_tick) {  // [C * H, D] -> [C]
+            return (per_tick.reshape({C, H * D}) * tick_valid).sum(1) / count;
+        };
+
+        Tensor logp_old, ent_unused, adv, returns;
+        {
+            const DayOut o = run_day(s_, rows(flat), x);
+            logp_entropy(o, act, tgt, sig, c_.beans_talk, logp_old, ent_unused);
+            gae_raw(rew, o.value, adv, returns);
+            // Normalise over the bean's own logged ticks, population std.
+            Tensor a = adv.reshape({C, H * D});
+            const Tensor mean = (a * tick_valid).sum(1, true) / count.unsqueeze(1);
+            const Tensor var = ((a - mean).pow(2) * tick_valid).sum(1, true) / count.unsqueeze(1);
+            a = (a - mean) / (var.sqrt() + 1e-8) * tick_valid;
+            adv = a.reshape({C * H, D});
+        }
+
+        for (int epoch = 0; epoch < c_.ppo_epochs; ++epoch) {
+            Tensor w = flat.detach().clone();
+            {
+                torch::AutoGradMode grads_on(true);
+                w.requires_grad_(true);
+                const DayOut o = run_day(s_, rows(w), x);
+                Tensor lp, ent;
+                logp_entropy(o, act, tgt, sig, c_.beans_talk, lp, ent);
+                const Tensor ratio = torch::exp(lp - logp_old);
+                const Tensor l_clip = -bean_mean(
+                    torch::min(ratio * adv, ratio.clamp(1 - c_.ppo_clip, 1 + c_.ppo_clip) * adv));
+                const Tensor l_v = bean_mean((o.value - returns).pow(2));
+                const Tensor l_h = -bean_mean(ent);
+                const Tensor loss = l_clip + c_.value_coef * l_v + c_.entropy_coef * l_h;
+                (loss * mask).sum().backward();
+            }
+            clip_and_adam(w.grad().detach(), c_.learning_rate, flat, m, v, steps);
+        }
+
+        flat = flat.contiguous();
+        pf = flat.data_ptr<float>();
+        pm = m.data_ptr<float>();
+        pv = v.data_ptr<float>();
+        for (int64_t k = 0; k < n; ++k) {
+            const int b = beans[size_t(k)];
+            const size_t wo = size_t(b) * s_.total;
+            std::copy(pf + k * P, pf + (k + 1) * P, &weights[wo]);
+            std::copy(pm + k * P, pm + (k + 1) * P, &m_[wo]);
+            std::copy(pv + k * P, pv + (k + 1) * P, &v_[wo]);
+            steps_[size_t(b)] += c_.ppo_epochs;
+        }
     }
 
     const Config c_;
     const NetShape s_;
     std::vector<float> m_, v_;
     std::vector<int64_t> steps_;
+    // ppo.history_days > 1: each bean's last trained days, [max_beans][H][D][...].
+    std::vector<int> hist_n_;
+    std::vector<float> hist_x_;
+    std::vector<uint8_t> hist_type_, hist_tgt_, hist_sig_;
+    std::vector<double> hist_r_;
 };
 
 }  // namespace
