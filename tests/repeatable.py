@@ -15,7 +15,9 @@ import tempfile
 
 def start(binary, out, seed):
     return subprocess.Popen([binary, "--config", "data/default.ini", "--config",
-                             "data/debug.ini", "--set", f"run.seed={seed}", "--out", out],
+                             "data/debug.ini", "--set", f"run.seed={seed}",
+                             # a short instinct: its code path is still repeated (T8 tests it)
+                             "--set", "instinct.steps=50", "--out", out],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
