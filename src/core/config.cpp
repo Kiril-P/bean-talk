@@ -233,6 +233,7 @@ Config resolve(const RawConfig& raw) {
     c.instinct_days = r.integer("instinct", "days");
     c.instinct_steps = r.integer("instinct", "steps");
     c.instinct_learning_rate = r.number("instinct", "learning_rate");
+    c.instinct_train_value = r.boolean("instinct", "train_value");
 
     c.teamwork_weight = r.number("reward", "teamwork_weight");
     c.reward_pickup = r.number("reward", "pickup");

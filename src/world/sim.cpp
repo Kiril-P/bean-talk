@@ -105,6 +105,7 @@ void Sim::learn_instinct() {
     const size_t nk = static_cast<size_t>(K);
     std::vector<std::vector<float>> xs(nk);
     std::vector<std::vector<uint8_t>> types(nk), tgts(nk), sigs(nk);
+    std::vector<std::vector<double>> rews(nk);
     std::vector<std::vector<int>> lens(nk);
     practice_deliveries_.clear();
     for (int k = 0; k < K; ++k) {
@@ -114,6 +115,7 @@ void Sim::learn_instinct() {
         types[size_t(k)] = p.log_type_;
         tgts[size_t(k)] = p.log_tgt_;
         sigs[size_t(k)] = p.log_sig_;
+        rews[size_t(k)] = p.log_r_;
         lens[size_t(k)] = p.log_len_;
         p.morning_reset();
     }
@@ -128,7 +130,7 @@ void Sim::learn_instinct() {
         L.type = types[size_t(k)].data();
         L.tgt = tgts[size_t(k)].data();
         L.sig = sigs[size_t(k)].data();
-        L.r = nullptr;  // imitation uses no rewards
+        L.r = rews[size_t(k)].data();  // the critic's targets (instinct.train_value)
         L.len = lens[size_t(k)].data();
     }
     std::vector<int> beans;

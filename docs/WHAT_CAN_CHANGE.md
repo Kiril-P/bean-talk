@@ -92,7 +92,7 @@ Fixed in the wrap-up for consistency. The full detail is in IMPLEMENTATION.md, i
 | RNG | Philox4x32-10 (Random123); counter (entity, global tick, purpose, draw index); the purpose codes table; the Pick-m, Shuffle, Bernoulli and Categorical procedures | 5 |
 | Tree placement | Uniform with rejection; ≥ 3 from the City; not on the map edge | 6 |
 | Lair placement | Evenly spaced clockwise round the edge from (0, 0) | 6 |
-| Starting beans | Each with its own random weights (PyTorch-style uniform init from the RNG), then the starting instinct: practice beside a scripted forager with no predators and no messages, and copy it; signal bits are not trained (added 29 Nov) | 6, 11, 11.1 |
+| Starting beans | Each with its own random weights (PyTorch-style uniform init from the RNG), then the starting instinct: practice beside a scripted forager with no predators and no messages, and copy it; the critic may also learn the forager's returns; signal bits are not trained (added 29 Nov) | 6, 11, 11.1 |
 | Tick order | The 12 steps of section 8: deliveries before pickups before catches | 8 |
 | Pickups | Only from the bean's target tree, within 1 cell; lottery when claimants exceed fruit | 8 |
 | Sensing order | (distance, index) for trees and predators; draw order for tied beans | 9 |
@@ -127,7 +127,7 @@ Every number in `data/default.ini` not marked LOCKED or PINNED there. The main o
 | Network size | `brain.hidden_units`, `memory_units` (growing is fine; **shrinking needs the team**, because it makes the work lighter) |
 | PPO | `ppo.*`: epochs, clip, learning rate, Adam settings, discount, GAE λ, coefficients, grad norm, chunk size |
 | Reward | `reward.teamwork_weight` (the experiment sweeps it) |
-| Starting instinct | `instinct.days` (0 = off), `instinct.steps`, `instinct.learning_rate` |
+| Starting instinct | `instinct.days` (0 = off), `instinct.steps`, `instinct.learning_rate`, `instinct.train_value` |
 | Experiment switches | `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
 | Run and output | `run.*`, `output.*`, `parallel.sensing`, `brain.forward`, `brain.sample_actions` (false is for evaluation only) |
 

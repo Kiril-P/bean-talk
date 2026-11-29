@@ -270,6 +270,9 @@ private:
     // clipping and Adam as PPO, so a bean's result does not depend on its chunk either.
     // Loss per bean = -mean over the day's ticks of log pi(type) + [go to] x log p(target
     // bits). The signal bits are left out: the instinct teaches nothing about talking.
+    // With instinct.train_value, + ppo.value_coef x mean (V_t - G_t)^2, where G_t is the
+    // practice day's discounted return from tick t (gamma = ppo.discount, nothing after the
+    // last tick): the critic starts out predicting what a forager earns.
     void imitate_chunk(const std::vector<int>& beans, std::vector<float>& weights,
                        const std::vector<DayLogView>& days) {
         torch::NoGradGuard outer_no_grad;
@@ -285,13 +288,15 @@ private:
             std::copy(&weights[wo], &weights[wo] + s_.total, pf + k * P);
             if (k < n) mask.data_ptr<float>()[k] = 1.0f;
         }
-        std::vector<Tensor> xs, acts, tgts;
+        std::vector<Tensor> xs, acts, tgts, rets;
         for (int64_t d = 0; d < K; ++d) {
             const DayLogView& L = days[size_t(d)];
             Tensor x = torch::zeros({C, D, I}, f32), tgt = torch::zeros({C, D, T}, f32);
             Tensor act = torch::zeros({C, D}, torch::TensorOptions().dtype(torch::kInt64));
+            Tensor ret = torch::zeros({C, D}, f32);
             float* px = x.data_ptr<float>();
             float* pt = tgt.data_ptr<float>();
+            float* pg = ret.data_ptr<float>();
             int64_t* pa = act.data_ptr<int64_t>();
             for (int64_t k = 0; k < n; ++k) {
                 const int b = beans[size_t(k)];
@@ -301,10 +306,18 @@ private:
                     for (int64_t j = 0; j < T; ++j) pt[(k * D + t) * T + j] = L.tgt[e * size_t(T) + size_t(j)];
                     pa[k * D + t] = L.type[e];
                 }
+                if (c_.instinct_train_value) {  // discounted returns, in double, last tick first
+                    double g = 0.0;
+                    for (int64_t t = D - 1; t >= 0; --t) {
+                        g = L.r[size_t(b) * size_t(D) + size_t(t)] + c_.discount * g;
+                        pg[k * D + t] = float(g);
+                    }
+                }
             }
             xs.push_back(x);
             acts.push_back(act);
             tgts.push_back(tgt);
+            rets.push_back(ret);
         }
         const Tensor no_sig = torch::zeros({C, D, int64_t(s_.B)}, f32);
         for (int step = 0; step < c_.instinct_steps; ++step) {
@@ -316,7 +329,9 @@ private:
                 const DayOut o = run_day(s_, w, xs[d]);
                 Tensor lp, ent;
                 logp_entropy(o, acts[d], tgts[d], no_sig, /*beans_talk=*/false, lp, ent);
-                const Tensor loss = -lp.mean(1);
+                Tensor loss = -lp.mean(1);
+                if (c_.instinct_train_value)
+                    loss = loss + c_.value_coef * (o.value - rets[d]).pow(2).mean(1);
                 (loss * mask).sum().backward();
             }
             clip_and_adam(w.grad().detach(), c_.instinct_learning_rate, flat, m, v, steps);

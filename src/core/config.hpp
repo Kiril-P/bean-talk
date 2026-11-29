@@ -63,6 +63,7 @@ struct Config {
     // [instinct]
     int instinct_days = 0, instinct_steps = 0;
     double instinct_learning_rate = 0;
+    bool instinct_train_value = false;
     // [reward]
     double teamwork_weight = 0, reward_pickup = 0, reward_delivery = 0,
            reward_lost_at_day_end = 0;
