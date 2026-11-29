@@ -21,6 +21,22 @@
 
 EESSI 2023.06 with `OpenMPI/4.1.6-GCC-13.2.0` (`mpicc` and `mpirun` from `/cvmfs/software.eessi.io/versions/2023.06/...`), partition `cpu`. Pin the exact `module load` lines in `modules.sh` after the env probe (milestone M0).
 
+## Random123
+
+Vendored in `third_party/random123/` (version 1.14.0, see `third_party/README.md`). Nothing to install.
+
+## Building locally (development only)
+
+Any C++17 compiler with GCC-style flags works for the day loop and the tests (results always come from SciTech):
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
+
+On a 32-bit x86 compiler add `-DCMAKE_CXX_FLAGS="-msse2 -mfpmath=sse"` so floating point uses SSE like x86-64 (x87 extended precision would change results). Without OpenMP support pass `-DBT_OPENMP=OFF`. Without `BT_TORCH` the binary runs but **beans do not train**; it says so on stderr and in `run.json`.
+
 ## LibTorch
 
 Record here: the LibTorch version and download URL (CPU, cxx11 ABI), where it is unpacked on SciTech, and the Slurm job that proved it runs on a compute node. Docs: `docs/IMPLEMENTATION.md` section 1.

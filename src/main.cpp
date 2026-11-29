@@ -1,8 +1,148 @@
-// Bean Talk entry point. Built at milestone M2 (docs/IMPLEMENTATION.md section 24).
-// Command line, config layering and outputs: docs/IMPLEMENTATION.md sections 1, 3 and 21.
+// Bean Talk entry point (docs/IMPLEMENTATION.md sections 1, 3 and 21).
+//   bean_talk --config <file> [--config <file> ...] [--set section.key=value ...]
+//             [--out <dir>] [--print-config]
 #include <cstdio>
+#include <cstring>
+#include <exception>
+#include <string>
+#include <vector>
 
-int main() {
-    std::puts("bean_talk: not implemented yet; see docs/IMPLEMENTATION.md");
-    return 1;
+#include "core/config.hpp"
+#include "core/util.hpp"
+#include "io/output.hpp"
+#include "world/sim.hpp"
+#ifdef BT_OPENMP
+#include <omp.h>
+#endif
+
+namespace {
+
+void usage() {
+    std::fprintf(stderr,
+                 "usage: bean_talk --config <file> [--config <file> ...] "
+                 "[--set section.key=value ...] [--out <dir>] [--print-config]\n");
+}
+
+// Settings this build can't run yet; refuse rather than run something else.
+std::string unsupported(const bt::Config& c) {
+    if (c.sensing != "naive") return "parallel.sensing = " + c.sensing + " (milestone M3)";
+    if (c.decomposition != "agents")
+        return "parallel.decomposition = " + c.decomposition + " (phase 2)";
+    if (c.forward != "cpu") return "brain.forward = " + c.forward + " (the CUDA milestone)";
+    if (c.ranking_method == "chain") return "ranking.method = chain";
+    return "";
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    std::vector<std::string> configs, sets;
+    std::string out_dir;
+    bool print = false;
+    for (int i = 1; i < argc; ++i) {
+        const std::string a = argv[i];
+        if ((a == "--config" || a == "--set" || a == "--out") && i + 1 < argc) {
+            const std::string v = argv[++i];
+            if (a == "--config")
+                configs.push_back(v);
+            else if (a == "--set")
+                sets.push_back(v);
+            else
+                out_dir = v;
+        } else if (a == "--print-config") {
+            print = true;
+        } else if (a == "--help" || a == "-h") {
+            usage();
+            return 0;
+        } else {
+            std::fprintf(stderr, "bean_talk: unknown or incomplete argument %s\n", a.c_str());
+            usage();
+            return 2;
+        }
+    }
+    if (configs.empty()) {
+        std::fprintf(stderr, "bean_talk: give at least --config data/default.ini\n");
+        usage();
+        return 2;
+    }
+
+    try {
+        bt::RawConfig raw;
+        for (const std::string& f : configs) raw.load_file(f);
+        for (const std::string& s : sets) raw.set(s);
+        const bt::Config c = bt::resolve(raw);
+
+        if (print) {
+            bt::print_config(raw, c, stdout);
+            return 0;
+        }
+
+        const std::vector<bt::Check> checks = bt::balance_checks(c);
+        bool balanced = true;
+        for (const bt::Check& ch : checks) {
+            if (!ch.passed) {
+                balanced = false;
+                std::fprintf(stderr, "balance check failed: %s: %s\n", ch.name.c_str(),
+                             ch.detail.c_str());
+            }
+        }
+        if (!balanced && !c.allow_unbalanced) {
+            std::fprintf(stderr,
+                         "bean_talk: refusing to start an unbalanced config "
+                         "(see docs/BALANCING.md; --set run.allow_unbalanced=true overrides)\n");
+            return 3;
+        }
+        const std::string missing = unsupported(c);
+        if (!missing.empty()) {
+            std::fprintf(stderr, "bean_talk: not implemented yet: %s\n", missing.c_str());
+            return 4;
+        }
+
+        bt::Sim sim(c);
+        if (!sim.trainer().trains())
+            std::fprintf(stderr,
+                         "bean_talk: WARNING: built without BT_TORCH, so beans do not train. "
+                         "Use this binary for testing the day loop only.\n");
+        sim.setup();
+
+        bt::RunOutput out(c, out_dir.empty() ? c.output_dir : out_dir);
+        sim.set_comm_log(out.comm_file());
+        bt::RunInfo info;
+        info.config = bt::resolved_entries(raw, c);
+        info.checks = checks;
+        info.libtorch = sim.trainer().name();
+#ifdef BT_OPENMP
+        info.threads = omp_get_max_threads();
+#endif
+        info.hosts.push_back(bt::host_name());
+        info.allow_unbalanced = c.allow_unbalanced;
+        info.start_time = bt::utc_now();
+        out.write_run_json(info);
+
+        for (int d = 0; d < c.days; ++d) {
+            bt::Timers timers;
+            const bt::DayStats s = sim.run_day(timers);
+            out.write_day(s);
+            out.write_timings(s.day, timers);
+            info.days_run = d + 1;
+            if (s.extinct) {
+                info.extinct_day = s.day;
+                std::fprintf(stderr, "bean_talk: extinction on day %d (no bean was fed)\n",
+                             s.day);
+                break;
+            }
+        }
+        const uint64_t hash = sim.weights_hash();
+        out.write_final_hash(hash);
+        info.final_hash = bt::fmt_hex64(hash);
+        info.end_time = bt::utc_now();
+        out.write_run_json(info);
+        std::printf("bean_talk: %d days, %d beans alive, weights hash %s -> %s\n",
+                    info.days_run, sim.alive_count(), info.final_hash.c_str(),
+                    out.path().c_str());
+        return 0;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "bean_talk: %s\n", e.what());
+        return 1;
+    }
 }
