@@ -48,6 +48,22 @@ struct DayStats {
     bool extinct = false;
 };
 
+struct ForagingTrial {
+    DayStats day;
+    int go_to = 0, invalid_target = 0;
+};
+
+struct FirstNightTrial {
+    uint64_t seed = 0;
+    ForagingTrial before, after;
+};
+
+struct FirstNightResult {
+    DayStats training_day;
+    TrainingProbe training;
+    std::vector<FirstNightTrial> evaluation;
+};
+
 // The global tick of practice tick t on practice day k is PRACTICE_TICK0 + k x D + t
 // (section 11.1), far above any real tick, so practice draws never reuse a real counter.
 const uint32_t PRACTICE_TICK0 = 0x80000000u;
@@ -63,6 +79,8 @@ public:
     // Run one whole day: D ticks, the day-end step and the night. After an extinction
     // (no bean fed) the returned stats have extinct = true and the run must end.
     DayStats run_day(Timers& timers);
+    // Train one normal night and compare the original cohort in fresh, paired day rolls.
+    FirstNightResult probe_first_night(const std::vector<uint64_t>& seeds);
 
     uint64_t weights_hash() const;
     // Wall-clock seconds the starting beans' instinct took in setup() (0 when off).
@@ -90,9 +108,10 @@ private:
     void teacher_decision(int b, int t);
     // Night step 7 (reset for the morning), then day += 1.
     void morning_reset();
+    DayStats run_daylight(Timers& timers, ForagingTrial* trial = nullptr);
     void tick(int t, DayStats& stats, Timers& timers);
     void day_end(DayStats& stats);
-    void night(DayStats& stats, Timers& timers);
+    void night(DayStats& stats, Timers& timers, TrainingProbe* probe = nullptr);
     void write_comm_rows(int t);
 
     float* log_x(int b, int t) {

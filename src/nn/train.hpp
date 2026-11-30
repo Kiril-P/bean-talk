@@ -13,6 +13,14 @@
 
 namespace bt {
 
+struct TrainingProbe {
+    double max_logp_error = 0.0;
+    double advantage_std_sum = 0.0;
+    double kl_sum = 0.0;
+    double clip_fraction_sum = 0.0;
+    int beans = 0;
+};
+
 // Read-only view of every bean's day log. Entry (bean, t) is at bean * D + t.
 struct DayLogView {
     int D = 0, I = 0, T = 0, B = 0;
@@ -22,6 +30,7 @@ struct DayLogView {
     const uint8_t* sig = nullptr;  // [max_beans][D][B] sampled signal bits
     const double* r = nullptr;     // [max_beans][D] rewards
     const int* len = nullptr;      // [max_beans] entries in the log
+    TrainingProbe* probe = nullptr; // optional first-night diagnostic
 };
 
 class Trainer {

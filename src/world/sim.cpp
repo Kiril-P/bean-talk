@@ -195,6 +195,44 @@ uint64_t Sim::weights_hash() const {
 }
 
 DayStats Sim::run_day(Timers& timers) {
+    DayStats stats = run_daylight(timers);
+    night(stats, timers);
+    return stats;
+}
+
+FirstNightResult Sim::probe_first_night(const std::vector<uint64_t>& seeds) {
+    if (practice_ || day_ != 0 || c_.pred_start_count != 0 || c_.beans_talk ||
+        alive_count() != c_.bean_start_count || c_.bean_start_count <= 0 ||
+        !trainer_->trains() || c_.ppo_epochs <= 0 || seeds.empty())
+        throw std::runtime_error("first-night probe requires a fresh predator-free, silent PPO run");
+
+    const Snapshot morning = S_;
+    const std::vector<float> before = weights_;
+    FirstNightResult result;
+    Timers timers;
+    result.training_day = run_daylight(timers);
+    night(result.training_day, timers, &result.training);
+
+    // With no catches, either all original slots survive and births fill unused slots,
+    // or some original slots starve and no births occur. Restore the original cohort
+    // for both evaluations. Starved beans keep their original weights.
+    auto evaluate = [&](uint64_t seed, const std::vector<float>& weights) {
+        Config eval_config = c_;
+        eval_config.seed = seed;
+        Sim eval(eval_config);
+        eval.S_ = morning;
+        eval.weights_ = weights;
+        Timers eval_timers;
+        ForagingTrial trial;
+        trial.day = eval.run_daylight(eval_timers, &trial);
+        return trial;
+    };
+    for (uint64_t seed : seeds)
+        result.evaluation.push_back({seed, evaluate(seed, before), evaluate(seed, weights_)});
+    return result;
+}
+
+DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial) {
     DayStats stats;
     stats.day = day_;
     stats.beans_start = alive_count();
@@ -204,6 +242,15 @@ DayStats Sim::run_day(Timers& timers) {
     long long ones = 0, bits = 0;
     for (int t = 0; t < D_; ++t) {
         tick(t, stats, timers);
+        if (trial) {
+            for (int b : alive_) {
+                const Decision& decision = dec_[size_t(b)];
+                if (decision.type == GO_TO) {
+                    ++trial->go_to;
+                    trial->invalid_target += !decision.target_valid;
+                }
+            }
+        }
         // message_ones_frac: ones among the messages set this tick (integer counts).
         for (int b = 0; b < c_.max_beans; ++b) {
             if (!S_.alive[size_t(b)]) continue;
@@ -214,7 +261,6 @@ DayStats Sim::run_day(Timers& timers) {
     }
     stats.message_ones_frac = bits > 0 ? double(ones) / double(bits) : 0.0;
     day_end(stats);
-    night(stats, timers);
     return stats;
 }
 
@@ -430,7 +476,7 @@ void Sim::day_end(DayStats& stats) {
     }
 }
 
-void Sim::night(DayStats& stats, Timers& timers) {
+void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe) {
     const uint32_t gtick = uint32_t(day_ + 1) * uint32_t(D_) - 1;  // "the last tick of the day"
 
     // Mean reward over the survivors' day logs, summed in bean-index order.
@@ -496,6 +542,7 @@ void Sim::night(DayStats& stats, Timers& timers) {
         logs.sig = log_sig_.data();
         logs.r = log_r_.data();
         logs.len = log_len_.data();
+        logs.probe = probe;
         trainer_->train(fed_sorted, weights_, logs);
     }
     timers.seconds[PH_TRAIN] += since(t0);

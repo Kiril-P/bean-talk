@@ -11,8 +11,10 @@
 // - Gradient clipping and Adam are ours, per bean, with per-bean step counts.
 #include <torch/torch.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <limits>
 #include <stdexcept>
 
 #include "nn/train.hpp"
@@ -108,6 +110,38 @@ void logp_entropy(const DayOut& o, const Tensor& act_type, const Tensor& tgt_bit
     if (beans_talk) {
         lp = lp + bernoulli_logp(o.sig_logits, sig_bits).sum(-1);
         ent = ent + bernoulli_entropy(o.sig_logits).sum(-1);
+    }
+}
+
+// Recompute the log probability of the recorded decision with the daytime CPU forward
+// pass. Replaying each bean's input sequence preserves the recurrent state.
+void check_daytime_logp(const NetShape& s, const DayLogView& logs, bool beans_talk,
+                        int bean, const float* weights, const Tensor& night_logp,
+                        TrainingProbe& probe) {
+    std::vector<float> memory(size_t(s.M)), next_memory(size_t(s.M));
+    float action[ACTION_TYPES], value;
+    std::vector<float> target(size_t(s.T)), signal(size_t(s.B));
+    ForwardScratch scratch(s);
+    const auto logp = night_logp.accessor<float, 1>();
+    auto bit_logp = [](const std::vector<float>& p, const uint8_t* bits) {
+        double total = 0.0;
+        for (size_t j = 0; j < p.size(); ++j)
+            total += bits[j] ? std::log(double(p[j])) : std::log1p(-double(p[j]));
+        return total;
+    };
+    for (int t = 0; t < logs.D; ++t) {
+        const size_t entry = size_t(bean) * size_t(logs.D) + size_t(t);
+        forward(s, weights, logs.x + entry * size_t(logs.I), memory.data(),
+                next_memory.data(), action, target.data(), signal.data(), &value, scratch);
+        memory.swap(next_memory);
+        const uint8_t type = logs.type[entry];
+        double day_logp = std::log(double(action[type]));
+        if (type == GO_TO) day_logp += bit_logp(target, logs.tgt + entry * size_t(logs.T));
+        if (beans_talk) day_logp += bit_logp(signal, logs.sig + entry * size_t(logs.B));
+        const double error = std::abs(day_logp - logp[t]);
+        const double checked_error =
+            std::isfinite(error) ? error : std::numeric_limits<double>::infinity();
+        probe.max_logp_error = std::max(probe.max_logp_error, checked_error);
     }
 }
 
@@ -208,11 +242,18 @@ private:
         }
 
         // Old values with the weights before training, grads off.
-        Tensor logp_old, ent_unused, adv, returns;
+        Tensor logp_old, ent_unused, adv, returns, raw_adv_std;
         {
             const DayOut o = run_day(s_, flat, x);
             logp_entropy(o, act, tgt, sig, c_.beans_talk, logp_old, ent_unused);
-            gae(rew, o.value, adv, returns);
+            gae(rew, o.value, adv, returns, raw_adv_std);
+        }
+        if (L.probe) {
+            for (int64_t k = 0; k < n; ++k) {
+                const int b = beans[size_t(k)];
+                check_daytime_logp(s_, L, c_.beans_talk, b, &weights[size_t(b) * s_.total],
+                                   logp_old[k], *L.probe);
+            }
         }
 
         for (int epoch = 0; epoch < c_.ppo_epochs; ++epoch) {
@@ -233,6 +274,19 @@ private:
                 (loss * mask).sum().backward();
             }
             clip_and_adam(w.grad().detach(), c_.learning_rate, flat, m, v, steps);
+        }
+
+        if (L.probe) {
+            const DayOut updated = run_day(s_, flat, x);
+            Tensor lp, ent;
+            logp_entropy(updated, act, tgt, sig, c_.beans_talk, lp, ent);
+            const Tensor change = (lp - logp_old).narrow(0, 0, n);
+            L.probe->beans += int(n);
+            L.probe->advantage_std_sum += raw_adv_std.narrow(0, 0, n).sum().item<double>();
+            L.probe->kl_sum += (torch::expm1(change) - change).mean(1).sum().item<double>();
+            L.probe->clip_fraction_sum +=
+                ((change.exp() - 1).abs() > c_.ppo_clip).to(torch::kFloat32)
+                    .mean(1).sum().item<double>();
         }
 
         // Copy the real beans back into our own arrays.
@@ -345,7 +399,8 @@ private:
     }
 
     // GAE with V = 0 after the last tick; advantages normalised over each bean's day.
-    void gae(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns) const {
+    void gae(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns,
+             Tensor& advantage_std) const {
         const int64_t C = rewards.size(0), D = rewards.size(1);
         adv = torch::zeros_like(rewards);
         Tensor last = torch::zeros({C}, rewards.options());
@@ -358,8 +413,8 @@ private:
         }
         returns = adv + values;
         const Tensor mean = adv.mean(1, true);
-        const Tensor std = adv.std(1, /*unbiased=*/false, /*keepdim=*/true);
-        adv = (adv - mean) / (std + 1e-8);
+        advantage_std = adv.std(1, /*unbiased=*/false, /*keepdim=*/true);
+        adv = (adv - mean) / (advantage_std + 1e-8);
     }
 
     const Config c_;

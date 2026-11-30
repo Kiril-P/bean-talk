@@ -99,6 +99,9 @@ target_link_libraries(test_world PRIVATE bt_core)
 add_test(NAME world COMMAND test_world WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 if(BT_TORCH)
+  add_executable(first_night analysis/first_night.cpp)
+  target_link_libraries(first_night PRIVATE bt_core)
+
   add_executable(test_train tests/test_train.cpp)
   target_link_libraries(test_train PRIVATE bt_core)
   add_test(NAME T6_training COMMAND test_train ${CMAKE_SOURCE_DIR}/tests/vectors/ppo_night.txt
