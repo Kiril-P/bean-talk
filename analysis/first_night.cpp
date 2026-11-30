@@ -70,13 +70,22 @@ int positive_control() {
     return last >= first + 0.10 ? 0 : 1;
 }
 
+std::vector<uint64_t> evaluation_seeds() {
+    std::vector<uint64_t> seeds;
+    for (uint64_t s = 10001; s <= 10020; ++s) seeds.push_back(s);
+    return seeds;
+}
+
+void print_trial(const char* name, const bt::ForagingTrial& trial) {
+    std::printf("%s,%d,%d,%d,%d,%d\n", name, trial.day.beans_start, trial.day.fruit_picked,
+                trial.day.fruit_delivered, trial.go_to, trial.invalid_target);
+}
+
 int evaluate(const std::string& seed) {
     const bt::Config c = config(seed);
     bt::Sim sim(c);
     sim.setup();
-    std::vector<uint64_t> seeds;
-    for (uint64_t s = 10001; s <= 10020; ++s) seeds.push_back(s);
-    const bt::FirstNightResult result = sim.probe_first_night(seeds);
+    const bt::FirstNightResult result = sim.probe_first_night(evaluation_seeds());
     const bt::TrainingProbe& probe = result.training;
     if (probe.beans != result.training_day.fed || probe.beans == 0) {
         std::fprintf(stderr, "Expected diagnostics for every fed bean\n");
@@ -92,10 +101,8 @@ int evaluate(const std::string& seed) {
     std::puts("training_seed,evaluation_seed,condition,beans,pickups,deliveries,go_to,invalid_target");
     for (const bt::FirstNightTrial& pair : result.evaluation) {
         auto row = [&](const char* name, const bt::ForagingTrial& trial) {
-            std::printf("%s,%llu,%s,%d,%d,%d,%d,%d\n", seed.c_str(),
-                        static_cast<unsigned long long>(pair.seed), name, trial.day.beans_start,
-                        trial.day.fruit_picked, trial.day.fruit_delivered, trial.go_to,
-                        trial.invalid_target);
+            std::printf("%s,%llu,", seed.c_str(), static_cast<unsigned long long>(pair.seed));
+            print_trial(name, trial);
         };
         row("before", pair.before);
         row("after", pair.after);
@@ -103,16 +110,36 @@ int evaluate(const std::string& seed) {
     return probe.max_logp_error <= 1e-4 ? 0 : 1;
 }
 
+int evaluate_batches(const std::string& seed) {
+    bt::Sim sim(config(seed));
+    sim.setup();
+    const auto results = sim.probe_rollout_batches(evaluation_seeds());
+    std::puts("training_seed,evaluation_seed,updates,condition,beans,pickups,deliveries,go_to,invalid_target");
+    for (const bt::RolloutBatchTrial& trial : results) {
+        auto row = [&](const char* name, const bt::ForagingTrial& evaluation) {
+            std::printf("%s,%llu,%d,", seed.c_str(), static_cast<unsigned long long>(trial.seed),
+                        trial.updates);
+            print_trial(name, evaluation);
+        };
+        row("frozen", trial.frozen);
+        row("one_day", trial.one_day);
+        row("five_days", trial.five_days);
+    }
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: first_night <training seed | --positive-control>\n");
-        return 2;
-    }
     try {
-        const std::string arg = argv[1];
-        return arg == "--positive-control" ? positive_control() : evaluate(arg);
+        if (argc == 2) {
+            const std::string arg = argv[1];
+            return arg == "--positive-control" ? positive_control() : evaluate(arg);
+        }
+        if (argc == 3 && std::string(argv[1]) == "--compare-batches")
+            return evaluate_batches(argv[2]);
+        std::fprintf(stderr, "usage: first_night <training seed | --positive-control | --compare-batches training_seed>\n");
+        return 2;
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());
         return 1;

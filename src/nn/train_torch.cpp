@@ -69,12 +69,14 @@ struct DayOut {
 };
 
 // Rerun a whole day from zero memory (backpropagation through time when grads are on).
-DayOut run_day(const NetShape& s, const Tensor& flat, const Tensor& x) {
+DayOut run_day(const NetShape& s, const Tensor& flat, const Tensor& x, int episode_ticks = 0) {
     const Params p = unflatten(s, flat);
     const int64_t C = x.size(0), D = x.size(1), M = s.M;
     Tensor h = torch::zeros({C, M}, flat.options().requires_grad(false));
     std::vector<Tensor> a, b, c, v;
     for (int64_t t = 0; t < D; ++t) {
+        if (episode_ticks && t > 0 && t % episode_ticks == 0)
+            h = torch::zeros_like(h);
         const Tensor xt = x.select(1, t);
         const Tensor e = torch::tanh(affine(p.W_enc, p.b_enc, xt));
         const Tensor gi = affine(p.W_ih, p.b_ih, e);
@@ -130,6 +132,8 @@ void check_daytime_logp(const NetShape& s, const DayLogView& logs, bool beans_ta
         return total;
     };
     for (int t = 0; t < logs.D; ++t) {
+        if (logs.episode_ticks && t % logs.episode_ticks == 0)
+            std::fill(memory.begin(), memory.end(), 0.0f);
         const size_t entry = size_t(bean) * size_t(logs.D) + size_t(t);
         forward(s, weights, logs.x + entry * size_t(logs.I), memory.data(),
                 next_memory.data(), action, target.data(), signal.data(), &value, scratch);
@@ -173,6 +177,8 @@ public:
 
     void train(const std::vector<int>& fed, std::vector<float>& weights,
                const DayLogView& logs) override {
+        if (logs.episode_ticks < 0 || (logs.episode_ticks && logs.D % logs.episode_ticks != 0))
+            throw std::runtime_error("PPO batch must contain whole episodes");
         for (int b : fed)
             if (logs.len[size_t(b)] != logs.D)
                 throw std::runtime_error("internal: a fed bean's day log is not a whole day");
@@ -244,9 +250,9 @@ private:
         // Old values with the weights before training, grads off.
         Tensor logp_old, ent_unused, adv, returns, raw_adv_std;
         {
-            const DayOut o = run_day(s_, flat, x);
+            const DayOut o = run_day(s_, flat, x, L.episode_ticks);
             logp_entropy(o, act, tgt, sig, c_.beans_talk, logp_old, ent_unused);
-            gae(rew, o.value, adv, returns, raw_adv_std);
+            gae(rew, o.value, adv, returns, raw_adv_std, L.episode_ticks);
         }
         if (L.probe) {
             for (int64_t k = 0; k < n; ++k) {
@@ -261,7 +267,7 @@ private:
             {
                 torch::AutoGradMode grads_on(true);
                 w.requires_grad_(true);
-                const DayOut o = run_day(s_, w, x);
+                const DayOut o = run_day(s_, w, x, L.episode_ticks);
                 Tensor lp, ent;
                 logp_entropy(o, act, tgt, sig, c_.beans_talk, lp, ent);
                 const Tensor ratio = torch::exp(lp - logp_old);
@@ -277,7 +283,7 @@ private:
         }
 
         if (L.probe) {
-            const DayOut updated = run_day(s_, flat, x);
+            const DayOut updated = run_day(s_, flat, x, L.episode_ticks);
             Tensor lp, ent;
             logp_entropy(updated, act, tgt, sig, c_.beans_talk, lp, ent);
             const Tensor change = (lp - logp_old).narrow(0, 0, n);
@@ -398,15 +404,17 @@ private:
         }
     }
 
-    // GAE with V = 0 after the last tick; advantages normalised over each bean's day.
+    // GAE terminates at each day boundary. Normalise once over the update's samples.
     void gae(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns,
-             Tensor& advantage_std) const {
+             Tensor& advantage_std, int episode_ticks) const {
         const int64_t C = rewards.size(0), D = rewards.size(1);
         adv = torch::zeros_like(rewards);
         Tensor last = torch::zeros({C}, rewards.options());
         for (int64_t t = D - 1; t >= 0; --t) {
-            const Tensor v_next =
-                t + 1 < D ? values.select(1, t + 1) : torch::zeros({C}, rewards.options());
+            const bool boundary = episode_ticks && (t + 1) % episode_ticks == 0;
+            if (boundary && t + 1 < D) last.zero_();
+            const Tensor v_next = t + 1 < D && !boundary
+                ? values.select(1, t + 1) : torch::zeros({C}, rewards.options());
             const Tensor delta = rewards.select(1, t) + c_.discount * v_next - values.select(1, t);
             last = delta + c_.discount * c_.gae_lambda * last;
             adv.select(1, t).copy_(last);

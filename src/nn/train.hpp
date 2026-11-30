@@ -31,6 +31,7 @@ struct DayLogView {
     const double* r = nullptr;     // [max_beans][D] rewards
     const int* len = nullptr;      // [max_beans] entries in the log
     TrainingProbe* probe = nullptr; // optional first-night diagnostic
+    int episode_ticks = 0; // zero for one episode, otherwise the length of each fresh episode
 };
 
 class Trainer {

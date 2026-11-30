@@ -216,20 +216,95 @@ FirstNightResult Sim::probe_first_night(const std::vector<uint64_t>& seeds) {
     // With no catches, either all original slots survive and births fill unused slots,
     // or some original slots starve and no births occur. Restore the original cohort
     // for both evaluations. Starved beans keep their original weights.
-    auto evaluate = [&](uint64_t seed, const std::vector<float>& weights) {
-        Config eval_config = c_;
-        eval_config.seed = seed;
-        Sim eval(eval_config);
-        eval.S_ = morning;
-        eval.weights_ = weights;
-        Timers eval_timers;
-        ForagingTrial trial;
-        trial.day = eval.run_daylight(eval_timers, &trial);
-        return trial;
-    };
     for (uint64_t seed : seeds)
-        result.evaluation.push_back({seed, evaluate(seed, before), evaluate(seed, weights_)});
+        result.evaluation.push_back({seed, evaluate_morning(morning, before, seed),
+                                     evaluate_morning(morning, weights_, seed)});
     return result;
+}
+
+ForagingTrial Sim::evaluate_morning(const Snapshot& morning, const std::vector<float>& weights,
+                                    uint64_t seed) const {
+    Config eval_config = c_;
+    eval_config.seed = seed;
+    Sim eval(eval_config);
+    eval.S_ = morning;
+    eval.weights_ = weights;
+    Timers timers;
+    ForagingTrial trial;
+    trial.day = eval.run_daylight(timers, &trial);
+    return trial;
+}
+
+std::vector<RolloutBatchTrial> Sim::probe_rollout_batches(const std::vector<uint64_t>& seeds) {
+    const int beans = c_.bean_start_count;
+    if (practice_ || day_ != 0 || c_.pred_start_count != 0 || c_.beans_talk ||
+        alive_count() != beans || beans <= 0 || !trainer_->trains() || c_.ppo_epochs <= 0 ||
+        seeds.empty())
+        throw std::runtime_error("rollout batch probe requires a fresh predator-free, silent PPO run");
+
+    // Both arms keep the cohort fixed so differences reflect PPO rather than reproduction.
+    Sim one(c_), five(c_);
+    one.S_ = five.S_ = S_;
+    one.weights_ = five.weights_ = weights_;
+    std::vector<int> cohort;
+    for (int bean = 0; bean < beans; ++bean) cohort.push_back(bean);
+    const int days_per_update = 5;
+    const int batch_ticks = D_ * days_per_update;
+    const size_t entries = size_t(beans) * size_t(batch_ticks);
+    std::vector<float> x(entries * size_t(shape_.I));
+    std::vector<uint8_t> types(entries), targets(entries * size_t(shape_.T)),
+        signals(entries * size_t(shape_.B));
+    std::vector<double> rewards(entries);
+    std::vector<int> lengths(size_t(beans), batch_ticks);
+    DayLogView batch{batch_ticks, shape_.I, shape_.T, shape_.B, x.data(), types.data(),
+                    targets.data(), signals.data(), rewards.data(), lengths.data(), nullptr, D_};
+    std::vector<ForagingTrial> frozen;
+    for (uint64_t seed : seeds) frozen.push_back(evaluate_morning(S_, weights_, seed));
+
+    std::vector<RolloutBatchTrial> results;
+    const int update_count = 10;
+    for (int update = 1; update <= update_count; ++update) {
+        for (int day = 0; day < days_per_update; ++day) {
+            Timers one_timers, five_timers;
+            const DayStats one_day = one.run_daylight(one_timers);
+            const DayStats five_day = five.run_daylight(five_timers);
+            if (one_day.fruit_delivered < beans || five_day.fruit_delivered < beans)
+                throw std::runtime_error("fixed cohort would not all be fed on a rollout day");
+            auto store = [&](const auto& source, auto& destination, int stride) {
+                for (int bean = 0; bean < beans; ++bean) {
+                    const size_t begin = size_t(bean) * size_t(D_) * size_t(stride);
+                    const size_t dest = (size_t(bean) * size_t(batch_ticks) +
+                                         size_t(day) * size_t(D_)) * size_t(stride);
+                    std::copy_n(source.data() + begin, size_t(D_) * size_t(stride),
+                                destination.data() + dest);
+                }
+            };
+            store(five.log_x_, x, shape_.I);
+            store(five.log_type_, types, 1);
+            store(five.log_tgt_, targets, shape_.T);
+            store(five.log_sig_, signals, shape_.B);
+            store(five.log_r_, rewards, 1);
+            if (day + 1 == days_per_update) {
+                one.trainer_->train(cohort, one.weights_, one.day_log());
+                five.trainer_->train(cohort, five.weights_, batch);
+            }
+            one.morning_reset();
+            five.morning_reset();
+        }
+        if (update != 1 && update != update_count) continue;
+        for (size_t i = 0; i < seeds.size(); ++i) {
+            const uint64_t seed = seeds[i];
+            results.push_back({update, seed, frozen[i],
+                               evaluate_morning(S_, one.weights_, seed),
+                               evaluate_morning(S_, five.weights_, seed)});
+        }
+    }
+    return results;
+}
+
+DayLogView Sim::day_log(TrainingProbe* probe) const {
+    return {D_, c_.input_size, c_.id_bits, c_.message_bits, log_x_.data(), log_type_.data(),
+            log_tgt_.data(), log_sig_.data(), log_r_.data(), log_len_.data(), probe};
 }
 
 DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial) {
@@ -530,21 +605,7 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe) {
     t0 = Clock::now();
     std::vector<int> fed_sorted = fed_rank;
     std::sort(fed_sorted.begin(), fed_sorted.end());
-    if (!fed_sorted.empty()) {
-        DayLogView logs;
-        logs.D = D_;
-        logs.I = c_.input_size;
-        logs.T = c_.id_bits;
-        logs.B = c_.message_bits;
-        logs.x = log_x_.data();
-        logs.type = log_type_.data();
-        logs.tgt = log_tgt_.data();
-        logs.sig = log_sig_.data();
-        logs.r = log_r_.data();
-        logs.len = log_len_.data();
-        logs.probe = probe;
-        trainer_->train(fed_sorted, weights_, logs);
-    }
+    if (!fed_sorted.empty()) trainer_->train(fed_sorted, weights_, day_log(probe));
     timers.seconds[PH_TRAIN] += since(t0);
 
     // 6. Births: down the fed beans in ranking order, cycling, one kid per leftover food.
