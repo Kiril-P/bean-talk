@@ -25,6 +25,10 @@
 #   python3 analysis/paired.py --control results/runs/comm-notalk-s* \
 #       --treatment results/runs/comm-talk-s* --out results/comm-<sha> \
 #       --control-label notalk --treatment-label talk
+# Do the messages carry information about the world (comm.csv, needs comm_log_every=1):
+#   python3 analysis/comm.py --control results/runs/comm-notalk-s* \
+#       --treatment results/runs/comm-talk-s* --out results/comm-msg-<sha> \
+#       --control-label notalk --treatment-label talk
 #
 # DRY_RUN=1 prints the bean_talk arguments, one per line, instead of running
 # (tests/science_jobs.py checks every task this way).
@@ -42,7 +46,8 @@ case $cond in
   1) name=comm-talk ;;
   *) echo "error: array index $i is outside 0..$(( 2 * SEEDS - 1 )) for SEEDS=$SEEDS" >&2; exit 2 ;;
 esac
-args+=(--set run.seed=$seed --set run.name=$name)
+# comm_log_every=1: analysis/comm.py pairs each message with the speaker's sensing one tick earlier.
+args+=(--set run.seed=$seed --set run.name=$name --set output.comm_log_every=1)
 
 if [ "${DRY_RUN:-0}" = 1 ]; then
   printf '%s\n' "${args[@]}"
