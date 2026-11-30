@@ -148,3 +148,7 @@ These are **starting values, to be tuned as we test** (team decision, 25 Nov). R
 | Strips design beyond IMPLEMENTATION.md section 20.5 | The phase-2 owner decides, within 20.1 and 20.5 |
 | CUDA kernel design | The owner decides, within section 20.6 |
 | The fully hand-written C++ training version | Phase 2, after the LibTorch version works |
+
+### Experimental nightly experience scaling (30 Nov 2026)
+
+The separately invoked [natural communication study](NATURAL_COMMUNICATION.md) compares one ordinary day with four or sixteen copies per nightly update. Only the designated day's ecology continues. The ordinary simulator retains its one-day rule. This experiment was authorized for a CPU cluster study with naturally chosen signals and ordinary rewards.

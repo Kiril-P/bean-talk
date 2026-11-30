@@ -32,6 +32,8 @@ struct DayLogView {
     const int* len = nullptr;      // [max_beans] entries in the log
     TrainingProbe* probe = nullptr; // optional first-night diagnostic
     int episode_ticks = 0; // zero for one episode, otherwise the length of each fresh episode
+    const uint8_t* valid = nullptr; // optional per-entry mask for trajectories ending in a catch
+    int workers = 1; // parallel independent PPO chunks, reduced per bean
 };
 
 class Trainer {

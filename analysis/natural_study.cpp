@@ -1,0 +1,165 @@
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <set>
+#include "core/util.hpp"
+#include "io/output.hpp"
+#include "natural_checkpoint.hpp"
+#include "natural_evaluation.hpp"
+
+namespace fs = std::filesystem;
+using namespace bt;
+namespace {
+using Clock = std::chrono::steady_clock;
+
+std::ofstream output(const fs::path& p) {
+    std::ofstream stream(p);
+    stream.exceptions(std::ios::badbit | std::ios::failbit);
+    stream.precision(17);
+    return stream;
+}
+
+struct Study {
+    RawConfig raw;
+    Config c;
+    uint64_t identity = FNV_OFFSET;
+    const int workers, trials;
+
+    Study(char** args, int count)
+        : workers(std::stoi(args[2])), trials(std::stoi(args[3])) {
+        raw.load_file("data/default.ini");
+        for (int i = 4; i < count; ++i) raw.set(args[i]);
+        raw.set("run.seed=" + std::string(args[0]));
+        raw.set("run.days=" + std::string(args[1]));
+        raw.set("balance.trees_per_predator=12");
+        c = resolve(raw);
+        if (workers < 1 || workers > 16 || trials < 1 || trials > 99 ||
+            c.days < 1 || !c.beans_talk || c.ablation != "none" || !c.sample_actions ||
+            c.ppo_epochs < 1 || c.pred_start_count < 1)
+            throw std::runtime_error("invalid natural study settings");
+        for (const auto& check : balance_checks(c))
+            if (!check.passed) throw std::runtime_error(check.name + ": " + check.detail);
+        for (const auto& kv : resolved_entries(raw, c)) {
+            const auto line = kv.first + "=" + kv.second + "\n";
+            identity = fnv1a(line.data(), line.size(), identity);
+        }
+    }
+
+    void initialize(const fs::path& file) const {
+        Sim initial(c);
+        if (!initial.trainer().trains()) throw std::runtime_error("training unavailable");
+        initial.setup();
+        NaturalCheckpoint::save(initial, file, identity);
+        std::cout << "initial map=" << c.seed << " hash=" << fmt_hex64(initial.weights_hash())
+                  << " practice_seconds=" << initial.instinct_seconds() << std::endl;
+    }
+
+    void train(const fs::path& file, const fs::path& dir) const {
+        fs::create_directories(dir / "checkpoints");
+        auto days = output(dir / "days.csv"), arms = output(dir / "arms.csv");
+        auto checkpoints = output(dir / "checkpoints.csv"), eval = output(dir / "evaluations.csv");
+        auto events = output(dir / "events.csv");
+        auto params = output(dir / "resolved.txt");
+        for (const auto& kv : resolved_entries(raw, c)) params << kv.first << " = " << kv.second << '\n';
+        params.close();
+        days << "map,copies,day,beans_start,caught,fruit_picked,fruit_delivered,fruit_lost_day_end,fed,starved,births,beans_end,trained_ticks,trained_episodes,truncated_episodes,rollout_seconds,training_seconds,weights_hash\n";
+        arms << "map,copies,days_run,beans_end,weights_hash\n";
+        checkpoints << "map,copies,nights,weights_hash,bytes,filename\n";
+        NaturalEvaluation::headers(eval, events);
+        for (int copies : {1, 4, 16}) {
+            Sim colony(c); // pristine canonical optimizer, same pre-trained weights in all arms
+            NaturalCheckpoint::load(colony, file, identity);
+            if (colony.day() != 0) throw std::runtime_error("training must start at sunrise zero");
+            for (;;) {
+                const int n = colony.day();
+                if (n == 0 || n == 10 || n == 30 || n == c.days) {
+                    auto rel = fs::path("checkpoints") / ("day-" + std::to_string(n) +
+                                     "-copies-" + std::to_string(copies) + ".bin");
+                    if (!n) fs::create_hard_link(file, dir / rel);
+                    else NaturalCheckpoint::save(colony, dir / rel, identity);
+                    checkpoints << c.seed << ',' << copies << ',' << n << ','
+                                << fmt_hex64(colony.weights_hash()) << ',' << fs::file_size(dir/rel)
+                                << ',' << rel.generic_string() << std::endl;
+                    Sim restored(c);
+                    NaturalCheckpoint::load(restored, dir / rel, identity);
+                    if (restored.day() != n || restored.weights_hash() != colony.weights_hash())
+                        throw std::runtime_error("on-disk checkpoint disagrees with training colony");
+                    NaturalEvaluation::run(restored, copies, trials, eval, events);
+                    eval.flush();
+                    events.flush();
+                }
+                if (n == c.days) break;
+                Timers t;
+                MultiDayStats m;
+                DayStats d = colony.run_multi_day(copies, workers, t, m);
+                days << c.seed << ',' << copies << ',' << d.day << ',' << d.beans_start << ','
+                     << d.caught << ',' << d.fruit_picked << ',' << d.fruit_delivered << ','
+                     << d.fruit_lost_day_end << ',' << d.fed << ',' << d.starved << ',' << d.births
+                     << ',' << d.beans_end << ',' << m.trained_ticks << ',' << m.trained_episodes
+                     << ',' << m.truncated_episodes << ',' << m.rollout_seconds << ','
+                     << m.training_seconds << ',' << fmt_hex64(colony.weights_hash()) << std::endl;
+                if (d.extinct) break;
+            }
+            arms << c.seed << ',' << copies << ',' << colony.day() << ',' << colony.alive_count()
+                 << ',' << fmt_hex64(colony.weights_hash()) << std::endl;
+            std::cout << "map=" << c.seed << " copies=" << copies << " nights=" << colony.day()
+                      << " alive=" << colony.alive_count() << std::endl;
+        }
+        days.close(); arms.close(); checkpoints.close(); eval.close(); events.close();
+    }
+
+    void benchmark(const fs::path& file, const fs::path& path) const {
+        Sim colony(c);
+        NaturalCheckpoint::load(colony, file, identity);
+        auto start = Clock::now();
+        int nights = 0;
+        while (nights < std::min(2,c.days) && colony.alive_count()) {
+            Timers t;
+            MultiDayStats m;
+            colony.run_multi_day(16, workers, t, m);
+            ++nights;
+        }
+        auto out = output(path);
+        out << "workers,nights,seconds,weights_hash,beans\n" << workers << ',' << nights << ','
+            << std::chrono::duration<double>(Clock::now()-start).count() << ','
+            << fmt_hex64(colony.weights_hash()) << ',' << colony.alive_count() << '\n';
+        out.close();
+    }
+};
+
+} // namespace
+
+int main(int argc, char** argv) {
+    try {
+        if (argc == 2 && std::string(argv[1]) == "version") {
+            std::cout << git_sha() << ' ' << (git_dirty() ? "dirty" : "clean") << '\n';
+            return 0;
+        }
+        if (argc < 8) throw std::runtime_error(
+            "usage: natural_study init|train|benchmark|replay COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
+        Study study(argv + 4, argc - 4);
+        std::string op = argv[1];
+        if (op == "init") study.initialize(argv[2]);
+        else if (op == "train") study.train(argv[2], argv[3]);
+        else if (op == "benchmark") study.benchmark(argv[2], argv[3]);
+        else if (op == "replay") {
+            Sim colony(study.c);
+            NaturalCheckpoint::load(colony, argv[2], study.identity);
+            fs::create_directories(argv[3]);
+            auto eval = output(fs::path(argv[3])/"evaluations.csv");
+            auto events = output(fs::path(argv[3])/"events.csv");
+            NaturalEvaluation::headers(eval, events);
+            // The arm label is parsed from the validated, canonical checkpoint filename.
+            auto name = fs::path(argv[2]).stem().string();
+            auto pos = name.find("-copies-");
+            if (pos == name.npos) throw std::runtime_error("invalid checkpoint filename");
+            NaturalEvaluation::run(colony, std::stoi(name.substr(pos+8)), study.trials, eval, events);
+            eval.close(); events.close();
+        } else throw std::runtime_error("unknown operation");
+    } catch (const std::exception& error) {
+        std::cerr << "natural_study: " << error.what() << '\n';
+        return 1;
+    }
+}

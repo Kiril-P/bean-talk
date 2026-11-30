@@ -225,3 +225,7 @@ Owners are a proposal until the team confirms. Acceptance criteria per milestone
 | Declan | @Declamski |
 | Javi Cruz | @javocruz |
 | Matteo | @Inventure72 |
+
+### Experimental nightly experience scaling (30 Nov 2026)
+
+The separately invoked [natural communication study](NATURAL_COMMUNICATION.md) compares one ordinary day with four or sixteen copies per nightly update. Only the designated day's ecology continues. The ordinary simulator retains its one-day rule. This experiment was authorized for a CPU cluster study with naturally chosen signals and ordinary rewards.

@@ -99,6 +99,12 @@ target_link_libraries(test_world PRIVATE bt_core)
 add_test(NAME world COMMAND test_world WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 if(BT_TORCH)
+  add_executable(natural_study analysis/natural_study.cpp)
+  target_link_libraries(natural_study PRIVATE bt_core)
+  add_executable(test_multi tests/test_multi.cpp)
+  target_link_libraries(test_multi PRIVATE bt_core)
+  add_test(NAME multi_rollout COMMAND test_multi WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
   add_executable(first_night analysis/first_night.cpp)
   target_link_libraries(first_night PRIVATE bt_core)
 

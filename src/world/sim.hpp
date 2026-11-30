@@ -48,6 +48,12 @@ struct DayStats {
     bool extinct = false;
 };
 
+struct MultiDayStats {
+    uint64_t trained_ticks = 0;
+    int trained_episodes = 0, truncated_episodes = 0;
+    double rollout_seconds = 0, training_seconds = 0;
+};
+
 struct ForagingTrial {
     DayStats day;
     int go_to = 0, invalid_target = 0;
@@ -85,6 +91,11 @@ public:
     // Run one whole day: D ticks, the day-end step and the night. After an extinction
     // (no bean fed) the returned stats have extinct = true and the run must end.
     DayStats run_day(Timers& timers);
+    // Independent counterfactual days contribute gradients to fed primary survivors.
+    // Only the primary day determines the next colony.
+    DayStats run_multi_day(int copies, int workers, Timers& timers, MultiDayStats& multi);
+    std::unique_ptr<Sim> fork_initial() const;
+    std::unique_ptr<Sim> fork_daylight(const Config& evaluation_config) const;
     // Train one normal night and compare the original cohort in fresh, paired day rolls.
     FirstNightResult probe_first_night(const std::vector<uint64_t>& seeds);
     std::vector<RolloutBatchTrial> probe_rollout_batches(const std::vector<uint64_t>& seeds);
@@ -107,6 +118,10 @@ public:
     const std::vector<float>& weights() const { return weights_; }
 
 private:
+    friend class NaturalCheckpoint;
+    friend class NaturalEvaluation;
+    Sim(const Config& c, bool practice, bool daylight_only);
+    void copy_morning_to(Sim& target) const;
     // Section 11.1: practice days with the scripted forager, then behaviour cloning.
     void learn_instinct();
     // One practice day: D ticks driven by the scripted forager and the day-end step.
@@ -121,7 +136,11 @@ private:
     DayStats run_daylight(Timers& timers, ForagingTrial* trial = nullptr);
     void tick(int t, DayStats& stats, Timers& timers);
     void day_end(DayStats& stats);
-    void night(DayStats& stats, Timers& timers, TrainingProbe* probe = nullptr);
+    void night(DayStats& stats, Timers& timers, TrainingProbe* probe = nullptr,
+               const std::vector<std::unique_ptr<Sim>>* auxiliary = nullptr,
+               int workers = 1, MultiDayStats* multi = nullptr);
+    void train_multi(const std::vector<int>& fed, const std::vector<std::unique_ptr<Sim>>& auxiliary,
+                     int workers, MultiDayStats& multi);
     void write_comm_rows(int t);
 
     float* log_x(int b, int t) {
@@ -169,6 +188,7 @@ private:
     std::FILE* comm_log_ = nullptr;
 
     // Practice world (section 11.1).
+    const bool auxiliary_day_; // retain the terminal decision on a counterfactual catch
     const bool practice_;
     const uint32_t gtick_base_;   // PRACTICE_TICK0 in the practice world, else 0
     std::vector<int> favourite_;  // per bean: its favourite tree (practice world only)

@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <stdexcept>
 
 #include "agents/predators.hpp"
 #include "core/hash.hpp"
+#include "nn/rollout_workers.hpp"
 #include "world/grid.hpp"
 #include "world/setup.hpp"
 
@@ -25,14 +27,17 @@ double since(Clock::time_point t0) {
 
 }  // namespace
 
-Sim::Sim(const Config& c, bool practice)
+Sim::Sim(const Config& c, bool practice) : Sim(c, practice, false) {}
+
+Sim::Sim(const Config& c, bool practice, bool daylight_only)
     : c_(c),
       rng_(c.seed),
       ids_(IdSpace::from(c)),
       shape_(NetShape::make(c.input_size, c.hidden_units, c.memory_units, c.id_bits,
                             c.message_bits)),
       D_(c.ticks_per_day),
-      trainer_(practice ? nullptr : make_trainer(c, shape_)),
+      trainer_(practice || daylight_only ? nullptr : make_trainer(c, shape_)),
+      auxiliary_day_(daylight_only),
       practice_(practice),
       gtick_base_(practice ? PRACTICE_TICK0 : 0) {
     const size_t nb = size_t(c.max_beans), D = size_t(D_);
@@ -198,6 +203,113 @@ DayStats Sim::run_day(Timers& timers) {
     DayStats stats = run_daylight(timers);
     night(stats, timers);
     return stats;
+}
+
+void Sim::copy_morning_to(Sim& target) const {
+    target.S_ = S_;
+    target.weights_ = weights_;
+    target.h_ = h_;
+    target.birth_ = birth_;
+    target.next_birth_ = next_birth_;
+    target.day_ = day_;
+}
+
+std::unique_ptr<Sim> Sim::fork_initial() const {
+    if (day_ != 0 || practice_ || auxiliary_day_) throw std::logic_error("expected a training colony at day zero");
+    auto target = std::make_unique<Sim>(c_);
+    copy_morning_to(*target);
+    return target;
+}
+
+std::unique_ptr<Sim> Sim::fork_daylight(const Config& cfg) const {
+    if (cfg.max_beans != c_.max_beans || cfg.tree_count != c_.tree_count ||
+        cfg.pred_start_count != c_.pred_start_count || cfg.ticks_per_day != D_ ||
+        cfg.input_size != c_.input_size || cfg.hidden_units != c_.hidden_units ||
+        cfg.memory_units != c_.memory_units || cfg.message_bits != c_.message_bits ||
+        cfg.id_bits != c_.id_bits) throw std::invalid_argument("different replay world or neural shape");
+    std::unique_ptr<Sim> target(new Sim(cfg, false, true));
+    copy_morning_to(*target);
+    return target;
+}
+
+DayStats Sim::run_multi_day(int copies, int workers, Timers& timers, MultiDayStats& multi) {
+    if (copies < 1 || copies > 16 || workers < 1 || !trainer_ || !trainer_->trains() ||
+        c_.ppo_epochs < 1)
+        throw std::invalid_argument("multi-day training needs 1..16 copies and a live PPO trainer");
+    multi = {};
+    // Make all morning copies before advancing the canonical colony. The top bit tags
+    // auxiliary RNG streams; the map seed is kept in the low 32 bits. Global tick already
+    // includes the night. Copies 1..3 therefore use the same streams in the 4 and 16 arms.
+    if (c_.seed > UINT32_MAX) throw std::invalid_argument("multi-day map seed must fit 32 bits");
+    const auto rollout_start = Clock::now();
+    std::vector<std::unique_ptr<Sim>> auxiliary;
+    for (int k = 1; k < copies; ++k) {
+        Config cfg = c_;
+        cfg.seed = (uint64_t(1) << 63) | (uint64_t(k) << 32) | c_.seed;
+        auxiliary.push_back(fork_daylight(cfg));
+    }
+    DayStats stats;
+    run_rollout_workers(copies, workers, [&](int k) {
+        if (k == 0) stats = run_daylight(timers);
+        else {
+            Timers local;
+            auxiliary[size_t(k - 1)]->run_daylight(local);
+        }
+    });
+    multi.rollout_seconds = since(rollout_start);
+    const auto train_before = timers.seconds[PH_TRAIN];
+    night(stats, timers, nullptr, &auxiliary, workers, &multi);
+    multi.training_seconds = timers.seconds[PH_TRAIN] - train_before;
+    return stats;
+}
+
+void Sim::train_multi(const std::vector<int>& fed, const std::vector<std::unique_ptr<Sim>>& auxiliary,
+                      int workers, MultiDayStats& multi) {
+    if (auxiliary.empty()) {
+        // Numerical control: the original batch, optimiser, chunking, padding and ordering.
+        trainer_->train(fed, weights_, day_log());
+        multi.trained_ticks = uint64_t(fed.size()) * D_;
+        multi.trained_episodes = int(fed.size());
+    } else {
+        // Pack only valid prefixes. All copies use morning slot IDs, before canonical births.
+        const int copies = int(auxiliary.size()) + 1, ticks = copies * D_;
+        const size_t entries = size_t(fed.back() + 1) * ticks;
+        std::vector<float> x(entries * shape_.I);
+        std::vector<uint8_t> type(entries), target(entries * shape_.T), signal(entries * shape_.B),
+                             valid(entries);
+        std::vector<double> rewards(entries);
+        std::vector<int> lengths(size_t(fed.back() + 1));
+        for (int b : fed) {
+            for (int k = 0; k < copies; ++k) {
+                const Sim& copy = k == 0 ? *this : *auxiliary[size_t(k - 1)];
+                const int len = copy.log_len_[size_t(b)];
+                if (len < 1 || len > D_ || (k == 0 && len != D_))
+                    throw std::logic_error("missing or invalid rollout prefix for a fed bean");
+                const size_t src = size_t(b) * D_, dest = size_t(b) * ticks + size_t(k) * D_;
+                std::copy_n(copy.log_x_.data() + src * shape_.I, size_t(len) * shape_.I,
+                            x.data() + dest * shape_.I);
+                std::copy_n(copy.log_type_.data() + src, len, type.data() + dest);
+                std::copy_n(copy.log_tgt_.data() + src * shape_.T, size_t(len) * shape_.T,
+                            target.data() + dest * shape_.T);
+                std::copy_n(copy.log_sig_.data() + src * shape_.B, size_t(len) * shape_.B,
+                            signal.data() + dest * shape_.B);
+                std::copy_n(copy.log_r_.data() + src, len, rewards.data() + dest);
+                std::fill_n(valid.data() + dest, len, uint8_t(1));
+                lengths[size_t(b)] += len;
+                multi.trained_ticks += len;
+                ++multi.trained_episodes;
+                multi.truncated_episodes += len < D_;
+            }
+        }
+        DayLogView batch{ticks, shape_.I, shape_.T, shape_.B, x.data(), type.data(), target.data(),
+                         signal.data(), rewards.data(), lengths.data(), nullptr, D_, valid.data(), workers};
+        trainer_->train(fed, weights_, batch);
+    }
+    for (int b : fed) {
+        const auto begin = weights_.begin() + size_t(b) * shape_.total;
+        if (!std::all_of(begin, begin + shape_.total, [](float w) { return std::isfinite(w); }))
+            throw std::runtime_error("nonfinite trained weights");
+    }
 }
 
 FirstNightResult Sim::probe_first_night(const std::vector<uint64_t>& seeds) {
@@ -454,7 +566,12 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
 
     // 7. Catches, on the new positions.
     const std::vector<int> caught = resolve_catches(c_, S_, N_, chase_, gtick, rng_);
-    for (int b : caught) log_len_[size_t(b)] = 0;  // a bean that dies loses its log
+    for (int b : caught) {
+        // Counterfactual deaths are observations for the same bean still alive in the
+        // primary colony. No reward is awarded on a catch tick. Include the sampled action.
+        log_len_[size_t(b)] = auxiliary_day_ ? t + 1 : 0;
+        if (auxiliary_day_) log_r_[entry(b, t)] = 0;
+    }
     stats.caught += int(caught.size());
 
     // 8. Trees: fruit 0 means emptied until night.
@@ -551,7 +668,8 @@ void Sim::day_end(DayStats& stats) {
     }
 }
 
-void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe) {
+void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
+                const std::vector<std::unique_ptr<Sim>>* auxiliary, int workers, MultiDayStats* multi) {
     const uint32_t gtick = uint32_t(day_ + 1) * uint32_t(D_) - 1;  // "the last tick of the day"
 
     // Mean reward over the survivors' day logs, summed in bean-index order.
@@ -605,7 +723,10 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe) {
     t0 = Clock::now();
     std::vector<int> fed_sorted = fed_rank;
     std::sort(fed_sorted.begin(), fed_sorted.end());
-    if (!fed_sorted.empty()) trainer_->train(fed_sorted, weights_, day_log(probe));
+    if (!fed_sorted.empty()) {
+        if (auxiliary) train_multi(fed_sorted, *auxiliary, workers, *multi);
+        else trainer_->train(fed_sorted, weights_, day_log(probe));
+    }
     timers.seconds[PH_TRAIN] += since(t0);
 
     // 6. Births: down the fed beans in ranking order, cycling, one kid per leftover food.
