@@ -53,6 +53,7 @@ class NaturalEvaluation {
         DayStats stats;
         Counts warning, food;
         int listening = 0, shuffled = 0, candidates = 0, food_opportunities = 0;
+        int hidden_tree_pickups = 0;
     };
 
     static int group(const Snapshot& s, int b) { return 2 * int(s.in_city(b)) + int(s.carrying[b]); }
@@ -278,26 +279,59 @@ class NaturalEvaluation {
         }
     }
 
-    static int food_opportunities(const Sim& s, const std::vector<std::vector<int>>& previous) {
+    struct FoodDiscovery {
+        size_t tree_count;
+        std::vector<uint8_t> seen, referred;
+        explicit FoodDiscovery(const Config& cfg, bool enabled)
+            : tree_count(size_t(cfg.tree_count)),
+              seen(enabled ? size_t(cfg.max_beans) * tree_count : 0), referred(seen.size()) {}
+        size_t index(int bean, int tree) const {
+            return size_t(bean) * tree_count + size_t(tree);
+        }
+    };
+
+    static int food_opportunities(const Sim& s, const std::vector<std::vector<int>>& previous,
+                                  FoodDiscovery& discovery) {
         const Snapshot& before = s.N_;
         int count = 0;
         for (int receiver : s.alive_) {
             if (before.carrying[receiver]) continue;
             const auto& info = s.info_[receiver];
             bool opportunity = false;
-            for (int slot = 0; slot < info.heard_count && !opportunity; ++slot) {
+            for (int slot = 0; slot < info.heard_count; ++slot) {
                 for (int tree : previous[info.heard[slot]]) {
                     if (before.fruit[tree] > s.c_.fruit_per_tree &&
                         cheb(before.bx[receiver], before.by[receiver], before.tx[tree], before.ty[tree]) >
                             s.c_.bean_sight) {
                         opportunity = true;
-                        break;
+                        if (!discovery.seen.empty()) {
+                            const size_t key = discovery.index(receiver, tree);
+                            if (!discovery.seen[key]) discovery.referred[key] = 1;
+                        }
                     }
                 }
             }
             count += opportunity;
         }
         return count;
+    }
+
+    static int observed_pickups(const Sim& s, FoodDiscovery& discovery) {
+        const Snapshot& before = s.N_;
+        int pickups = 0;
+        for (int b : s.alive_) {
+            for (int tree = 0; tree < s.c_.tree_count; ++tree) {
+                if (cheb(before.bx[b], before.by[b], before.tx[tree], before.ty[tree]) <= s.c_.bean_sight)
+                    discovery.seen[discovery.index(b, tree)] = 1;
+            }
+            const auto& d = s.dec_[b];
+            if (!before.carrying[b] && s.S_.carrying[b] && d.target_kind == 0) {
+                auto& referred = discovery.referred[discovery.index(b, d.target_index)];
+                pickups += referred;
+                referred = 0;
+            }
+        }
+        return pickups;
     }
 
     static void remember_rich_trees(const Sim& s, std::vector<std::vector<int>>& previous) {
@@ -345,24 +379,26 @@ class NaturalEvaluation {
         }
     }
 
-    static Trial play(Sim& s, const Episode& e, Mode mode, const Bank& bank, bool count_food = false) {
+    static Trial play(Sim& s, const Episode& e, Mode mode, const Bank& bank, bool count_food = false, bool track_pickups = false) {
         Trial r;
         Timers timers;
         r.stats.beans_start = s.alive_count();
         std::vector<Emission> previous(size_t(s.c_.max_beans));
         std::vector<float> memory;
         std::vector<std::vector<int>> rich_trees(count_food ? size_t(s.c_.max_beans) : 0);
+        FoodDiscovery discovery(s.c_, track_pickups);
         for (int t = 0; t < s.D_; ++t) {
             if (mode == Mode::intact)
                 memory = s.h_;
             s.tick(t, r.stats, timers, nullptr); // frozen: no midpoint trainer or behavior log
             if (t > 0) {
-                if (count_food) r.food_opportunities += food_opportunities(s, rich_trees);
+                if (count_food) r.food_opportunities += food_opportunities(s, rich_trees, discovery);
                 for (int b : s.alive_)
                     r.listening += s.info_[b].heard_count > 0;
                 if (mode == Mode::intact)
                     inspect(s, e, t, previous, bank, memory, r);
             }
+            if (track_pickups) r.hidden_tree_pickups += observed_pickups(s, discovery);
             if (t + 1 == s.D_)
                 continue;
             if (count_food) remember_rich_trees(s, rich_trees);
@@ -438,17 +474,20 @@ public:
                 for (Mode mode : {Mode::intact, Mode::mute, Mode::shuffle}) {
                     if (only_mute && mode != Mode::mute) continue;
                     auto sim = start(morning, e, e.roll_seed);
-                    const bool count_food = food && mode == (only_mute ? Mode::mute : Mode::intact);
-                    Trial r = play(*sim, e, mode, bank, count_food);
+                    const bool track_pickups = food && morning.c_.automatic_return;
+                    const bool count_food = food && (track_pickups ||
+                                                    mode == (only_mute ? Mode::mute : Mode::intact));
+                    Trial r = play(*sim, e, mode, bank, count_food, track_pickups);
+                    const char* channel = mode == Mode::intact ? "intact" :
+                                          (mode == Mode::mute ? "mute" : "shuffle");
                     if (count_food) {
                         e.identify(*food);
-                        *food << ',' << r.food_opportunities << '\n';
+                        *food << ',' << r.food_opportunities;
+                        if (track_pickups) *food << ',' << channel << ',' << r.hidden_tree_pickups;
+                        *food << '\n';
                     }
                     e.identify(eval);
-                    eval << ','
-                         << (mode == Mode::intact ? "intact"
-                             : mode == Mode::mute ? "mute"
-                                                  : "shuffle")
+                    eval << ',' << channel
                          << ',' << r.stats.beans_start << ',' << r.stats.fruit_delivered << ','
                          << r.stats.caught << ',' << r.stats.fruit_picked << ',' << r.stats.fruit_lost_day_end
                          << ',' << r.listening;

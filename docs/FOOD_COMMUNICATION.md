@@ -19,3 +19,13 @@ The study tests communication in this combined environment. It provides no isola
 ## Reproduce
 
 Build the LibTorch release target and run `python3 analysis/food_study.py smoke build/natural_study OUTPUT REVISION` from the checkout. The pilot and full stages use the same command with `pilot` or `full`. Use the Slurm script for cluster jobs and make the full job depend on a successful pilot. A completed map is published only after both arms pass validation, and each archived file is indexed with SHA-256.
+
+## Automatic return pilot
+
+Use `return-pilot` for eight fresh matched maps with a 100-night horizon. Each map runs the four combinations of message availability and automatic return from an identical initial checkpoint. The auto-return variants replace the movement choice with a normal-speed homeward walk on any tick that starts with a fruit in hand. Signals, recurrent state, picking, the clock and the normal feeding rules remain active. PPO uses the carrying observation to omit the forced movement log-probability and entropy, retaining signal and value learning. The auto-return study uses the nightly schedule.
+
+The primary practical checks are the fraction of picked fruit delivered and how many colonies reach night 100. Advance to `return-full` if both channels gain at least five percentage points in delivery conversion, the total surviving auto-return colonies exceeds that of their controls, and at least six matched auto-return pairs survive. There must also be headroom in muted training (median at most 90% of available fruit delivered during the last 20 days) and opportunities on at least six surviving muted maps. This follow-up compares the two automatic-return channels on 30 fresh pairs, with the original 2,000-night checkpoints and frozen replay decision rule above.
+
+An exploratory metric counts actual pickups from trees that were out of the receiver's sight throughout that day until it heard a sender who had just seen that tree stocked with more than four fruit. The pickup may come later that day. This count compares the complete replays with intact, muted and shuffled inputs. Each replay can encounter different opportunities, so the count alone cannot establish that a specific message directed the receiver.
+
+The `return-smoke` stage checks four matching starts, real and muted wire signals, actual homeward movement and evaluation coverage. The learning fixture checks that a forced action gives movement outputs zero loss gradient while the signal still learns.

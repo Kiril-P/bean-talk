@@ -104,12 +104,17 @@ Tensor bernoulli_entropy(const Tensor& logits) {
 
 // Section 18: log-probability of what the bean did, and the entropy, per tick.
 void logp_entropy(const DayOut& o, const Tensor& act_type, const Tensor& tgt_bits,
-                  const Tensor& sig_bits, bool beans_talk, Tensor& lp, Tensor& ent) {
+                  const Tensor& sig_bits, bool beans_talk, Tensor& lp, Tensor& ent,
+                  const Tensor& free_movement = {}) {
     const Tensor logp_type = torch::log_softmax(o.type_logits, -1);
     lp = logp_type.gather(-1, act_type.unsqueeze(-1)).squeeze(-1);
     const Tensor go_to = (act_type == GO_TO).to(lp.dtype());
     lp = lp + go_to * bernoulli_logp(o.tgt_logits, tgt_bits).sum(-1);
     ent = -(logp_type.exp() * logp_type).sum(-1) + bernoulli_entropy(o.tgt_logits).sum(-1);
+    if (free_movement.defined()) {
+        lp = lp * free_movement;
+        ent = ent * free_movement;
+    }
     if (beans_talk) {
         lp = lp + bernoulli_logp(o.sig_logits, sig_bits).sum(-1);
         ent = ent + bernoulli_entropy(o.sig_logits).sum(-1);
@@ -183,7 +188,8 @@ public:
             bool(logs.behavior_logp) != bool(logs.behavior_value) ||
             bool(logs.bootstrap) != (ticks < logs.D) ||
             (ticks < logs.D && !logs.behavior_logp) ||
-            (logs.behavior_logp && (logs.valid || logs.episode_ticks || logs.probe)))
+            (logs.behavior_logp && (logs.valid || logs.episode_ticks || logs.probe)) ||
+            (c_.automatic_return && (logs.behavior_logp || logs.probe || logs.I < 3)))
             throw std::invalid_argument("invalid PPO prefix or behavior-policy log");
         if (logs.episode_ticks < 0 || (logs.episode_ticks && logs.D % logs.episode_ticks != 0))
             throw std::runtime_error("PPO batch must contain whole episodes");
@@ -286,6 +292,9 @@ private:
             }
         }
 
+        // Carrying is the first of the three final own-state inputs. The world
+        // selects GO_HOME on these ticks, while the policy still chooses a signal.
+        const Tensor free_movement = c_.automatic_return ? 1 - x.select(2, L.I - 3) : Tensor();
         const Tensor counts = valid.defined() ? valid.sum(1).clamp_min(1) : Tensor();
         auto mean_ticks = [&](const Tensor& term) {
             return valid.defined() ? (term * valid).sum(1) / counts : term.mean(1);
@@ -295,7 +304,7 @@ private:
         if (!L.behavior_logp) {
             const DayOut o = run_day(s_, flat, x, L.episode_ticks);
             Tensor entropy;
-            logp_entropy(o, act, tgt, sig, c_.beans_talk, old_lp, entropy);
+            logp_entropy(o, act, tgt, sig, c_.beans_talk, old_lp, entropy, free_movement);
             old_value = o.value;
         }
         Tensor adv, returns, raw_adv_std;
@@ -315,7 +324,7 @@ private:
                 w.requires_grad_(true);
                 const DayOut o = run_day(s_, w, x, L.episode_ticks);
                 Tensor lp, ent;
-                logp_entropy(o, act, tgt, sig, c_.beans_talk, lp, ent);
+                logp_entropy(o, act, tgt, sig, c_.beans_talk, lp, ent, free_movement);
                 const Tensor ratio = torch::exp(lp - old_lp);
                 const Tensor l_clip =
                     -mean_ticks(torch::min(ratio * adv, ratio.clamp(1 - c_.ppo_clip, 1 + c_.ppo_clip) * adv));
@@ -330,7 +339,7 @@ private:
         if (L.probe) {
             const DayOut updated = run_day(s_, flat, x, L.episode_ticks);
             Tensor lp, ent;
-            logp_entropy(updated, act, tgt, sig, c_.beans_talk, lp, ent);
+            logp_entropy(updated, act, tgt, sig, c_.beans_talk, lp, ent, free_movement);
             const Tensor change = (lp - old_lp).narrow(0, 0, n);
             L.probe->beans += int(n);
             L.probe->advantage_std_sum += raw_adv_std.narrow(0, 0, n).sum().item<double>();

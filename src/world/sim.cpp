@@ -575,6 +575,11 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
             sample_decision(c_, ids_, S_, b, gtick, rng_, &type_p_[bi * ACTION_TYPES],
                             &tgt_p_[bi * size_t(T)], &sig_p_[bi * size_t(B)], log_tgt(b, t),
                             log_sig(b, t), dec_[bi]);
+            if (c_.automatic_return && S_.carrying[bi]) {
+                dec_[bi] = Decision{};
+                dec_[bi].type = GO_HOME;
+                std::fill_n(log_tgt(b, t), T, uint8_t(0));
+            }
             log_type_[entry(b, t)] = dec_[bi].type;
             if (log) {
                 log->behavior_value[entry(b, t)] = value_[bi];

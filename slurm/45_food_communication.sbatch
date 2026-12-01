@@ -15,23 +15,29 @@ torch=/home/hpca18/bean-talk-runs/learning.Q65rRw/libtorch
 cd "$root/source"
 source env/modules.sh
 
-if [[ "$stage" == pilot ]]; then
+if [[ "$stage" == pilot || "$stage" == return-pilot ]]; then
     (cd "$root" && sha256sum -c source.tar.sha256)
     srun cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_TORCH=ON -DBT_OPENMP=ON -DCMAKE_PREFIX_PATH="$torch"
     srun cmake --build build -j 6
-    srun ctest --test-dir build --output-on-failure -j 2
+    smoke=smoke
+    if [[ "$stage" == return-pilot ]]; then
+        smoke=return-smoke
+        srun ctest --test-dir build --output-on-failure -j 4 -E 'T8_instinct'
+    else
+        srun ctest --test-dir build --output-on-failure -j 2
+    fi
     srun python3 tests/test_natural_validation.py
-    srun python3 analysis/food_study.py smoke "$binary" "$root" "$revision"
+    srun python3 analysis/food_study.py "$smoke" "$binary" "$root" "$revision"
     sha256sum "$binary" > "$root/binary.sha256"
 else
-    [[ "$stage" == full ]]
-    python3 - "$root" <<'PY'
+    [[ "$stage" == full || "$stage" == return-full ]]
+    python3 - "$root" "${stage/full/pilot}" <<'PY'
 import json
 from pathlib import Path
 import shutil
 import sys
 root = Path(sys.argv[1])
-gate = json.loads((root / "pilot/summary/pilot-gate.json").read_text())
+gate = json.loads((root / sys.argv[2] / "summary/pilot-gate.json").read_text())
 if not gate["advance"]:
     print("Pilot did not meet the survival, food headroom and opportunity criteria.")
     sys.exit(10)

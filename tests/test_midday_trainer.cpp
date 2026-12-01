@@ -147,6 +147,35 @@ void test_recurrent_snapshot_parity() {
     }
 }
 
+void test_automatic_return_policy_gradient() {
+    Fixture f;
+    auto c = f.c;
+    c.max_beans = 1;
+    c.automatic_return = true;
+    c.entropy_coef = .01;
+    const auto net = bt::NetShape::make(3, 1, 1, 1, 1);
+    std::array<float, 12> inputs{1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0};
+    std::array<uint8_t, 4> moves{bt::GO_HOME, bt::GO_HOME, bt::GO_HOME, bt::GO_HOME};
+    std::array<uint8_t, 4> targets{}, signals{0, 1, 0, 0};
+    std::array<double, 4> rewards{0, 0, 1, 0};
+    int length = Fixture::D;
+    bt::DayLogView log{length, 3, 1, 1, inputs.data(), moves.data(), targets.data(),
+                       signals.data(), rewards.data(), &length};
+    std::vector<float> initial(net.total, 0);
+    initial[net.b_type + bt::STAY] = 0.5;
+    initial[net.b_tgt] = 0.5;
+    auto automatic = initial;
+    bt::make_trainer(c, net)->train({0}, automatic, log);
+    for (size_t i = net.W_type; i < net.W_sig; ++i)
+        require(automatic[i] == initial[i], "forced movement changed the movement policy loss");
+    require(automatic[net.b_sig] != initial[net.b_sig], "forced movement dropped the signal policy loss");
+    c.automatic_return = false;
+    auto learned = initial;
+    bt::make_trainer(c, net)->train({0}, learned, log);
+    require(learned[net.b_type + bt::STAY] != initial[net.b_type + bt::STAY],
+            "ordinary movement lost its policy gradient");
+}
+
 }  // namespace
 
 int main() {
@@ -155,6 +184,7 @@ int main() {
         test_sampled_policy();
         test_midday_information();
         test_recurrent_snapshot_parity();
+        test_automatic_return_policy_gradient();
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "%s\n", e.what());

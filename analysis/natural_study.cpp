@@ -72,7 +72,7 @@ struct Study {
     }
 
     void train(const fs::path& file, const fs::path& dir, bool long_study = false, bool midday = false,
-               bool food_study = false, bool muted = false) const {
+               bool food_study = false, bool muted = false, bool automatic_return = false) const {
         if (midday && (!long_study || c.ppo_epochs != 4 || c.ticks_per_day < 2 || c.ticks_per_day % 2))
             throw std::invalid_argument("train-midday needs an even day and four control epochs");
         fs::create_directories(dir / "checkpoints");
@@ -98,9 +98,12 @@ struct Study {
         std::ofstream food;
         if (food_study) {
             food = output(dir / "food-opportunities.csv");
-            food << "map,copies,nights,layout,layout_seed,trial,roll_seed,opportunities\n";
+            food << "map,copies,nights,layout,layout_seed,trial,roll_seed,opportunities";
+            if (automatic_return) food << ",channel,hidden_tree_pickups";
+            food << '\n';
         }
         Config training = c;
+        training.automatic_return = automatic_return;
         if (muted) {
             training.ablation = "silence";
             training.ablation_from_day = 0;
@@ -113,7 +116,9 @@ struct Study {
             std::unique_ptr<TrainingTrace> trace;
             if (long_study) {
                 trace = std::make_unique<TrainingTrace>(dir / "trajectory.bin.gz", training,
-                    git_sha() + std::string(" config=") + fmt_hex64(identity) + (midday ? " mode=midday" : (muted ? " mode=muted" : "")));
+                    git_sha() + std::string(" config=") + fmt_hex64(identity) +
+                    (midday ? " mode=midday" : (muted ? " mode=muted" : "")) +
+                    (automatic_return ? " automatic_return=1" : ""));
                 colony.set_training_trace(trace.get());
             }
             for (;;) {
@@ -130,7 +135,9 @@ struct Study {
                     checkpoints << c.seed << ',' << copies << ',' << n << ','
                                 << fmt_hex64(colony.weights_hash()) << ',' << fs::file_size(dir/rel)
                                 << ',' << rel.generic_string() << std::endl;
-                    Sim restored(c);
+                    Config evaluation = c;
+                    evaluation.automatic_return = automatic_return;
+                    Sim restored(evaluation);
                     NaturalCheckpoint::load(restored, dir / rel, identity);
                     if (restored.day() != n || restored.weights_hash() != colony.weights_hash())
                         throw std::runtime_error("on-disk checkpoint disagrees with training colony");
@@ -194,22 +201,26 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (argc < 8) throw std::runtime_error(
-            "usage: natural_study init|train|train-long|train-midday|benchmark|replay|replay-trace|food-init|food-train|food-muted|food-replay COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
+            "usage: natural_study init|train|train-long|train-midday|benchmark|replay|replay-trace|food-init|food-train|food-muted|food-replay|food-train-home|food-muted-home|food-replay-home COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
         std::string op = argv[1];
         const bool single_trace = op == "replay-trace";
         if (single_trace && argc < 11)
             throw std::invalid_argument("replay-trace requires layout, trial and channel after TRIALS");
+        const bool automatic_return = op == "food-train-home" || op == "food-muted-home" ||
+                                      op == "food-replay-home";
         const bool food_study = op == "food-init" || op == "food-train" || op == "food-muted" ||
-                                op == "food-replay";
+                                op == "food-replay" || automatic_return;
         Study study(argv + 4, argc - 4, single_trace ? 7 : 4, food_study);
         if (op == "init" || op == "food-init") study.initialize(argv[2]);
-        else if (op == "food-train" || op == "food-muted")
-            study.train(argv[2], argv[3], true, false, true, op == "food-muted");
+        else if (op == "food-train" || op == "food-muted" || op == "food-train-home" || op == "food-muted-home")
+            study.train(argv[2], argv[3], true, false, true,
+                        op == "food-muted" || op == "food-muted-home", automatic_return);
         else if (op == "train") study.train(argv[2], argv[3]);
         else if (op == "train-long") study.train(argv[2], argv[3], true);
         else if (op == "train-midday") study.train(argv[2], argv[3], true, true);
         else if (op == "benchmark") study.benchmark(argv[2], argv[3]);
-        else if (op == "replay" || op == "food-replay" || single_trace) {
+        else if (op == "replay" || op == "food-replay" || op == "food-replay-home" || single_trace) {
+            study.c.automatic_return = automatic_return;
             Sim colony(study.c);
             NaturalCheckpoint::load(colony, argv[2], study.identity);
             auto name = fs::path(argv[2]).stem().string();

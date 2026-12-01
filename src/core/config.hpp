@@ -56,6 +56,7 @@ struct Config {
     // [brain]
     int hidden_units = 0, memory_units = 0;
     bool sample_actions = true;
+    bool automatic_return = false;  // Opt-in predator-free foraging study.
     std::string forward;
     // [ppo]
     int ppo_epochs = 0, train_chunk = 0;
