@@ -1,6 +1,7 @@
 #include "nn/net.hpp"
 
 #include <cmath>
+#include <stdexcept>
 
 namespace bt {
 
@@ -98,6 +99,24 @@ void forward(const NetShape& s, const float* w, const float* x, const float* h, 
     affine(w + s.W_sig, w + s.b_sig, h_new, s.B, M, signal_p);
     for (int k = 0; k < s.B; ++k) signal_p[k] = sigmoidf(signal_p[k]);
     affine(w + s.W_val, w + s.b_val, h_new, 1, M, value);
+}
+
+float sampled_logp(const NetShape& s, bool beans_talk, uint8_t type,
+                   const uint8_t* tgt, const uint8_t* sig, const float* type_p,
+                   const float* tgt_p, const float* sig_p) {
+    auto bit_logp = [](int count, const uint8_t* bits, const float* probabilities) {
+        double lp = 0;
+        for (int j = 0; j < count; ++j) {
+            const double p = probabilities[j];
+            lp += bits[j] ? std::log(p) : std::log1p(-p);
+        }
+        return lp;
+    };
+    double lp = std::log(double(type_p[type]));
+    if (type == GO_TO) lp += bit_logp(s.T, tgt, tgt_p);
+    if (beans_talk) lp += bit_logp(s.B, sig, sig_p);
+    if (!std::isfinite(lp) || lp > 0) throw std::runtime_error("invalid sampled policy log probability");
+    return float(lp);
 }
 
 }  // namespace bt

@@ -264,6 +264,83 @@ DayStats Sim::run_multi_day(int copies, int workers, Timers& timers, MultiDaySta
     return stats;
 }
 
+DayStats Sim::run_midday(Timers& timers, MultiDayStats& multi, MiddayStats& updates) {
+    if (practice_ || auxiliary_day_ || !trainer_ || !trainer_->trains() ||
+        c_.ppo_epochs != 4 || D_ < 2 || D_ % 2)
+        throw std::invalid_argument("midday study requires an even real day and a four-epoch PPO control");
+    multi = {};
+    updates = {};
+    updates.split_tick = D_ / 2;
+    const size_t size = size_t(c_.max_beans) * D_;
+    MiddayLog log{std::vector<float>(size), std::vector<float>(size), updates};
+    const auto start = Clock::now();
+    const double train_before = timers.seconds[PH_TRAIN];
+    DayStats stats = run_daylight(timers, nullptr, &log);
+    const double prefix_seconds = timers.seconds[PH_TRAIN] - train_before;
+    multi.rollout_seconds = since(start) - prefix_seconds;
+    night(stats, timers, nullptr, nullptr, 1, &multi, &log);
+    multi.training_seconds = timers.seconds[PH_TRAIN] - train_before;
+    // Keep days.csv compatible: these are fed full-day trajectories used at night.
+    // The separate update ledger includes all additional midday learners and exposures.
+    multi.trained_ticks = updates.night.samples;
+    multi.trained_episodes = updates.night.learners;
+    return stats;
+}
+
+void Sim::prefix_update(MiddayLog& log) {
+    const int split = log.updates.split_tick;
+    const uint32_t next_tick = uint32_t(day_) * uint32_t(D_) + uint32_t(split);
+    // Evaluate V(s_split) under the original policy, with its uninterrupted
+    // recurrent state. All scratch is private, and sensing uses a counter RNG:
+    // neither the bootstrap nor training advances the actual next decision.
+    SenseScratch sense_scratch;
+    SenseInfo info;
+    ForwardScratch neural_scratch(shape_);
+    std::vector<float> x(shape_.I), next_memory(shape_.M), action(ACTION_TYPES),
+                       target(shape_.T), signal(shape_.B), bootstrap(c_.max_beans);
+    std::vector<int> living;
+    for (int b = 0; b < c_.max_beans; ++b) {
+        if (!S_.alive[b]) continue;
+        sense_bean(S_, c_, ids_, b, next_tick, rng_, x.data(), info, sense_scratch);
+        forward(shape_, &weights_[size_t(b) * shape_.total], x.data(), &h_[size_t(b) * shape_.M],
+                next_memory.data(), action.data(), target.data(), signal.data(), &bootstrap[b], neural_scratch);
+        if (!std::isfinite(bootstrap[b])) throw std::runtime_error("nonfinite prefix bootstrap");
+        if (living.empty()) log.updates.bootstrap_min = log.updates.bootstrap_max = bootstrap[b];
+        else {
+            log.updates.bootstrap_min = std::min(log.updates.bootstrap_min, bootstrap[b]);
+            log.updates.bootstrap_max = std::max(log.updates.bootstrap_max, bootstrap[b]);
+        }
+        living.push_back(b);
+    }
+    update_policy(living, log, split, 2, bootstrap.data(), log.updates.midday);
+}
+
+void Sim::update_policy(const std::vector<int>& beans, MiddayLog& log, int ticks, int epochs,
+                        const float* bootstrap, PolicyUpdateStats& counts) {
+    auto view = day_log();
+    view.update_ticks = ticks;
+    view.epochs = epochs;
+    view.behavior_logp = log.behavior_logp.data();
+    view.behavior_value = log.behavior_value.data();
+    view.bootstrap = bootstrap;
+    counts.weights_before = weights_hash();
+    counts.learners = int(beans.size());
+    counts.epochs = epochs;
+    for (int b : beans) {
+        if (log_len_[size_t(b)] != ticks) throw std::logic_error("incomplete midday study trajectory");
+        counts.samples += ticks;
+    }
+    if (!beans.empty()) trainer_->train(beans, weights_, view);
+    counts.presentations = counts.samples * epochs;
+    counts.adam_steps = uint64_t(beans.size()) * epochs;
+    for (int b : beans) {
+        const auto first = weights_.begin() + size_t(b) * shape_.total;
+        if (!std::all_of(first, first + shape_.total, [](float v) { return std::isfinite(v); }))
+            throw std::runtime_error("nonfinite midday study weights");
+    }
+    counts.weights_after = weights_hash();
+}
+
 void Sim::train_multi(const std::vector<int>& fed, const std::vector<std::unique_ptr<Sim>>& auxiliary,
                       int workers, MultiDayStats& multi) {
     if (auxiliary.empty()) {
@@ -420,7 +497,7 @@ DayLogView Sim::day_log(TrainingProbe* probe) const {
             log_tgt_.data(), log_sig_.data(), log_r_.data(), log_len_.data(), probe};
 }
 
-DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial) {
+DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial, MiddayLog* log) {
     DayStats stats;
     stats.day = day_;
     stats.beans_start = alive_count();
@@ -429,7 +506,12 @@ DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial) {
     std::fill(log_len_.begin(), log_len_.end(), 0);
     long long ones = 0, bits = 0;
     for (int t = 0; t < D_; ++t) {
-        tick(t, stats, timers);
+        tick(t, stats, timers, log);
+        if (log && t + 1 == log->updates.split_tick) {
+            const auto update_start = Clock::now();
+            prefix_update(*log);
+            timers.seconds[PH_TRAIN] += since(update_start);
+        }
         if (trial) {
             for (int b : alive_) {
                 const Decision& decision = dec_[size_t(b)];
@@ -452,7 +534,7 @@ DayStats Sim::run_daylight(Timers& timers, ForagingTrial* trial) {
     return stats;
 }
 
-void Sim::tick(int t, DayStats& stats, Timers& timers) {
+void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
     const uint32_t gtick = gtick_base_ + uint32_t(day_) * uint32_t(D_) + uint32_t(t);
     const int M = c_.memory_units, T = c_.id_bits, B = c_.message_bits;
     N_ = S_;  // S_{t+1} starts as a copy; every write below goes to N_
@@ -494,6 +576,12 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
                             &tgt_p_[bi * size_t(T)], &sig_p_[bi * size_t(B)], log_tgt(b, t),
                             log_sig(b, t), dec_[bi]);
             log_type_[entry(b, t)] = dec_[bi].type;
+            if (log) {
+                log->behavior_value[entry(b, t)] = value_[bi];
+                log->behavior_logp[entry(b, t)] = sampled_logp(shape_, c_.beans_talk, dec_[bi].type,
+                        log_tgt(b, t), log_sig(b, t), &type_p_[bi * ACTION_TYPES],
+                        &tgt_p_[bi * size_t(T)], &sig_p_[bi * size_t(B)]);
+            }
         }
     }
     timers.seconds[PH_DECIDE] += since(t0);
@@ -675,7 +763,7 @@ void Sim::day_end(DayStats& stats) {
 }
 
 void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
-                const std::vector<std::unique_ptr<Sim>>* auxiliary, int workers, MultiDayStats* multi) {
+                const std::vector<std::unique_ptr<Sim>>* auxiliary, int workers, MultiDayStats* multi, MiddayLog* log) {
     const uint32_t gtick = uint32_t(day_ + 1) * uint32_t(D_) - 1;  // "the last tick of the day"
 
     // Mean reward over the survivors' day logs, summed in bean-index order.
@@ -730,7 +818,16 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
     t0 = Clock::now();
     std::vector<int> fed_sorted = fed_rank;
     std::sort(fed_sorted.begin(), fed_sorted.end());
-    if (!fed_sorted.empty()) {
+    if (log) {
+        for (int b : fed_sorted) {
+            for (int t = 0; t < D_; ++t) {
+                const double r = log_r_[entry(b, t)];
+                log->updates.night_reward_sum += r;
+                if (t >= log->updates.split_tick) log->updates.night_second_half_reward_sum += r;
+            }
+        }
+        update_policy(fed_sorted, *log, D_, 3, nullptr, log->updates.night);
+    } else if (!fed_sorted.empty()) {
         if (auxiliary) train_multi(fed_sorted, *auxiliary, workers, *multi);
         else trainer_->train(fed_sorted, weights_, day_log(probe));
     }

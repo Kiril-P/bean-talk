@@ -34,6 +34,12 @@ struct DayLogView {
     int episode_ticks = 0; // zero for one episode, otherwise the length of each fresh episode
     const uint8_t* valid = nullptr; // optional per-entry mask for trajectories ending in a catch
     int workers = 1; // parallel independent PPO chunks, reduced per bean
+    // Midday study only. D remains the array stride even when only a prefix is fit.
+    int update_ticks = 0; // 0 uses all D entries
+    int epochs = 0;       // 0 uses the configured nightly number of passes
+    const float* behavior_logp = nullptr;  // [bean][D], sampled joint log-probability at acting time
+    const float* behavior_value = nullptr; // [bean][D], value predicted at acting time
+    const float* bootstrap = nullptr;      // [bean], value of the next observation before a prefix update
 };
 
 class Trainer {

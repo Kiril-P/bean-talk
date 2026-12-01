@@ -22,6 +22,19 @@ std::ofstream output(const fs::path& p) {
     return stream;
 }
 
+void write_midday(std::ostream& out, uint64_t map, int day, const MiddayStats& u) {
+    auto update = [&out](const PolicyUpdateStats& counts) {
+        out << ',' << counts.learners << ',' << counts.epochs << ',' << counts.samples
+            << ',' << counts.presentations << ',' << counts.adam_steps
+            << ',' << fmt_hex64(counts.weights_before) << ',' << fmt_hex64(counts.weights_after);
+    };
+    out << map << ",1," << day << ',' << u.split_tick;
+    update(u.midday);
+    out << ',' << u.bootstrap_min << ',' << u.bootstrap_max;
+    update(u.night);
+    out << ',' << u.night_reward_sum << ',' << u.night_second_half_reward_sum << std::endl;
+}
+
 struct Study {
     RawConfig raw;
     Config c;
@@ -57,8 +70,19 @@ struct Study {
                   << " practice_seconds=" << initial.instinct_seconds() << std::endl;
     }
 
-    void train(const fs::path& file, const fs::path& dir, bool long_study = false) const {
+    void train(const fs::path& file, const fs::path& dir, bool long_study = false, bool midday = false) const {
+        if (midday && (!long_study || c.ppo_epochs != 4 || c.ticks_per_day < 2 || c.ticks_per_day % 2))
+            throw std::invalid_argument("train-midday needs an even day and four control epochs");
         fs::create_directories(dir / "checkpoints");
+        std::ofstream ledger;
+        if (midday) {
+            ledger = output(dir / "midday-updates.csv");
+            ledger << "map,copies,day,split_tick,midday_learners,midday_epochs,midday_samples,"
+                      "midday_presentations,midday_adam_steps,midday_weights_before,midday_weights_after,"
+                      "midday_bootstrap_min,midday_bootstrap_max,night_learners,night_epochs,night_samples,"
+                      "night_presentations,night_adam_steps,night_weights_before,night_weights_after,"
+                      "night_reward_sum,night_second_half_reward_sum\n";
+        }
         auto days = output(dir / "days.csv"), arms = output(dir / "arms.csv");
         auto checkpoints = output(dir / "checkpoints.csv"), eval = output(dir / "evaluations.csv");
         auto events = output(dir / "events.csv");
@@ -77,7 +101,7 @@ struct Study {
             std::unique_ptr<TrainingTrace> trace;
             if (long_study) {
                 trace = std::make_unique<TrainingTrace>(dir / "trajectory.bin.gz", c,
-                    git_sha() + std::string(" config=") + fmt_hex64(identity));
+                    git_sha() + std::string(" config=") + fmt_hex64(identity) + (midday ? " mode=midday" : ""));
                 colony.set_training_trace(trace.get());
             }
             for (;;) {
@@ -101,7 +125,9 @@ struct Study {
                 if (n == c.days) break;
                 Timers t;
                 MultiDayStats m;
-                DayStats d = colony.run_multi_day(copies, workers, t, m);
+                MiddayStats updates;
+                DayStats d = midday ? colony.run_midday(t, m, updates) : colony.run_multi_day(copies, workers, t, m);
+                if (midday) write_midday(ledger, c.seed, d.day, updates);
                 days << c.seed << ',' << copies << ',' << d.day << ',' << d.beans_start << ','
                      << d.caught << ',' << d.fruit_picked << ',' << d.fruit_delivered << ','
                      << d.fruit_lost_day_end << ',' << d.fed << ',' << d.starved << ',' << d.births
@@ -120,6 +146,7 @@ struct Study {
                       << " alive=" << colony.alive_count() << std::endl;
         }
         days.close(); arms.close(); checkpoints.close(); eval.close(); events.close();
+        if (midday) ledger.close();
     }
 
     void benchmark(const fs::path& file, const fs::path& path) const {
@@ -150,7 +177,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (argc < 8) throw std::runtime_error(
-            "usage: natural_study init|train|train-long|benchmark|replay COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
+            "usage: natural_study init|train|train-long|train-midday|benchmark|replay|replay-trace COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
         std::string op = argv[1];
         const bool single_trace = op == "replay-trace";
         if (single_trace && argc < 11)
@@ -159,6 +186,7 @@ int main(int argc, char** argv) {
         if (op == "init") study.initialize(argv[2]);
         else if (op == "train") study.train(argv[2], argv[3]);
         else if (op == "train-long") study.train(argv[2], argv[3], true);
+        else if (op == "train-midday") study.train(argv[2], argv[3], true, true);
         else if (op == "benchmark") study.benchmark(argv[2], argv[3]);
         else if (op == "replay" || single_trace) {
             Sim colony(study.c);

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
@@ -311,7 +312,7 @@ class NaturalEvaluation {
         for (int t = 0; t < s.D_; ++t) {
             if (mode == Mode::intact)
                 memory = s.h_;
-            s.tick(t, r.stats, timers);
+            s.tick(t, r.stats, timers, nullptr); // frozen: no midpoint trainer or behavior log
             if (t > 0) {
                 for (int b : s.alive_)
                     r.listening += s.info_[b].heard_count > 0;
@@ -353,7 +354,10 @@ public:
         const auto e = episode(morning, copies, heldout, trial);
         auto sim = start(morning, e, e.roll_seed);
         sim->set_training_trace(&trace);
+        const auto frozen_weights = sim->weights_; // include every slot, even if a bean is later caught
         play(*sim, e, mode, mode == Mode::intact ? collect_donors(morning, e) : Bank{});
+        if (std::memcmp(sim->weights_.data(), frozen_weights.data(), frozen_weights.size() * sizeof(float)) != 0)
+            throw std::logic_error("frozen weights changed during replay");
     }
 
     static void headers(std::ostream& eval, std::ostream& events) {

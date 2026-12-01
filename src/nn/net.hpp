@@ -51,4 +51,9 @@ void forward(const NetShape& s, const float* w, const float* x, const float* h, 
              float* type_p, float* target_p, float* signal_p, float* value,
              ForwardScratch& scratch);
 
+// Joint log-probability of the sampled variables that affect this action and message.
+float sampled_logp(const NetShape& s, bool beans_talk, uint8_t type,
+                   const uint8_t* tgt, const uint8_t* sig, const float* type_p,
+                   const float* tgt_p, const float* sig_p);
+
 }  // namespace bt

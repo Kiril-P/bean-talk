@@ -178,11 +178,18 @@ public:
 
     void train(const std::vector<int>& fed, std::vector<float>& weights,
                const DayLogView& logs) override {
+        const int ticks = logs.update_ticks ? logs.update_ticks : logs.D;
+        if (ticks < 1 || ticks > logs.D || logs.epochs < 0 ||
+            bool(logs.behavior_logp) != bool(logs.behavior_value) ||
+            bool(logs.bootstrap) != (ticks < logs.D) ||
+            (ticks < logs.D && !logs.behavior_logp) ||
+            (logs.behavior_logp && (logs.valid || logs.episode_ticks || logs.probe)))
+            throw std::invalid_argument("invalid PPO prefix or behavior-policy log");
         if (logs.episode_ticks < 0 || (logs.episode_ticks && logs.D % logs.episode_ticks != 0))
             throw std::runtime_error("PPO batch must contain whole episodes");
         for (int b : fed) {
-            if (!logs.valid && logs.len[size_t(b)] != logs.D)
-                throw std::runtime_error("internal: a fed bean's day log is not a whole day");
+            if (!logs.valid && logs.len[size_t(b)] != ticks)
+                throw std::runtime_error("incomplete trajectory for PPO update");
             if (logs.valid && (logs.len[size_t(b)] < 1 || logs.len[size_t(b)] > logs.D))
                 throw std::runtime_error("invalid PPO sample count");
         }
@@ -220,7 +227,9 @@ private:
     void train_chunk(const std::vector<int>& beans, std::vector<float>& weights,
                      const DayLogView& L, int64_t C) {
         torch::NoGradGuard outer_no_grad;  // grads are switched on only where needed
-        const int64_t n = int64_t(beans.size()), D = L.D, P = int64_t(s_.total);
+        const int64_t n = int64_t(beans.size()), P = int64_t(s_.total);
+        const int64_t D = L.update_ticks ? L.update_ticks : L.D;
+        const int epochs = L.epochs ? L.epochs : c_.ppo_epochs;
         const auto f32 = torch::TensorOptions().dtype(torch::kFloat32);
 
         // Stack the chunk; padded dummy slots copy the first bean's weights, zero logs.
@@ -228,6 +237,9 @@ private:
                v = torch::zeros({C, P}, f32);
         Tensor x = torch::zeros({C, D, L.I}, f32), tgt = torch::zeros({C, D, L.T}, f32),
                sig = torch::zeros({C, D, L.B}, f32), rew = torch::zeros({C, D}, f32);
+        Tensor old_lp = L.behavior_logp ? torch::zeros({C, D}, f32) : Tensor();
+        Tensor old_value = L.behavior_value ? torch::zeros({C, D}, f32) : Tensor();
+        Tensor bootstrap = L.bootstrap ? torch::zeros({C}, f32) : Tensor();
         Tensor valid = L.valid ? torch::zeros({C, D}, f32) : Tensor();
         float* validity = valid.defined() ? valid.data_ptr<float>() : nullptr;
         Tensor act = torch::zeros({C, D}, torch::TensorOptions().dtype(torch::kInt64));
@@ -249,8 +261,19 @@ private:
             std::copy(&v_[wo], &v_[wo] + s_.total, pv + k * P);
             mask.data_ptr<float>()[k] = 1.0f;
             steps.data_ptr<double>()[k] = double(steps_[size_t(b)]);
+            if (L.bootstrap) {
+                if (!std::isfinite(L.bootstrap[b])) throw std::runtime_error("nonfinite bootstrap value");
+                bootstrap.data_ptr<float>()[k] = L.bootstrap[b];
+            }
             for (int64_t t = 0; t < D; ++t) {
-                const size_t e = size_t(b) * size_t(D) + size_t(t);
+                const size_t e = size_t(b) * size_t(L.D) + size_t(t);
+                if (L.behavior_logp) {
+                    if (!std::isfinite(L.behavior_logp[e]) || L.behavior_logp[e] > 0 ||
+                        !std::isfinite(L.behavior_value[e]) || !std::isfinite(L.r[e]))
+                        throw std::runtime_error("invalid recorded PPO experience");
+                    old_lp.data_ptr<float>()[k * D + t] = L.behavior_logp[e];
+                    old_value.data_ptr<float>()[k * D + t] = L.behavior_value[e];
+                }
                 if (validity) {
                     if (!L.valid[e]) continue;
                     validity[k * D + t] = 1;
@@ -267,22 +290,25 @@ private:
         auto mean_ticks = [&](const Tensor& term) {
             return valid.defined() ? (term * valid).sum(1) / counts : term.mean(1);
         };
-        // Old values with the weights before training, grads off.
-        Tensor logp_old, ent_unused, adv, returns, raw_adv_std;
-        {
+        // The ordinary night used one policy all day. A mixed-policy day must keep
+        // the likelihood and critic value from the policy that made each decision.
+        if (!L.behavior_logp) {
             const DayOut o = run_day(s_, flat, x, L.episode_ticks);
-            logp_entropy(o, act, tgt, sig, c_.beans_talk, logp_old, ent_unused);
-            gae(rew, o.value, adv, returns, raw_adv_std, L.episode_ticks, valid);
+            Tensor entropy;
+            logp_entropy(o, act, tgt, sig, c_.beans_talk, old_lp, entropy);
+            old_value = o.value;
         }
+        Tensor adv, returns, raw_adv_std;
+        gae(rew, old_value, adv, returns, raw_adv_std, L.episode_ticks, valid, bootstrap);
         if (L.probe) {
             for (int64_t k = 0; k < n; ++k) {
                 const int b = beans[size_t(k)];
                 check_daytime_logp(s_, L, c_.beans_talk, b, &weights[size_t(b) * s_.total],
-                                   logp_old[k], *L.probe);
+                                   old_lp[k], *L.probe);
             }
         }
 
-        for (int epoch = 0; epoch < c_.ppo_epochs; ++epoch) {
+        for (int epoch = 0; epoch < epochs; ++epoch) {
             Tensor w = flat.detach().clone();
             {
                 torch::AutoGradMode grads_on(true);
@@ -290,7 +316,7 @@ private:
                 const DayOut o = run_day(s_, w, x, L.episode_ticks);
                 Tensor lp, ent;
                 logp_entropy(o, act, tgt, sig, c_.beans_talk, lp, ent);
-                const Tensor ratio = torch::exp(lp - logp_old);
+                const Tensor ratio = torch::exp(lp - old_lp);
                 const Tensor l_clip =
                     -mean_ticks(torch::min(ratio * adv, ratio.clamp(1 - c_.ppo_clip, 1 + c_.ppo_clip) * adv));
                 const Tensor l_v = mean_ticks((o.value - returns).pow(2));
@@ -305,7 +331,7 @@ private:
             const DayOut updated = run_day(s_, flat, x, L.episode_ticks);
             Tensor lp, ent;
             logp_entropy(updated, act, tgt, sig, c_.beans_talk, lp, ent);
-            const Tensor change = (lp - logp_old).narrow(0, 0, n);
+            const Tensor change = (lp - old_lp).narrow(0, 0, n);
             L.probe->beans += int(n);
             L.probe->advantage_std_sum += raw_adv_std.narrow(0, 0, n).sum().item<double>();
             L.probe->kl_sum += (torch::expm1(change) - change).mean(1).sum().item<double>();
@@ -325,7 +351,7 @@ private:
             std::copy(pf + k * P, pf + (k + 1) * P, &weights[wo]);
             std::copy(pm + k * P, pm + (k + 1) * P, &m_[wo]);
             std::copy(pv + k * P, pv + (k + 1) * P, &v_[wo]);
-            steps_[size_t(b)] += c_.ppo_epochs;
+            steps_[size_t(b)] += epochs;
         }
     }
 
@@ -425,7 +451,7 @@ private:
 
     // GAE terminates at each day boundary. Normalise once over the update's samples.
     void gae(const Tensor& rewards, const Tensor& values, Tensor& adv, Tensor& returns,
-             Tensor& advantage_std, int episode_ticks, const Tensor& valid) const {
+             Tensor& advantage_std, int episode_ticks, const Tensor& valid, const Tensor& bootstrap) const {
         const int64_t C = rewards.size(0), D = rewards.size(1);
         adv = torch::zeros_like(rewards);
         Tensor last = torch::zeros({C}, rewards.options());
@@ -434,6 +460,7 @@ private:
             if (boundary && t + 1 < D) last.zero_();
             Tensor v_next = t + 1 < D && !boundary
                 ? values.select(1, t + 1) : torch::zeros({C}, rewards.options());
+            if (bootstrap.defined() && t + 1 == D) v_next = bootstrap;
             if (valid.defined() && t + 1 < D && !boundary)
                 v_next = v_next * valid.select(1, t + 1);
             const Tensor delta = rewards.select(1, t) + c_.discount * v_next - values.select(1, t);

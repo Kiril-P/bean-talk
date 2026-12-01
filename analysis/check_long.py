@@ -133,7 +133,7 @@ def check_records(records, days, mornings, config, seed, provenance):
     return dict(totals,tree_coordinates=[list(xy) for xy in geometry])
 
 
-def validate_archive(directory, meta):
+def validate_archive(directory, meta, observe=None, provenance_suffix=""):
     from read_trajectory import records
     names = 'day beans_start caught fruit_picked fruit_delivered fruit_lost_day_end fed starved births beans_end trained_ticks'.split()
     days = list(csv_rows(directory/'days.csv', names))
@@ -145,25 +145,29 @@ def validate_archive(directory, meta):
     header = next(stream, None)
     require(header and header.get('kind') == 'header', 'missing archive header')
     provenance = header['provenance']
-    match = re.fullmatch(r'([a-f0-9]{7,40}) config=([a-f0-9]{16})', provenance)
+    match = re.fullmatch(r'([a-f0-9]{7,40}) config=([a-f0-9]{16})' + re.escape(provenance_suffix), provenance)
     require(match and meta['revision'].startswith(match[1]) and int(match[2],16) == identity, 'archive build/config identity mismatch')
     from itertools import chain
-    return check_records(chain([header],stream),days,mornings,cfg,meta['map'],provenance)
+    source = chain([header],stream)
+    if observe is not None:
+        source = observe(source)
+    return check_records(source,days,mornings,cfg,meta['map'],provenance)
 
 
-def certify(directory, meta):
-    counts = validate_archive(directory, meta)
+def certify(directory, meta, archive_check=validate_archive):
+    counts = archive_check(directory, meta)
     receipt = dict(format_version=1, map=meta['map'], ecology=meta['ecology'], revision=meta['revision'],
                    archive_sha256=digest(directory/ARCHIVE), days_sha256=digest(directory/'days.csv'), counts=counts)
     (directory/RECEIPT).write_text(json.dumps(receipt,indent=2)+'\n')
 
 
-def check_ecology(directory, eco, seed, nights, trials, revision, full_archive=False):
+def check_ecology(directory, eco, seed, nights, trials, revision, full_archive=False, *,
+                  experiment="long-natural-communication", extra_files=(), archive_check=validate_archive):
     meta = load_json(directory/'manifest.json')
     cfg, identity = resolved_config(directory/'resolved.txt')
     for key in ('map','nights','trials','training_workers'):
         require(type(meta[key]) is int and meta[key]>0, f'invalid {key}')
-    require(meta['format_version'] == 1 and meta['experiment'] == 'long-natural-communication' and
+    require(meta['format_version'] == 1 and meta['experiment'] == experiment and
             meta['ecology'] == eco and cfg[FRUIT_KEY] == eco and meta['copies'] == [1], 'wrong study arm')
     require(meta['nights'] <= 300 and meta['checkpoints'] == schedule(meta['nights']), 'wrong checkpoint schedule')
     require(cfg == meta['config'] and cfg['run.days'] == meta['nights'] and cfg['run.seed'] == meta['map'], 'wrong config')
@@ -174,7 +178,7 @@ def check_ecology(directory, eco, seed, nights, trials, revision, full_archive=F
         require(expected is None or expected == meta[key],f'expected {key}={expected}, received {meta[key]}')
     active, outcomes, checkpoints = check_training(directory,meta,identity)
     rows = check_evaluations(directory,directory/'events.csv.gz',meta,active)
-    expected_paths = {directory/f for f in FIXED} | checkpoints
+    expected_paths = {directory/f for f in (*FIXED, *extra_files)} | checkpoints
     actual_paths = {p for p in directory.rglob('*') if p.is_file()}
     require(actual_paths == expected_paths | {directory/'checksums.sha256'}, 'missing or unexpected ecology artifact')
     check_digests(directory,expected_paths)
@@ -192,7 +196,7 @@ def check_ecology(directory, eco, seed, nights, trials, revision, full_archive=F
             counts['ticks']==counts['days']*cfg['time.ticks_per_day'] and counts['decisions']>=counts['trained_ticks'],
             'archive receipt and colony outcomes disagree')
     if full_archive:
-        require(counts == validate_archive(directory,meta), 'archive recount differs from recorded verification')
+        require(counts == archive_check(directory,meta), 'archive recount differs from recorded verification')
     # Retain exact rollout/layout identities for pairing across both ecology directories.
     seeds = {(r['layout'],int(r['trial'])):(r['layout_seed'],r['roll_seed']) for r in csv_rows(directory/'evaluations.csv',('layout','trial','layout_seed','roll_seed'))}
     sizes = dict(archive=(directory/ARCHIVE).stat().st_size, checkpoints=sum(p.stat().st_size for p in checkpoints),
@@ -211,7 +215,9 @@ def check_map(directory, seed=None, nights=None, trials=None, revision=None, ful
     return results
 
 
-def summarize(directory, first_seed, map_count, nights, trials, revision, out):
+def summarize(directory, first_seed, map_count, nights, trials, revision, out, *,
+              pair_check=None, group_names=ECOLOGIES, label='ecology', report=None):
+    baseline, treatment = group_names
     require(map_count>0,'empty map set')
     want = {f'map-{s}' for s in range(first_seed,first_seed+map_count)}
     actual = {p.name for p in directory.glob('map-*')}
@@ -220,21 +226,21 @@ def summarize(directory, first_seed, map_count, nights, trials, revision, out):
     outcomes, per_map, encounters, storage, survival, duration, ecology, estimates = [], [], [], [], [], [], [], []
     gaps = defaultdict(dict)
     for seed in range(first_seed,first_seed+map_count):
-        pair = check_map(directory/f'map-{seed}',seed,nights,trials,revision)
+        pair = (pair_check or check_map)(directory/f'map-{seed}',seed,nights,trials,revision)
         for eco,(m,life,rows,_,sizes,_) in pair.items():
             sig = (m['revision'],m['binary_sha256'],m['trials'],m['nights'],m['training_workers'],
                    {k:v for k,v in m['config'].items() if k not in ('run.seed',FRUIT_KEY)})
             if reference is None:
                 reference = sig
             require(sig==reference, 'study mixes incompatible binary, settings or schedules')
-            outcomes.append(dict(map=seed,ecology=eco,**life,
+            outcomes.append(dict(map=seed,**{label:eco},**life,
                             predator_deaths_per_100_bean_days=100*life['predator_deaths']/life['bean_days'],
                             starvation_deaths_per_100_bean_days=100*life['starvation_deaths']/life['bean_days']))
-            storage.append(dict(map=seed,ecology=eco,**sizes))
+            storage.append(dict(map=seed,**{label:eco},**sizes))
             for night,layout in sorted({(k[1],k[2]) for k in rows}):
                 group = [rows[1,night,layout,t,'intact'] for t in range(1,m['trials']+1)]
                 shuf = [rows[1,night,layout,t,'shuffle'] for t in range(1,m['trials']+1)]
-                encounters.append(dict(map=seed,ecology=eco,nights=night,layout=layout,
+                encounters.append(dict(map=seed,**{label:eco},nights=night,layout=layout,
                                 **{k:sum(r[k] for r in group) for k in ['listening_decisions',*ENCOUNTER_FIELDS]},
                                 **{k:sum(r[k] for r in shuf) for k in ('shuffled_messages','shuffle_candidates')}))
                 for control in ('mute','shuffle'):
@@ -246,7 +252,7 @@ def summarize(directory, first_seed, map_count, nights, trials, revision, out):
                         gap = intact-other
                         corrected = gap-(rate('intact',0)-rate(control,0))
                         gaps[(eco,night,layout,control,metric)][seed] = (gap,corrected)
-                        per_map.append(dict(map=seed,ecology=eco,nights=night,layout=layout,control=control,
+                        per_map.append(dict(map=seed,**{label:eco},nights=night,layout=layout,control=control,
                                            metric=metric,intact=intact,control_value=other,intact_minus_control=gap,
                                            change_since_night_zero=corrected))
     horizon = reference[3]
@@ -260,29 +266,33 @@ def summarize(directory, first_seed, map_count, nights, trials, revision, out):
                 for metric in METRICS:
                     key = (layout,control,metric)
                     spec = dict(nights=night,layout=layout,control=control,metric=metric)
-                    uniform = gaps[('uniform',night)+key]
-                    uneven = gaps[('uneven',night)+key]
+                    uniform = gaps[(baseline,night)+key]
+                    uneven = gaps[(treatment,night)+key]
                     common = sorted(uniform.keys() & uneven.keys())
                     for idx,measure in enumerate(('intact_minus_control','change_since_night_zero')):
                         ecology.append(dict(**spec,estimand=measure,**estimate(uneven[s][idx]-uniform[s][idx] for s in common)))
-                        for eco,ids in [('uniform',uniform),('uneven',uneven)]:
-                            estimates.append(dict(ecology=eco,**spec,estimand=measure,**estimate(x[idx] for x in ids.values())))
+                        for eco,ids in [(baseline,uniform),(treatment,uneven)]:
+                            estimates.append(dict(**{label:eco},**spec,estimand=measure,**estimate(x[idx] for x in ids.values())))
                     if night in (200,300):
-                        for eco,after in [('uniform',uniform),('uneven',uneven)]:
+                        for eco,after in [(baseline,uniform),(treatment,uneven)]:
                             before=gaps[(eco,100)+key]
                             same=sorted(before.keys() & after.keys())
-                            duration.append(dict(ecology=eco,from_night=100,**spec,
+                            duration.append(dict(**{label:eco},from_night=100,**spec,
                                                  **estimate(after[s][0]-before[s][0] for s in same)))
-    lookup = {(r['ecology'],r['map']):r for r in outcomes}
-    for k in outcomes[0].keys()-{'map','ecology'}:
-        survival.append(dict(metric=k,**estimate(lookup['uneven',s][k]-lookup['uniform',s][k] for s in range(first_seed,first_seed+map_count))))
+    lookup = {(r[label],r['map']):r for r in outcomes}
+    for k in outcomes[0].keys()-{'map',label}:
+        survival.append(dict(metric=k,**estimate(lookup[treatment,s][k]-lookup[baseline,s][k] for s in range(first_seed,first_seed+map_count))))
     out.mkdir(parents=True,exist_ok=True)
     for filename, rows in [('colony-outcomes-by-map.csv',outcomes),('communication-by-map.csv',per_map),
-                           ('communication-by-ecology.csv',estimates),('paired-ecology-effects.csv',ecology),
+                           (f'communication-by-{label}.csv',estimates),(f'paired-{label}-effects.csv',ecology),
                            ('paired-colony-outcomes.csv',sorted(survival,key=lambda r:r['metric'])),('encounters-by-map.csv',encounters),
                            ('archive-storage-by-map.csv',storage)]:
         write_csv(out/filename,rows[0].keys(),rows)
-    write_csv(out/'paired-duration-effects.csv',['ecology','from_night','nights','layout','control','metric','eligible_maps','scheduled_maps','mean','ci95_low','ci95_high'],duration)
+    write_csv(out/'paired-duration-effects.csv',[label,'from_night','nights','layout','control','metric','eligible_maps','scheduled_maps','mean','ci95_low','ci95_high'],duration)
+    if report is not None:
+        report(out, reference, map_count, ecology, outcomes, estimates)
+        print(f'PASS {map_count} paired maps in {out}', flush=True)
+        return
     primary = next((r for r in ecology if r['nights']==200 and r['layout']=='heldout' and r['control']=='shuffle' and
                    r['metric']=='fruit_per_starting_bean' and r['estimand']=='change_since_night_zero'),None)
     if primary is None:
@@ -312,8 +322,8 @@ Intervals are exploratory 95% percentile intervals over 2,000 resamples of map-l
     print(f'PASS {map_count} paired maps in {out}',flush=True)
 
 
-def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, map_check=None, study_check=None, description=__doc__):
+    p=argparse.ArgumentParser(description=description)
     sub=p.add_subparsers(dest='command',required=True)
     for name in ('map','study'):
         cmd=sub.add_parser(name)
@@ -330,10 +340,10 @@ def main(argv=None):
     args=p.parse_args(argv)
     try:
         if args.command=='map':
-            check_map(args.directory,args.expected_map,args.expected_nights,args.expected_trials,args.expected_revision,full_archive=True)
+            (map_check or check_map)(args.directory,args.expected_map,args.expected_nights,args.expected_trials,args.expected_revision,full_archive=True)
             print(f'PASS {args.directory}',flush=True)
         else:
-            summarize(args.directory,args.first_seed,args.maps,args.expected_nights,args.expected_trials,args.expected_revision,args.out)
+            (study_check or summarize)(args.directory,args.first_seed,args.maps,args.expected_nights,args.expected_trials,args.expected_revision,args.out)
     except (ValueError,TypeError,KeyError,IndexError,OSError,EOFError,csv.Error,struct.error) as error:
         print(f'FAIL {args.directory}: {error}',file=sys.stderr)
         return 1

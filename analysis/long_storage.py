@@ -6,9 +6,9 @@ import shutil
 from pathlib import Path
 
 
-def project(case, maps=30, nights=300, checkpoints=6, trials=10):
+def project(case, maps=30, nights=300, checkpoints=6, trials=10, arms=("uniform", "uneven")):
     projections = {}
-    for ecology in ("uniform", "uneven"):
+    for ecology in arms:
         root = case / ecology
         manifest = json.loads((root / "manifest.json").read_text())
         config = manifest["config"]
@@ -35,8 +35,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", type=Path)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--timing-study", action="store_true", help="size nightly and midday archives")
     args = parser.parse_args()
-    estimates = project(args.case)
+    arms = ("nightly", "midday") if args.timing_study else ("uniform", "uneven")
+    estimates = project(args.case, arms=arms)
     required = 2 * sum(estimates.values())
     free = shutil.disk_usage(args.root).free
     record = dict(projected_bytes=estimates, required_bytes_with_margin=required,

@@ -51,7 +51,7 @@ Every rule in Bean Talk has one of four labels. Check the label before changing 
 - Carry capacity 1. A bean outside at day end is teleported home and its fruit is lost.
 
 ### Learning and reward
-- Training happens only at night, in the City.
+- Training happens only at night, in the City. The optional [midday timing experiment](MIDDAY_STUDY.md) varies this rule in its own training entry point.
 - Night order: **feed → train → births**.
 - PPO with a recurrent actor-critic. Each bean trains only on its own day.
 - Kids are an **exact copy** of the parent's just-trained network.

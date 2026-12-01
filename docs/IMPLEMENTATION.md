@@ -293,6 +293,8 @@ The population can never exceed max_beans = T × F.
 
 ## 18. Training (PPO, nightly, per bean)
 
+The separately invoked [midday experiment](MIDDAY_STUDY.md) compares this reference update with a split schedule. Frozen checkpoints evaluate decisions with learning disabled.
+
 Each fed bean trains **only on its own day log**, with its own weights and its own Adam state. Nothing is shared or summed across beans.
 
 **Old values:** with the weights before training, rerun the network over the whole day (memory from zero), with gradients off, giving logp_old_t and V_old_t. The daytime C++ forward pass is **not** reused here, so the small float differences between it and LibTorch don't matter.

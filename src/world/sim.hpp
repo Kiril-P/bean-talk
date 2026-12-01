@@ -54,6 +54,21 @@ struct MultiDayStats {
     double rollout_seconds = 0, training_seconds = 0;
 };
 
+// Counts refer to distinct bean-ticks and per-bean Adam steps. Both hashes in
+// one update cover exactly its participating cohort, before any births.
+struct PolicyUpdateStats {
+    int learners = 0, epochs = 0;
+    uint64_t samples = 0, presentations = 0, adam_steps = 0;
+    uint64_t weights_before = 0, weights_after = 0;
+};
+
+struct MiddayStats {
+    int split_tick = 0;
+    PolicyUpdateStats midday, night;
+    float bootstrap_min = 0, bootstrap_max = 0;
+    double night_reward_sum = 0, night_second_half_reward_sum = 0;
+};
+
 struct ForagingTrial {
     DayStats day;
     int go_to = 0, invalid_target = 0;
@@ -107,6 +122,7 @@ public:
     // Independent counterfactual days contribute gradients to fed primary survivors.
     // Only the primary day determines the next colony.
     DayStats run_multi_day(int copies, int workers, Timers& timers, MultiDayStats& multi);
+    DayStats run_midday(Timers& timers, MultiDayStats& multi, MiddayStats& updates);
     std::unique_ptr<Sim> fork_initial() const;
     std::unique_ptr<Sim> fork_daylight(const Config& evaluation_config) const;
     // Train one normal night and compare the original cohort in fresh, paired day rolls.
@@ -148,12 +164,19 @@ private:
     ForagingTrial evaluate_morning(const Snapshot& morning, const std::vector<float>& weights,
                                    uint64_t seed) const;
     DayLogView day_log(TrainingProbe* probe = nullptr) const;
-    DayStats run_daylight(Timers& timers, ForagingTrial* trial = nullptr);
-    void tick(int t, DayStats& stats, Timers& timers);
+    struct MiddayLog {
+        std::vector<float> behavior_logp, behavior_value;
+        MiddayStats& updates;
+    };
+    void prefix_update(MiddayLog& log);
+    void update_policy(const std::vector<int>& beans, MiddayLog& log, int ticks, int epochs,
+                       const float* bootstrap, PolicyUpdateStats& counts);
+    DayStats run_daylight(Timers& timers, ForagingTrial* trial = nullptr, MiddayLog* log = nullptr);
+    void tick(int t, DayStats& stats, Timers& timers, MiddayLog* log = nullptr);
     void day_end(DayStats& stats);
     void night(DayStats& stats, Timers& timers, TrainingProbe* probe = nullptr,
                const std::vector<std::unique_ptr<Sim>>* auxiliary = nullptr,
-               int workers = 1, MultiDayStats* multi = nullptr);
+               int workers = 1, MultiDayStats* multi = nullptr, MiddayLog* log = nullptr);
     void train_multi(const std::vector<int>& fed, const std::vector<std::unique_ptr<Sim>>& auxiliary,
                      int workers, MultiDayStats& multi);
     void write_comm_rows(int t);

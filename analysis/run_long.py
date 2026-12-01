@@ -20,8 +20,11 @@ REPO = Path(__file__).resolve().parents[1]
 FRUIT_KEY = 'world.fruit_distribution'
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
+def main(*, arms=None, map_check=check_map, arm_check=check_ecology, archive_check=None,
+         experiment='long-natural-communication', description=__doc__):
+    if arms is None:
+        arms = {eco:(eco,'train-long') for eco in ECOLOGIES}
+    p = argparse.ArgumentParser(description=description)
     p.add_argument('--binary', type=Path, default=REPO / 'build/natural_study')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--map', type=int, required=True)
@@ -45,12 +48,13 @@ def main():
     attempts, cache = root / '.attempts', root / '.initial'
     for path in (attempts, cache):
         path.mkdir(exist_ok=True)
-    run_key = hashlib.sha256(json.dumps([revision,binary_hash,a.nights,a.trials,a.workers,a.overrides]).encode()).hexdigest()[:20]
+    run_key = hashlib.sha256(json.dumps([experiment,revision,binary_hash,a.nights,a.trials,a.workers,a.overrides]).encode()).hexdigest()[:20]
     pending = attempts / f'map-{a.map}-{run_key}'
     target = root / f'map-{a.map}'
     def checked(directory):
-        results = check_map(directory, a.map, a.nights, a.trials, revision)
-        for eco, (meta, *_) in results.items():
+        results = map_check(directory, a.map, a.nights, a.trials, revision)
+        for arm, (meta, *_) in results.items():
+            eco, _ = arms[arm]
             require(meta['binary_sha256'] == binary_hash and meta['training_workers'] == a.workers and
                     meta['overrides'] == [*a.overrides, f'{FRUIT_KEY}={eco}'], 'existing run has different settings')
     # Native initialization and each completed ecology survive an interrupted job.
@@ -62,10 +66,10 @@ def main():
             print(f'PASS existing map {target}', flush=True)
             return
         pending.mkdir(exist_ok=True)
-        for eco in ECOLOGIES:
-            if (pending / eco).exists():
+        for arm, (eco, native_mode) in arms.items():
+            if (pending / arm).exists():
                 continue
-            work = Path(tempfile.mkdtemp(prefix=f'{a.map}-{eco}-', dir=attempts))
+            work = Path(tempfile.mkdtemp(prefix=f'{a.map}-{arm}-', dir=attempts))
             overrides = [*a.overrides, f'{FRUIT_KEY}={eco}']
             initial = cache / f'{a.map}-{run_key}-{eco}.bin'
             args = [str(a.map), str(a.nights), str(a.workers), str(a.trials), *overrides]
@@ -76,26 +80,31 @@ def main():
             start = timestamp()
             if not initial.exists():
                 native('init', initial)
-            native('train-long', work)
+            native(native_mode, work)
             events = work / 'events.csv'
             with events.open('rb') as src, gzip.open(work / 'events.csv.gz', 'wb', compresslevel=4) as dst:
                 shutil.copyfileobj(src, dst)
             events.unlink()
             config, _ = resolved_config(work / 'resolved.txt')
             initial_row = next(r for r in read_rows(work / 'checkpoints.csv') if r['nights'] == '0')
-            meta = dict(format_version=1, experiment='long-natural-communication', ecology=eco, copies=[1],
+            meta = dict(format_version=1, experiment=experiment, ecology=eco, copies=[1],
                         map=a.map, nights=a.nights, checkpoints=schedule(a.nights), trials=a.trials,
                         initial_weights_hash=initial_row['weights_hash'], training_workers=a.workers,
                         revision=revision, binary_sha256=binary_hash, config=config, overrides=overrides,
                         host=socket.gethostname(), job=os.getenv('SLURM_JOB_ID','local'), started=start, finished=timestamp())
+            if arm != eco:
+                meta['training_schedule'] = arm
             (work / 'manifest.json').write_text(json.dumps(meta, indent=2)+'\n')
-            certify(work, meta)
+            if archive_check is None:
+                certify(work, meta)
+            else:
+                certify(work, meta, archive_check)
             with (work / 'checksums.sha256').open('w') as stream:
                 for path in sorted(work.rglob('*')):
                     if path.is_file() and path.name != 'checksums.sha256':
                         stream.write(f'{digest(path)}  {path.relative_to(work)}\n')
-            check_ecology(work, eco, a.map, a.nights, a.trials, revision)
-            work.rename(pending / eco)
+            arm_check(work, arm, a.map, a.nights, a.trials, revision)
+            work.rename(pending / arm)
         checked(pending)
         pending.rename(target)
         print(f'PASS {target}', flush=True)

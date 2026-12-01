@@ -26,6 +26,14 @@ srun ctest --test-dir build --output-on-failure -j 2
 srun python3 tests/test_natural_validation.py
 srun python3 -m unittest discover -s tests -p 'test_long*.py'
 gate=$(mktemp -d "$STUDY_ROOT/gate-$SLURM_JOB_ID.XXXXXX")
+if [[ "${1:-fruit}" == midday ]]; then
+    srun python3 -m unittest discover -s tests -p 'test_midday*.py'
+    srun python3 analysis/run_midday.py --binary build/natural_study --out "$gate" --map 792 --nights 3 --workers 1 --trials 2 --set instinct.steps=150
+    srun python3 tests/midday_replay.py "$gate/map-792" "$gate/replay"
+    srun python3 analysis/check_midday.py study "$gate" --first-seed 792 --maps 1 --expected-nights 3 --expected-trials 2 --expected-revision "$STUDY_REV" --out "$gate/summary"
+    srun python3 analysis/long_storage.py "$gate/map-792" "$STUDY_ROOT" --timing-study
+    exit 0
+fi
 srun python3 analysis/run_long.py --binary build/natural_study --out "$gate" --map 791 --nights 3 --workers 1 --trials 2 --set instinct.steps=150
 for ecology in uniform uneven; do
     srun python3 tests/long_replay.py "$gate/map-791/$ecology" "$gate/replay-$ecology"
