@@ -98,9 +98,10 @@ def indexed_rows(path, required, key_fields, seed, copies):
 def check_snapshot(path, config, seed, night, alive, config_hash):
     # NaturalCheckpoint stores seven uint64 words, followed by a fixed sunrise world,
     # weights for live beans only, and the uint64 trailer. All classes run little-endian.
-    max_beans, trees, predators, memory, bits = (
-        integer(config[k], k, 1) for k in ("derived.max_beans", "world.tree_count", "predators.start_count",
-                                           "brain.memory_units", "comm.message_bits"))
+    max_beans, trees, memory, bits = (
+        integer(config[k], k, 1) for k in ("derived.max_beans", "world.tree_count",
+                                          "brain.memory_units", "comm.message_bits"))
+    predators = integer(config["predators.start_count"], "predators")
     with path.open("rb") as stream:
         prefix = stream.read(72)
         require(len(prefix) == 72, f"short checkpoint {path}")
@@ -269,7 +270,7 @@ def eval_key(row, meta, active):
     return count, night, layout, trial
 
 
-def check_evaluations(directory, event_file, meta, active):
+def check_evaluations(directory, event_file, meta, active, channels=CHANNELS):
     rows = {}
     seeds = {}
     initial = {}
@@ -279,7 +280,7 @@ def check_evaluations(directory, event_file, meta, active):
         group = eval_key(row, meta, active)
         count, night, layout, trial = group
         channel = row["channel"]
-        require(channel in CHANNELS and (*group, channel) not in rows, "invalid/duplicate evaluation channel")
+        require(channel in channels and (*group, channel) not in rows, "invalid/duplicate evaluation channel")
         seed_pair = tuple(integer(row[f], f) for f in ("layout_seed", "roll_seed"))
         require(seeds.setdefault((layout, trial), seed_pair) == seed_pair, "unpaired layout or rollout seeds")
         v = {f: integer(row[f], f) for f in EVAL_COUNTS}
@@ -307,7 +308,7 @@ def check_evaluations(directory, event_file, meta, active):
             require(initial.setdefault(key, v) == v, "day-zero arms do not replay identically")
         rows[(*group, channel)] = v
     expected = {(c, n, layout, trial, channel) for c, n in active for layout in LAYOUTS
-                for trial in range(1, meta["trials"] + 1) for channel in CHANNELS}
+                for trial in range(1, meta["trials"] + 1) for channel in channels}
     require(rows.keys() == expected, f"expected {len(expected)} paired evaluation rows, got {len(rows)}")
     for layout in LAYOUTS:
         roll_seeds = [seeds[layout, t][1] for t in range(1, meta["trials"] + 1)]

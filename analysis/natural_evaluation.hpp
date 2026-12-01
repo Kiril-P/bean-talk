@@ -52,7 +52,7 @@ class NaturalEvaluation {
     struct Trial {
         DayStats stats;
         Counts warning, food;
-        int listening = 0, shuffled = 0, candidates = 0;
+        int listening = 0, shuffled = 0, candidates = 0, food_opportunities = 0;
     };
 
     static int group(const Snapshot& s, int b) { return 2 * int(s.in_city(b)) + int(s.carrying[b]); }
@@ -278,6 +278,48 @@ class NaturalEvaluation {
         }
     }
 
+    static int food_opportunities(const Sim& s, const std::vector<std::vector<int>>& previous) {
+        const Snapshot& before = s.N_;
+        int count = 0;
+        for (int receiver : s.alive_) {
+            if (before.carrying[receiver]) continue;
+            const auto& info = s.info_[receiver];
+            bool opportunity = false;
+            for (int slot = 0; slot < info.heard_count && !opportunity; ++slot) {
+                for (int tree : previous[info.heard[slot]]) {
+                    if (before.fruit[tree] > s.c_.fruit_per_tree &&
+                        cheb(before.bx[receiver], before.by[receiver], before.tx[tree], before.ty[tree]) >
+                            s.c_.bean_sight) {
+                        opportunity = true;
+                        break;
+                    }
+                }
+            }
+            count += opportunity;
+        }
+        return count;
+    }
+
+    static void remember_rich_trees(const Sim& s, std::vector<std::vector<int>>& previous) {
+        const Snapshot& before = s.N_;
+        std::vector<std::pair<int, int>> visible;
+        for (int sender : s.alive_) {
+            previous[sender].clear();
+            if (!s.S_.alive[sender]) continue;
+            visible.clear();
+            for (int tree = 0; tree < s.c_.tree_count; ++tree) {
+                const int distance = cheb(before.bx[sender], before.by[sender], before.tx[tree], before.ty[tree]);
+                if (!before.emptied[tree] && distance <= s.c_.bean_sight)
+                    visible.emplace_back(distance, tree);
+            }
+            std::sort(visible.begin(), visible.end());
+            for (int i = 0; i < std::min(int(visible.size()), s.c_.visible_trees); ++i) {
+                const int tree = visible[i].second;
+                if (before.fruit[tree] > s.c_.fruit_per_tree) previous[sender].push_back(tree);
+            }
+        }
+    }
+
     // Preserve all non-message inputs and the empirical bit strings within each stratum.
     // A random single cycle is a derangement for group size >1; identical strings can remain.
     static void shuffle(Sim& s, const Episode& e, int tick, Trial& r) {
@@ -303,17 +345,19 @@ class NaturalEvaluation {
         }
     }
 
-    static Trial play(Sim& s, const Episode& e, Mode mode, const Bank& bank) {
+    static Trial play(Sim& s, const Episode& e, Mode mode, const Bank& bank, bool count_food = false) {
         Trial r;
         Timers timers;
         r.stats.beans_start = s.alive_count();
         std::vector<Emission> previous(size_t(s.c_.max_beans));
         std::vector<float> memory;
+        std::vector<std::vector<int>> rich_trees(count_food ? size_t(s.c_.max_beans) : 0);
         for (int t = 0; t < s.D_; ++t) {
             if (mode == Mode::intact)
                 memory = s.h_;
             s.tick(t, r.stats, timers, nullptr); // frozen: no midpoint trainer or behavior log
             if (t > 0) {
+                if (count_food) r.food_opportunities += food_opportunities(s, rich_trees);
                 for (int b : s.alive_)
                     r.listening += s.info_[b].heard_count > 0;
                 if (mode == Mode::intact)
@@ -321,6 +365,7 @@ class NaturalEvaluation {
             }
             if (t + 1 == s.D_)
                 continue;
+            if (count_food) remember_rich_trees(s, rich_trees);
             if (mode == Mode::intact) {
                 for (int b : s.alive_)
                     if (s.S_.alive[b])
@@ -381,17 +426,24 @@ public:
                "fruit,heard_messages\n";
     }
 
-    static void run(const Sim& morning, int copies, int trials, std::ostream& eval, std::ostream& events) {
+    static void run(const Sim& morning, int copies, int trials, std::ostream& eval, std::ostream& events,
+                    std::ostream* food = nullptr, bool only_mute = false) {
         if (!morning.alive_count() || !morning.c_.beans_talk || trials < 1)
             throw std::invalid_argument(
                 "frozen evaluation needs a live talking colony and at least one trial");
         for (bool heldout : {false, true}) {
             for (int trial = 1; trial <= trials; ++trial) {
                 const auto e = episode(morning, copies, heldout, trial);
-                const Bank bank = collect_donors(morning, e);
+                const Bank bank = only_mute ? Bank{} : collect_donors(morning, e);
                 for (Mode mode : {Mode::intact, Mode::mute, Mode::shuffle}) {
+                    if (only_mute && mode != Mode::mute) continue;
                     auto sim = start(morning, e, e.roll_seed);
-                    Trial r = play(*sim, e, mode, bank);
+                    const bool count_food = food && mode == (only_mute ? Mode::mute : Mode::intact);
+                    Trial r = play(*sim, e, mode, bank, count_food);
+                    if (count_food) {
+                        e.identify(*food);
+                        *food << ',' << r.food_opportunities << '\n';
+                    }
                     e.identify(eval);
                     eval << ','
                          << (mode == Mode::intact ? "intact"
