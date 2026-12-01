@@ -4,8 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 import csv
 import gzip
 import json
+import os
 from pathlib import Path
 import shutil
+from itertools import zip_longest
 import statistics
 import struct
 import subprocess
@@ -141,7 +143,22 @@ def validate_arm(path, stage, seed, arm, binary_hash, sealed=False):
     return outcomes[1], evaluations, opportunities, days, hidden
 
 
-def run_map(binary, binary_hash, revision, root, stage, seed):
+def check_restarted_prefix(old_path, new_path):
+    with old_path.open() as stream:
+        lines = [line for line in stream if line.endswith("\n")]
+    previous = csv.DictReader(lines)
+    with new_path.open() as stream:
+        replayed = csv.DictReader(stream)
+        for old, new in zip_longest(previous, replayed):
+            if old is None:
+                break
+            require(new is not None, f"restarted run ended before the recorded prefix: {old_path}")
+            for key, value in old.items():
+                if key not in {"rollout_seconds", "training_seconds"}:
+                    require(new[key] == value, f"restart diverged on day {old['day']}, field {key}: {old_path}")
+
+
+def run_map(binary, binary_hash, revision, root, stage, seed, recover=False):
     dest = root / f"map-{seed}"
     _, _, nights, trials = STAGES[stage]
     arms = RETURN_ARMS if stage == "return-full" else (
@@ -163,15 +180,33 @@ def run_map(binary, binary_hash, revision, root, stage, seed):
 
     if dest.exists():
         return validate_pair(dest)
+    attempts = sorted((root / ".attempts").glob(f"map-{seed}-*")) if recover else []
     work = Path(tempfile.mkdtemp(prefix=f"map-{seed}-", dir=root / ".attempts"))
     args = [str(seed), str(nights), "1", str(trials)]
     if stage.endswith("smoke"):
         args += ["instinct.steps=100"]
     initial = work / "initial.bin"
     with (work / "native.log").open("w") as log:
-        subprocess.run([binary, "food-init", initial, initial, *args], stdout=log, stderr=log, check=True)
+        initial_files = [attempt / "initial.bin" for attempt in attempts if (attempt / "initial.bin").is_file()]
+        if initial_files:
+            require(len({digest(path) for path in initial_files}) == 1, "saved initial checkpoints disagree")
+            os.link(initial_files[0], initial)
+        else:
+            subprocess.run([binary, "food-init", initial, initial, *args], stdout=log, stderr=log, check=True)
         for arm, mode in arms.items():
             dest_arm = work / arm
+            previous = [attempt / arm for attempt in attempts if (attempt / arm / "days.csv").is_file()]
+            sealed = next((path for path in previous if (path / "checksums.sha256").is_file()), None)
+            if sealed is not None:
+                validate_arm(sealed, stage, seed, arm, binary_hash, sealed=True)
+                require(digest(sealed / "checkpoints/day-0-copies-1.bin") == digest(initial),
+                        "saved arm and initial checkpoint disagree")
+                shutil.copytree(sealed, dest_arm, copy_function=os.link)
+                print(f"REUSE {seed} {arm}", flush=True)
+                continue
+            if previous:
+                require(initial_files, "interrupted run is missing its initial checkpoint")
+                print(f"RESTART {seed} {arm} from original day zero", flush=True)
             start = time.monotonic()
             subprocess.run([binary, mode, initial, dest_arm, *args], stdout=log, stderr=log, check=True)
             events = dest_arm / "events.csv"
@@ -186,6 +221,8 @@ def run_map(binary, binary_hash, revision, root, stage, seed):
                         checkpoints=sorted({0, nights, *(n for n in (100, 500, 1000) if n < nights)}),
                         training_elapsed_seconds=time.monotonic() - start)
             (dest_arm / "manifest.json").write_text(json.dumps(info, indent=2) + "\n")
+            for attempt in previous:
+                check_restarted_prefix(attempt / "days.csv", dest_arm / "days.csv")
             validate_arm(dest_arm, stage, seed, arm, binary_hash)
     results = validate_pair(work)
     initial.unlink()
@@ -323,6 +360,7 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("revision")
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--recover", action="store_true", help="reuse sealed arms after a stopped job")
     args = parser.parse_args()
     args.binary = args.binary.resolve()
     root = args.root.resolve() / args.stage
@@ -332,7 +370,8 @@ def main():
     seeds = range(first, first+count)
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:
         pairs = dict(zip(seeds, executor.map(
-            lambda seed: run_map(args.binary, binary_hash, args.revision, root, args.stage, seed), seeds)))
+            lambda seed: run_map(args.binary, binary_hash, args.revision, root, args.stage, seed, args.recover),
+            seeds)))
     summarize(root, args.stage, pairs)
 
 
