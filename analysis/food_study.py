@@ -282,8 +282,10 @@ def summarize(root, stage, paired):
         headroom = statistics.median(r["recent_stock_fraction"] for r in muted_survivors) if muted_survivors else None
         opportunities = sum(r["median_food_opportunities"] >= 1 for r in muted_survivors)
         conversion_gains = {r["treatment"]: r["difference"] for r in differences
-                            if r["metric"] == "pickup_conversion" and r["control"] in ARMS}
-        improves = all(n >= .05 for n in conversion_gains.values())
+                            if r["metric"] == "pickup_conversion" and r["treatment"] in RETURN_ARMS and
+                            r["control"] == r["treatment"].removesuffix("-home")}
+        improves = conversion_gains.keys() == RETURN_ARMS.keys() and all(
+            gain >= .05 for gain in conversion_gains.values())
         better_survival = sum(len(census[a]) for a in RETURN_ARMS) > sum(len(census[a]) for a in ARMS)
         advance = (paired_survivors >= 6 and headroom is not None and headroom <= .90 and
                    opportunities >= 6 and improves and better_survival)
