@@ -6,6 +6,7 @@
 #include <set>
 #include "core/util.hpp"
 #include "io/output.hpp"
+#include "io/training_trace.hpp"
 #include "natural_checkpoint.hpp"
 #include "natural_evaluation.hpp"
 
@@ -27,10 +28,10 @@ struct Study {
     uint64_t identity = FNV_OFFSET;
     const int workers, trials;
 
-    Study(char** args, int count)
+    Study(char** args, int count, int overrides_begin = 4)
         : workers(std::stoi(args[2])), trials(std::stoi(args[3])) {
         raw.load_file("data/default.ini");
-        for (int i = 4; i < count; ++i) raw.set(args[i]);
+        for (int i = overrides_begin; i < count; ++i) raw.set(args[i]);
         raw.set("run.seed=" + std::string(args[0]));
         raw.set("run.days=" + std::string(args[1]));
         raw.set("balance.trees_per_predator=12");
@@ -56,7 +57,7 @@ struct Study {
                   << " practice_seconds=" << initial.instinct_seconds() << std::endl;
     }
 
-    void train(const fs::path& file, const fs::path& dir) const {
+    void train(const fs::path& file, const fs::path& dir, bool long_study = false) const {
         fs::create_directories(dir / "checkpoints");
         auto days = output(dir / "days.csv"), arms = output(dir / "arms.csv");
         auto checkpoints = output(dir / "checkpoints.csv"), eval = output(dir / "evaluations.csv");
@@ -68,13 +69,20 @@ struct Study {
         arms << "map,copies,days_run,beans_end,weights_hash\n";
         checkpoints << "map,copies,nights,weights_hash,bytes,filename\n";
         NaturalEvaluation::headers(eval, events);
-        for (int copies : {1, 4, 16}) {
+        const std::vector<int> arms_to_run = long_study ? std::vector<int>{1} : std::vector<int>{1, 4, 16};
+        for (int copies : arms_to_run) {
             Sim colony(c); // pristine canonical optimizer, same pre-trained weights in all arms
             NaturalCheckpoint::load(colony, file, identity);
             if (colony.day() != 0) throw std::runtime_error("training must start at sunrise zero");
+            std::unique_ptr<TrainingTrace> trace;
+            if (long_study) {
+                trace = std::make_unique<TrainingTrace>(dir / "trajectory.bin.gz", c,
+                    git_sha() + std::string(" config=") + fmt_hex64(identity));
+                colony.set_training_trace(trace.get());
+            }
             for (;;) {
                 const int n = colony.day();
-                if (n == 0 || n == 10 || n == 30 || n == c.days) {
+                if (n == 0 || n == 10 || n == 30 || n == c.days || (long_study && (n == 100 || n == 200))) {
                     auto rel = fs::path("checkpoints") / ("day-" + std::to_string(n) +
                                      "-copies-" + std::to_string(copies) + ".bin");
                     if (!n) fs::create_hard_link(file, dir / rel);
@@ -101,6 +109,10 @@ struct Study {
                      << ',' << m.truncated_episodes << ',' << m.rollout_seconds << ','
                      << m.training_seconds << ',' << fmt_hex64(colony.weights_hash()) << std::endl;
                 if (d.extinct) break;
+            }
+            if (trace) {
+                colony.set_training_trace(nullptr);
+                trace->close();
             }
             arms << c.seed << ',' << copies << ',' << colony.day() << ',' << colony.alive_count()
                  << ',' << fmt_hex64(colony.weights_hash()) << std::endl;
@@ -138,25 +150,44 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (argc < 8) throw std::runtime_error(
-            "usage: natural_study init|train|benchmark|replay COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
-        Study study(argv + 4, argc - 4);
+            "usage: natural_study init|train|train-long|benchmark|replay COPIED_MORNING OUTPUT MAP NIGHTS WORKERS TRIALS [key=value ...]");
         std::string op = argv[1];
+        const bool single_trace = op == "replay-trace";
+        if (single_trace && argc < 11)
+            throw std::invalid_argument("replay-trace requires layout, trial and channel after TRIALS");
+        Study study(argv + 4, argc - 4, single_trace ? 7 : 4);
         if (op == "init") study.initialize(argv[2]);
         else if (op == "train") study.train(argv[2], argv[3]);
+        else if (op == "train-long") study.train(argv[2], argv[3], true);
         else if (op == "benchmark") study.benchmark(argv[2], argv[3]);
-        else if (op == "replay") {
+        else if (op == "replay" || single_trace) {
             Sim colony(study.c);
             NaturalCheckpoint::load(colony, argv[2], study.identity);
-            fs::create_directories(argv[3]);
-            auto eval = output(fs::path(argv[3])/"evaluations.csv");
-            auto events = output(fs::path(argv[3])/"events.csv");
-            NaturalEvaluation::headers(eval, events);
-            // The arm label is parsed from the validated, canonical checkpoint filename.
             auto name = fs::path(argv[2]).stem().string();
             auto pos = name.find("-copies-");
             if (pos == name.npos) throw std::runtime_error("invalid checkpoint filename");
-            NaturalEvaluation::run(colony, std::stoi(name.substr(pos+8)), study.trials, eval, events);
-            eval.close(); events.close();
+            const int copies = std::stoi(name.substr(pos+8));
+            if (single_trace) {
+                std::string layout = argv[8], channel = argv[10];
+                const int trial = std::stoi(argv[9]);
+                if ((layout != "home" && layout != "heldout") || trial < 1 || trial > study.trials ||
+                    (channel != "intact" && channel != "mute" && channel != "shuffle"))
+                    throw std::invalid_argument("invalid layout, trial or channel");
+                if (fs::exists(argv[3])) throw std::runtime_error("trace output already exists");
+                std::string provenance = std::string(git_sha()) + " config=" + fmt_hex64(study.identity) +
+                    " checkpoint=" + name + " layout=" + layout + " trial=" + std::to_string(trial) +
+                    " channel=" + channel;
+                TrainingTrace trace(argv[3], study.c, provenance);
+                NaturalEvaluation::replay_trace(colony, copies, layout == "heldout", trial, channel, trace);
+                trace.close();
+            } else {
+                fs::create_directories(argv[3]);
+                auto eval = output(fs::path(argv[3])/"evaluations.csv");
+                auto events = output(fs::path(argv[3])/"events.csv");
+                NaturalEvaluation::headers(eval, events);
+                NaturalEvaluation::run(colony, copies, study.trials, eval, events);
+                eval.close(); events.close();
+            }
         } else throw std::runtime_error("unknown operation");
     } catch (const std::exception& error) {
         std::cerr << "natural_study: " << error.what() << '\n';

@@ -196,6 +196,10 @@ Config resolve(const RawConfig& raw) {
 
     c.width_config = r.integer("world", "width");
     c.fruit_per_tree = r.integer("world", "fruit_per_tree");
+    // A standalone config written before fruit_distribution existed used uniform stock.
+    for (const auto& entry : raw.entries())
+        if (entry.section == "world" && entry.key == "fruit_distribution")
+            c.uneven_fruit = r.choice("world", "fruit_distribution", {"uniform", "uneven"}) == "uneven";
     c.tree_min_city_distance = r.integer("world", "tree_min_city_distance");
     c.lair_count = r.integer("world", "lair_count");
     c.scale = r.number("world", "scale");

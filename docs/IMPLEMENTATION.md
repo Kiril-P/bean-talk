@@ -80,6 +80,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 | 12 | RANKING | WORLD | shuffle position |
 | 13 | SCRAMBLE | bean | bit position |
 | 14 | INSTINCT_TREE | WORLD | shuffle position (section 11.1) |
+| 15 | TREE_FRUIT_REFILL | WORLD | shuffle position, keyed by layout seed and morning day index (section 14) |
 
 **Standard procedures:**
 - **Pick m from a list** (lotteries and draws): sort the candidates by index, then run a partial Fisher–Yates: for i = 0 … m − 1, j = i + ⌊u_i × (n − i)⌋, swap(i, j); the picks are positions 0 … m − 1 in that order.
@@ -90,7 +91,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 ## 6. World set-up
 
 1. Resolve the config (section 3).
-2. **Trees:** place T trees on distinct cells, each at Chebyshev distance ≥ `world.tree_min_city_distance` from the City and not on the outer edge (1 ≤ x, y ≤ W − 2). Draw x = ⌊u × W⌋ and y = ⌊u × W⌋ with TREE_PLACEMENT draws; reject cells that break a rule or are taken, and keep drawing. Then sort the trees row-major and assign indices. Every tree starts with F fruit.
+2. **Trees:** place T trees on distinct cells, each at Chebyshev distance ≥ `world.tree_min_city_distance` from the City and not on the outer edge (1 ≤ x, y ≤ W − 2). Draw x = ⌊u × W⌋ and y = ⌊u × W⌋ with TREE_PLACEMENT draws; reject cells that break a rule or are taken, and keep drawing. Then sort the trees row-major and assign indices. Allocate the first morning’s fruit according to section 14.
 3. **Lairs:** walk the outer edge clockwise from (0, 0): along the top (x = 0 … W − 1, y = 0), down the right side, back along the bottom, up the left side. That is 4(W − 1) cells. Lair i sits at edge position ⌊(i + 0.5) × 4(W − 1) ÷ L⌋, where L = `world.lair_count`.
 4. **Predators:** predator j starts at lair j mod L, not eating, with no patrol tree.
 5. **Beans:** `beans.start_count` beans with indices 0 … P₀ − 1, all in the City, not carrying, each with its **own** randomly initialised network (section 11), zero Adam state and zero memory. Then, if `instinct.days` > 0, each starting bean learns the instinct (section 11.1); the world itself is unchanged by it.
@@ -181,7 +182,7 @@ value  = W_val h' + b_val                        # 1, the critic
 
 **What it is.** After section 6 step 5, if `instinct.days` = K > 0:
 
-1. **Practice world:** a copy of the world with the same trees and starting beans, **no predators and no messages** (every message is zero, `beans_talk` off). The real world is not touched.
+1. **Practice world:** a copy of the world with the same tree positions and starting beans, uniform tree stock for both experimental ecologies, **no predators and no messages** (every message is zero, `beans_talk` off). The real world is not touched.
 2. **Favourite trees:** shuffle the tree indices 0 … T − 1 (Shuffle, section 5) with INSTINCT_TREE draws, entity WORLD, global tick `PRACTICE_TICK0`. Starting bean b's favourite is the tree at position b mod T.
 3. **K practice days.** Each runs the normal tick (section 8) and day-end step, except that the decision of step 2 is made by the **scripted forager** from what the bean sensed this tick:
    - carrying → go home;
@@ -224,9 +225,11 @@ With `sample_actions = false` (evaluation only): type = arg-max (lowest index on
 
 ## 14. Trees
 
-- A tree holds `fruit` (0 … F). Picking is step 6 of the tick.
+- By default (`world.fruit_distribution=uniform`), every tree starts each day with F fruit. The optional `uneven` experiment keeps the same T × F total and tree positions. Shuffle the sorted tree indices with TREE_FRUIT_REFILL using the layout seed and morning day (0 on the first morning). In adjacent pairs, give the first tree 1 fruit and the second 2F − 1. An unpaired last tree receives F. With 33 trees and F = 5, that gives 16 trees with 1, 16 with 9, and one with 5.
+- A visible tree reports remaining fruit divided by the common mean F in both ecologies. With F = 5, stocks of 1, 5 and 9 give inputs of 0.2, 1 and 1.8. Rich trees can exceed the range seen during uniform instinct practice. Only trees within sight contribute input. A held-out replay places trees using the layout seed and allocates stock using that seed and the checkpoint day. All replay channels and donor rolls use the same starting stock.
+- Picking is step 6 of the tick.
 - When fruit reaches 0 the tree is emptied: invisible to sensing, not pickable, but still a valid "go to" target.
-- At night every tree refills to F and is no longer emptied.
+- At night restore each tree for the following morning using the allocation above and clear its emptied flag.
 
 ## 15. Predators
 
@@ -279,7 +282,7 @@ In this exact order, after the last tick's day-end step:
 5. **Train:** every fed bean runs PPO on its day log (section 18).
 6. **Births:** while store > 0, go down the fed beans in ranking order, cycling back to the top as often as needed. Each step makes one kid of that parent: the lowest free index, an exact copy of the parent's **just-trained** weights, zero Adam state and step count, a new birth number, in the City. store −= 1. If no bean was fed, nobody is born and the run ends (extinction, logged).
 7. **Reset for the morning:**
-   - trees refill to F;
+   - trees refill according to section 14;
    - every bean is in the City, not carrying, with zero memory;
    - messages are zero;
    - predators keep their position and patrol state, with eating = 0;

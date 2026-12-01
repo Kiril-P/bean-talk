@@ -67,6 +67,17 @@ def main():
             check(got.get(f"{section}.{key}") == py.get(section, key),
                   f"{section}.{key}: C++ {got.get(f'{section}.{key}')!r} == configparser {py.get(section, key)!r}")
 
+        bad_fruit = overlay("bad_fruit.ini", "[world]\nfruit_distribution = random\n")
+        r = cpp_print(binary, ["data/default.ini", bad_fruit])
+        check(r.returncode != 0 and "world.fruit_distribution" in r.stderr,
+              "unknown fruit distribution rejected")
+
+        with open("data/default.ini") as fp:
+            old_base = overlay("old_default.ini", "".join(
+                line for line in fp if not line.startswith("fruit_distribution =")))
+        check(cpp_print(binary, [old_base]).returncode == 0,
+              "standalone configs predating fruit_distribution still load")
+
         # Both reject a key or section repeated within one file.
         for name, text in (("dup_key.ini", "[run]\ndays = 5\nDAYS = 6\n"),
                            ("dup_section.ini", "[run]\ndays = 5\n[run]\nseed = 2\n")):

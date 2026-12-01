@@ -80,6 +80,19 @@ struct RolloutBatchTrial {
 // (section 11.1), far above any real tick, so practice draws never reuse a real counter.
 const uint32_t PRACTICE_TICK0 = 0x80000000u;
 
+class Sim;
+
+// Non-owning observer of completed simulation steps. Forks start with no observer.
+class TrainingTraceSink {
+public:
+    virtual ~TrainingTraceSink() = default;
+    virtual void record_tick(const Sim&, int t, const std::vector<uint8_t>& picked) = 0;
+    virtual void record_dusk(const Sim&, const DayStats&) = 0;
+    virtual void record_night(const Sim&, const std::vector<int>& ranked, int n_fed) = 0;
+    virtual void record_birth(const Sim&, int parent, int child) = 0;
+    virtual void record_wire(const Sim&, int t) = 0;
+};
+
 class Sim {
 public:
     // practice = true builds the scripted practice world of section 11.1 (no trainer).
@@ -111,6 +124,7 @@ public:
     const Trainer& trainer() const { return *trainer_; }
 
     // Rows go to this file every output.comm_log_every ticks (nullptr = off).
+    void set_training_trace(TrainingTraceSink* trace) { training_trace_ = trace; }
     void set_comm_log(std::FILE* f) { comm_log_ = f; }
 
     // Read access for tests.
@@ -118,6 +132,7 @@ public:
     const std::vector<float>& weights() const { return weights_; }
 
 private:
+    friend class TrainingTrace;
     friend class NaturalCheckpoint;
     friend class NaturalEvaluation;
     Sim(const Config& c, bool practice, bool daylight_only);
@@ -185,6 +200,8 @@ private:
     std::vector<int> chase_;
     std::vector<float> type_p_, tgt_p_, sig_p_, value_, h_new_;
 
+    TrainingTraceSink* training_trace_ = nullptr;
+    std::vector<uint8_t> trace_picked_;
     std::FILE* comm_log_ = nullptr;
 
     // Practice world (section 11.1).

@@ -23,7 +23,7 @@ All distances are **Chebyshev** (max(|dx|, |dy|)) and movement is king steps (IM
 | Map width W | `world.width` | 64 | World size (the map is square) |
 | Bean speed s | `beans.max_move` | 5 | King steps per tick |
 | Sight V | `beans.sight_radius` | 8 | Cells (Chebyshev) |
-| Fruit per tree F | `world.fruit_per_tree` | 5 | About one group's worth |
+| Mean fruit per tree F | `world.fruit_per_tree` | 5 | Daily total is T × F in both uniform and uneven worlds |
 | Trips per day k | `balance.trips_per_day` | 3 | Round trips to an average tree a bean can make in a day |
 | Tree spacing | `balance.tree_spacing` | 1.4 | Distance between trees, in sight radii |
 | Talk over sight | `balance.talk_over_sight` | 1.5 | Talk range ÷ sight |

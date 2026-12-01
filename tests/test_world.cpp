@@ -3,6 +3,7 @@
 // Run from the repo root (it reads data/default.ini and data/debug.ini).
 #include <algorithm>
 #include <cstdio>
+#include <numeric>
 #include <set>
 #include <vector>
 
@@ -59,6 +60,93 @@ static void test_setup(const bt::Config& c) {
     CHECK(lairs[1] == std::make_pair(63, 31));
     CHECK(lairs[2] == std::make_pair(32, 63));
     CHECK(lairs[3] == std::make_pair(0, 32));
+}
+
+static void test_fruit_distribution() {
+    auto c = debug_config("world.fruit_distribution=uneven");
+    CHECK(c.uneven_fruit);
+    for (const int trees : {1, 4, 33}) {
+        for (const int mean : {1, 4, 5}) {
+            c.tree_count = trees;
+            c.fruit_per_tree = mean;
+            bt::Snapshot morning;
+            morning.allocate(c);
+            const bt::Rng layout(11);
+            bt::place_trees(c, layout, morning);
+            const auto first = morning.fruit;
+            for (int day = 0; day < 5; ++day) {
+                std::fill(morning.fruit.begin(), morning.fruit.end(), 0);
+                std::fill(morning.emptied.begin(), morning.emptied.end(), 1);
+                bt::refill_trees(c, layout, day, morning);
+                CHECK(std::count(morning.emptied.begin(), morning.emptied.end(), 1) == 0);
+                CHECK(std::accumulate(morning.fruit.begin(), morning.fruit.end(), 0) == trees * mean);
+                CHECK(*std::max_element(morning.fruit.begin(), morning.fruit.end()) == bt::tree_capacity(c));
+                if (mean > 1) {
+                    CHECK(std::count(morning.fruit.begin(), morning.fruit.end(), 1) == trees / 2);
+                    CHECK(std::count(morning.fruit.begin(), morning.fruit.end(), 2 * mean - 1) == trees / 2);
+                    CHECK(std::count(morning.fruit.begin(), morning.fruit.end(), mean) == trees % 2);
+                }
+                if (day == 0) CHECK(morning.fruit == first);
+                if (trees == 33 && mean > 1 && day > 0) CHECK(morning.fruit != first);
+                // Held-out layout and stock use the layout seed, independently of action rolls.
+                auto heldout = morning;
+                auto replay = c;
+                replay.seed = 919;
+                bt::place_trees(replay, layout, heldout, day);
+                CHECK(heldout.tx == morning.tx && heldout.ty == morning.ty && heldout.fruit == morning.fruit);
+            }
+        }
+    }
+}
+
+static void test_local_stock_observation() {
+    const auto c = debug_config("world.fruit_distribution=uneven");
+    bt::Snapshot s;
+    s.allocate(c);
+    s.alive[0] = 1;
+    s.bx[0] = s.by[0] = 20;
+    s.tx[0] = s.ty[0] = 21;
+    bt::SenseInfo info;
+    bt::SenseScratch scratch;
+    const auto ids = bt::IdSpace::from(c);
+    std::vector<float> x(c.input_size), previous;
+    const auto sense = [&]() {
+        bt::sense_bean(s, c, ids, 0, 0, bt::Rng(c.seed), x.data(), info, scratch);
+    };
+    for (int fruit : {1, 5, 9}) {
+        s.fruit[0] = fruit;
+        sense();
+        CHECK(x[4 + c.id_bits] == float(fruit) / c.fruit_per_tree);
+        CHECK(info.nearest_tree == 0 && info.nearest_tree_fruit == fruit);
+        previous = x;
+        // An unseen tree's stock must never change this bean's inputs.
+        s.fruit[1] = fruit;
+        sense();
+        CHECK(previous == x);
+    }
+}
+
+static void test_ecology_pair() {
+    auto uniform = debug_config("run.seed=11");
+    uniform.instinct_days = 2;
+    uniform.instinct_steps = 12;
+    auto uneven = uniform;
+    uneven.uneven_fruit = true;
+    bt::Sim u(uniform), v(uneven);
+    u.setup();
+    v.setup();
+    CHECK(u.snapshot().tx == v.snapshot().tx && u.snapshot().ty == v.snapshot().ty);
+    CHECK(u.snapshot().fruit != v.snapshot().fruit);
+    CHECK(u.practice_deliveries() == v.practice_deliveries());
+    CHECK(u.weights_hash() == v.weights_hash());
+    std::printf("paired initial weights: %016llx, %016llx\n",
+                static_cast<unsigned long long>(u.weights_hash()),
+                static_cast<unsigned long long>(v.weights_hash()));
+    bt::Snapshot next = v.snapshot();
+    bt::refill_trees(uneven, bt::Rng(uneven.seed), 1, next);
+    bt::Timers timers;
+    v.run_day(timers);
+    CHECK(v.day() == 1 && v.snapshot().fruit == next.fruit);
 }
 
 static void test_ring(const bt::Config& c) {
@@ -234,6 +322,9 @@ static void test_full_loop() {
 int main() {
     const bt::Config c = debug_config();
     test_setup(c);
+    test_fruit_distribution();
+    test_local_stock_observation();
+    test_ecology_pair();
     test_ring(c);
     test_hearing(c);
     test_movement(c);

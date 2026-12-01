@@ -128,7 +128,7 @@ Every number in `data/default.ini` not marked LOCKED or PINNED there. The main o
 | PPO | `ppo.*`: epochs, clip, learning rate, Adam settings, discount, GAE λ, coefficients, grad norm, chunk size |
 | Reward | `reward.teamwork_weight` (the experiment sweeps it) |
 | Starting instinct | `instinct.days` (0 = off), `instinct.steps`, `instinct.learning_rate`, `instinct.train_value` |
-| Experiment switches | `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
+| Experiment switches | `world.fruit_distribution` (uniform or uneven), `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
 | Run and output | `run.*`, `output.*`, `parallel.sensing`, `brain.forward`, `brain.sample_actions` (false is for evaluation only) |
 
 These are **starting values, to be tuned as we test** (team decision, 25 Nov). Record the values used in each experiment; `run.json` does this automatically.

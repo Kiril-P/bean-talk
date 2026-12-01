@@ -24,6 +24,7 @@ enum Purpose : uint32_t {
     RANKING = 12,
     SCRAMBLE = 13,
     INSTINCT_TREE = 14,
+    TREE_FRUIT_REFILL = 15,
 };
 
 const uint32_t WORLD = 0xFFFFFFFFu;  // entity for world-level draws

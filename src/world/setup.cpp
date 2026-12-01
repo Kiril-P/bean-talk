@@ -1,13 +1,28 @@
 #include "world/setup.hpp"
 
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
 
 #include "world/grid.hpp"
 
 namespace bt {
 
-void place_trees(const Config& c, const Rng& rng, Snapshot& s) {
+void refill_trees(const Config& c, const Rng& layout_rng, int day, Snapshot& s) {
+    std::fill(s.fruit.begin(), s.fruit.end(), c.fruit_per_tree);
+    std::fill(s.emptied.begin(), s.emptied.end(), 0);
+    if (!c.uneven_fruit || c.fruit_per_tree == 1 || c.tree_count == 1) return;
+
+    std::vector<int> order(s.fruit.size());
+    std::iota(order.begin(), order.end(), 0);
+    layout_rng.shuffle(order, WORLD, uint32_t(day), TREE_FRUIT_REFILL);
+    for (size_t i = 0; i + 1 < order.size(); i += 2) {
+        s.fruit[order[i]] = 1;
+        s.fruit[order[i + 1]] = tree_capacity(c);
+    }
+}
+
+void place_trees(const Config& c, const Rng& rng, Snapshot& s, int day) {
     const int W = c.width, city = W / 2;
     // Every cell that could hold a tree; a guard so an impossible config fails instead of
     // looping forever.
@@ -37,9 +52,8 @@ void place_trees(const Config& c, const Rng& rng, Snapshot& s) {
     for (size_t i = 0; i < cells.size(); ++i) {
         s.ty[i] = cells[i].first;
         s.tx[i] = cells[i].second;
-        s.fruit[i] = c.fruit_per_tree;
-        s.emptied[i] = 0;
     }
+    refill_trees(c, rng, day, s);
 }
 
 std::vector<std::pair<int, int>> lair_cells(const Config& c) {

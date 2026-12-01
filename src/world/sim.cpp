@@ -89,6 +89,7 @@ void Sim::setup() {
 void Sim::learn_instinct() {
     const Clock::time_point t0 = Clock::now();
     Config pc = c_;
+    pc.uneven_fruit = false;  // All study ecologies start from the same foraging instinct.
     pc.pred_start_count = 0;
     pc.beans_talk = false;
     pc.ablation = "none";
@@ -531,6 +532,7 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
     }
     stats.fruit_delivered += deliveries_tick;
 
+    if (training_trace_) trace_picked_.assign(size_t(c_.max_beans), 0);
     // 6. Pickups: claimants on each tree, a lottery when they exceed its fruit.
     {
         std::vector<std::vector<int>> claims(size_t(c_.tree_count));
@@ -558,6 +560,7 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
                 const int b = cl[size_t(k)];
                 N_.carrying[size_t(b)] = 1;
                 own_[size_t(b)] += c_.reward_pickup;
+                if (training_trace_) trace_picked_[size_t(b)] = 1;
             }
             N_.fruit[size_t(X)] -= winners;
             stats.fruit_picked += winners;
@@ -616,6 +619,8 @@ void Sim::tick(int t, DayStats& stats, Timers& timers) {
         write_comm_rows(t);
     timers.seconds[PH_IO] += since(t0);
 
+    if (training_trace_) training_trace_->record_tick(*this, t, trace_picked_);
+
     // 12. S_{t+1} becomes the snapshot.
     std::swap(S_, N_);
 }
@@ -666,6 +671,7 @@ void Sim::day_end(DayStats& stats) {
         S_.bx[size_t(b)] = S_.city;
         S_.by[size_t(b)] = S_.city;
     }
+    if (training_trace_) training_trace_->record_dusk(*this, stats);
 }
 
 void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
@@ -711,6 +717,7 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
         S_.alive[size_t(order[size_t(i)])] = 0;  // starved
         log_len_[size_t(order[size_t(i)])] = 0;
     }
+    if (training_trace_) training_trace_->record_night(*this, order, n_fed);
     store -= n_fed;
     stats.fed = n_fed;
     stats.starved = n - n_fed;
@@ -746,6 +753,7 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
             trainer_->reset_optimizer(kid);
             birth_[size_t(kid)] = next_birth_++;
             S_.alive[size_t(kid)] = 1;
+            if (training_trace_) training_trace_->record_birth(*this, parent, kid);
             ++stats.births;
         }
     }
@@ -761,10 +769,7 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
 }
 
 void Sim::morning_reset() {
-    for (int X = 0; X < c_.tree_count; ++X) {
-        S_.fruit[size_t(X)] = c_.fruit_per_tree;
-        S_.emptied[size_t(X)] = 0;
-    }
+    refill_trees(c_, rng_, day_ + 1, S_);
     for (int b = 0; b < c_.max_beans; ++b) {
         S_.bx[size_t(b)] = S_.city;
         S_.by[size_t(b)] = S_.city;

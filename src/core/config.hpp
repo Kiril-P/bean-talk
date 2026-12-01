@@ -42,6 +42,7 @@ struct Config {
     int width_config = 0;  // world.width as written
     int width = 0;         // effective width: world.width x sqrt(world.scale)
     int tree_count = 0, fruit_per_tree = 0, tree_min_city_distance = 0, lair_count = 0;
+    bool uneven_fruit = false;
     double scale = 1;
     // [time]
     int ticks_per_day = 0;

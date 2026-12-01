@@ -74,7 +74,7 @@ class NaturalEvaluation {
         cfg.ablation = "none";
         auto sim = morning.fork_daylight(cfg);
         if (e.heldout) {
-            place_trees(cfg, Rng(e.layout_seed), sim->S_);
+            place_trees(cfg, Rng(e.layout_seed), sim->S_, morning.day_);
             place_predators(cfg, sim->S_);
         }
         return sim;
@@ -329,12 +329,33 @@ class NaturalEvaluation {
             } else {
                 shuffle(s, e, t, r);
             }
+            if (s.training_trace_ && mode != Mode::intact) s.training_trace_->record_wire(s, t);
         }
         s.day_end(r.stats);
         return r;
     }
 
+    static Episode episode(const Sim& morning, int copies, bool heldout, int trial) {
+        const auto map = morning.c_.seed;
+        return {map, heldout ? seed(map, trial, 0x1100) : map,
+                seed(map, trial, heldout ? 0x1201 : 0x1200),
+                seed(map, trial, heldout ? 0x1301 : 0x1300), copies, morning.day_, trial, heldout};
+    }
 public:
+    static void replay_trace(const Sim& morning, int copies, bool heldout, int trial,
+                             const std::string& channel, TrainingTraceSink& trace) {
+        if (!morning.alive_count()) throw std::invalid_argument("extinct checkpoint has no evaluation");
+        Mode mode;
+        if (channel == "intact") mode = Mode::intact;
+        else if (channel == "mute") mode = Mode::mute;
+        else if (channel == "shuffle") mode = Mode::shuffle;
+        else throw std::invalid_argument("unknown evaluation channel " + channel);
+        const auto e = episode(morning, copies, heldout, trial);
+        auto sim = start(morning, e, e.roll_seed);
+        sim->set_training_trace(&trace);
+        play(*sim, e, mode, mode == Mode::intact ? collect_donors(morning, e) : Bank{});
+    }
+
     static void headers(std::ostream& eval, std::ostream& events) {
         eval << "map,copies,nights,layout,layout_seed,trial,roll_seed,channel,beans,deliveries,caught,"
                 "pickups,fruit_lost,"
@@ -362,15 +383,7 @@ public:
                 "frozen evaluation needs a live talking colony and at least one trial");
         for (bool heldout : {false, true}) {
             for (int trial = 1; trial <= trials; ++trial) {
-                const auto map = morning.c_.seed;
-                Episode e{map,
-                          heldout ? seed(map, trial, 0x1100) : map,
-                          seed(map, trial, heldout ? 0x1201 : 0x1200),
-                          seed(map, trial, heldout ? 0x1301 : 0x1300),
-                          copies,
-                          morning.day_,
-                          trial,
-                          heldout};
+                const auto e = episode(morning, copies, heldout, trial);
                 const Bank bank = collect_donors(morning, e);
                 for (Mode mode : {Mode::intact, Mode::mute, Mode::shuffle}) {
                     auto sim = start(morning, e, e.roll_seed);
