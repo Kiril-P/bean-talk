@@ -18,7 +18,7 @@ The study tests communication in this combined environment. It provides no isola
 
 ## Reproduce
 
-Build the LibTorch release target and run `python3 analysis/food_study.py smoke build/natural_study OUTPUT REVISION` from the checkout. The pilot and full stages use the same command with `pilot` or `full`. Use the Slurm script for cluster jobs and make the full job depend on a successful pilot. A completed map is published only after both arms pass validation, and each archived file is indexed with SHA-256.
+See the [reproduction guide](../REPRODUCE.md) for the LibTorch build, a one-map example and SciTech submission commands. The stage names for learned movement are `smoke`, `pilot` and `full`. A completed map is published only after both arms pass validation, and each archived file is indexed with SHA-256. The [study findings](EXPERIMENT_FINDINGS.md) link the resulting per-map tables.
 
 ## Automatic return pilot
 

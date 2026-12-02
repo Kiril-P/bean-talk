@@ -1,0 +1,7 @@
+none alive at 100 12 days finished alive 62.03 fruit 2496.3
+silence alive at 100 17 days finished alive 75.77 fruit 3259.3
+intact minus silence days_finished_alive -13.73 95% paired map bootstrap -28.93 2.23 wins/ties/losses 7 9 14
+intact minus silence fruit -762.93 95% paired map bootstrap -1317.37 -141.4 wins/ties/losses 8 0 22
+scramble alive at 100 16 days finished alive 73.83 fruit 3062.2
+intact minus scramble days_finished_alive -11.8 95% paired map bootstrap -25.57 1.73 wins/ties/losses 9 7 14
+intact minus scramble fruit -565.9 95% paired map bootstrap -1085.57 -43.13 wins/ties/losses 13 0 17

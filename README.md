@@ -2,7 +2,7 @@
 
 An HPC agent simulation for the High Performance Computing course (IE University).
 
-**Can agents learn to cooperate via communication?** Beans gather fruit from a few trees and bring it to a shared City, while scripted predators hunt them. Every bean is driven by its own recurrent neural network. Each tick it picks one action (go home, stay, or go to a tree or bean by ID) and one signal for a shared communication array. Every bean trains nightly with PPO, and kids are copies of their parent. We use HPC (our own OpenMP, MPI across nodes and CUDA, run through Slurm on the SciTech cluster) to run as many neural-network agents as the cluster allows.
+**Can agents learn to cooperate via communication?** Beans gather fruit from a few trees and bring it to a shared City, while scripted predators hunt them. Every bean is driven by its own recurrent neural network. Each tick it picks one action (go home, stay, or go to a tree or bean by ID) and one signal for a shared communication array. Fed beans train nightly with PPO, and kids inherit their parent's weights. We use HPC (our own OpenMP, MPI across nodes and CUDA, run through Slurm on the SciTech cluster) to run as many neural-network agents as the cluster allows.
 
 ## Documents
 
@@ -13,7 +13,8 @@ An HPC agent simulation for the High Performance Computing course (IE University
 | [docs/BALANCING.md](docs/BALANCING.md) | How world sizes are derived, and the balance checks |
 | [docs/PROJECT.md](docs/PROJECT.md) | The question, the model in plain words, the decision log, the plan |
 | [AGENTS.md](AGENTS.md) | Working rules for people and AI agents in this repo |
-| [REPRODUCE.md](REPRODUCE.md) | How to reproduce every result |
+| [Experiment findings](docs/EXPERIMENT_FINDINGS.md) | Results on communication, foraging, survival and the controls behind them |
+| [REPRODUCE.md](REPRODUCE.md) | How to replay checkpoints and run your own experiments |
 
 ## Repo layout
 

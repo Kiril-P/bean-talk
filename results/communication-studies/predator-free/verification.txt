@@ -1,0 +1,16 @@
+Verified 60 arm outcomes, 176 per-map message effects, 23541640 archived decisions recorded in validated manifests
+night 0 intact 30 muted 30 paired 30 mean eval {'intact': 18.2133, 'mute': 18.3667, 'shuffle': 18.55}
+night 100 intact 24 muted 23 paired 20 mean eval {'intact': 13.125, 'mute': 13.9792, 'shuffle': 13.2375}
+night 500 intact 14 muted 16 paired 10 mean eval {'intact': 7.65, 'mute': 8.35, 'shuffle': 7.7286}
+night 1000 intact 10 muted 11 paired 6 mean eval {'intact': 10.86, 'mute': 12.11, 'shuffle': 11.22}
+night 2000 intact 10 muted 9 paired 5 mean eval {'intact': 11.78, 'mute': 13.38, 'shuffle': 11.33}
+intact alive_at_horizon 0.333
+intact days_alive 845.533
+intact fruit_delivered 17510.1
+intact starvation_deaths 2026.767
+intact bean_days 17521.633
+muted alive_at_horizon 0.3
+muted days_alive 880.333
+muted fruit_delivered 21702.767
+muted starvation_deaths 2297.667
+muted bean_days 21714.433

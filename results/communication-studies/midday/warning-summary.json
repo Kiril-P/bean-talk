@@ -1,0 +1,518 @@
+{
+  "0": {
+    "maps": 30,
+    "maps_with_senders": 30,
+    "senders_scored": 1445,
+    "sum_counts": {
+      "matched_warnings": 60945,
+      "listener_swaps": 2400,
+      "survival_helped": 13,
+      "survival_hurt": 12
+    },
+    "same_senders": 1445,
+    "mean_sender_accuracy": [
+      0.5085687919328484,
+      0.5004187575517567,
+      0.516844279785525
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        0.0004166666666666668,
+        -0.0033333333333333335,
+        0.0045833333333333325
+      ],
+      "movement_changed": [
+        0.03930959191933237,
+        0.037604618859798704,
+        0.040983730225867585
+      ],
+      "farther_advantage": [
+        -1.7829867221722095e-05,
+        -0.001718614638887153,
+        0.0016958477095212557
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "movement_changed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "farther_advantage": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "listener_changed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "listener_farther_advantage": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "paired_maps": 30,
+    "same_sender_accuracy": {
+      "before": [
+        0.5085687919328484,
+        0.5004187575517567,
+        0.516844279785525
+      ],
+      "after": [
+        0.5085687919328484,
+        0.5004187575517567,
+        0.516844279785525
+      ]
+    },
+    "colony_accuracy_change": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "10": {
+    "maps": 30,
+    "maps_with_senders": 30,
+    "senders_scored": 1741,
+    "sum_counts": {
+      "matched_warnings": 64573,
+      "listener_swaps": 2392,
+      "survival_helped": 12,
+      "survival_hurt": 14
+    },
+    "same_senders": 217,
+    "mean_sender_accuracy": [
+      0.5068696385129255,
+      0.49912926890360626,
+      0.514843007238763
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        -0.000787037037037037,
+        -0.005324074074074074,
+        0.00337962962962963
+      ],
+      "movement_changed": [
+        0.04106174168959318,
+        0.038310196499344286,
+        0.04383546703226805
+      ],
+      "farther_advantage": [
+        0.000636365270107907,
+        -0.0009289045862803508,
+        0.002089325779946382
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        -0.001203703703703704,
+        -0.007500000000000001,
+        0.005046296296296297
+      ],
+      "movement_changed": [
+        0.0017521497702608214,
+        -0.0009065038394453422,
+        0.004381156919810946
+      ],
+      "farther_advantage": [
+        0.0006541951373296293,
+        -0.001736581680156169,
+        0.0030394125676417747
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        0.0016509537394469806,
+        -0.03269468043407461,
+        0.03988782175126265
+      ],
+      "listener_changed": [
+        0.0007306954015708158,
+        -0.007403389658242449,
+        0.009558263781943712
+      ],
+      "listener_farther_advantage": [
+        -0.001532722317017906,
+        -0.01123052550320251,
+        0.006917181445493231
+      ]
+    },
+    "paired_maps": 30,
+    "same_sender_accuracy": {
+      "before": [
+        0.5187505906406641,
+        0.49882497702233125,
+        0.5388376926864312
+      ],
+      "after": [
+        0.5204015443801111,
+        0.49515583631640886,
+        0.5479927351371294
+      ]
+    },
+    "colony_accuracy_change": [
+      -0.0016991534199229516,
+      -0.012681175642537283,
+      0.008810020819436918
+    ]
+  },
+  "30": {
+    "maps": 18,
+    "maps_with_senders": 17,
+    "senders_scored": 404,
+    "sum_counts": {
+      "matched_warnings": 13540,
+      "listener_swaps": 1280,
+      "survival_helped": 8,
+      "survival_hurt": 21
+    },
+    "same_senders": 0,
+    "mean_sender_accuracy": [
+      0.5007575204813455,
+      0.4792073177982253,
+      0.5240286673602167
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        -0.007665740155191632,
+        -0.018147313980647315,
+        0.0028479236812570135
+      ],
+      "movement_changed": [
+        0.04251198539310672,
+        0.03347164657799091,
+        0.05068613975110236
+      ],
+      "farther_advantage": [
+        0.000175928605412801,
+        -0.003508114423778675,
+        0.003937348634967396
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        -0.008360184599636077,
+        -0.020192650036400035,
+        0.00235655336723373
+      ],
+      "movement_changed": [
+        0.00299939988592005,
+        -0.006256499215716753,
+        0.011275115642479135
+      ],
+      "farther_advantage": [
+        0.0007363883590034429,
+        -0.0033068850614114105,
+        0.004767402089043232
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        null,
+        null,
+        null
+      ],
+      "listener_changed": [
+        null,
+        null,
+        null
+      ],
+      "listener_farther_advantage": [
+        null,
+        null,
+        null
+      ]
+    },
+    "paired_maps": 0,
+    "same_sender_accuracy": {
+      "before": [
+        null,
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null,
+        null
+      ]
+    },
+    "colony_accuracy_change": [
+      -0.01139946094810716,
+      -0.03540033980553243,
+      0.012656581011639247
+    ]
+  },
+  "100": {
+    "maps": 9,
+    "maps_with_senders": 7,
+    "senders_scored": 166,
+    "sum_counts": {
+      "matched_warnings": 5666,
+      "listener_swaps": 622,
+      "survival_helped": 11,
+      "survival_hurt": 5
+    },
+    "same_senders": 0,
+    "mean_sender_accuracy": [
+      0.49522059878919533,
+      0.4804224575124076,
+      0.5086520942057594
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        0.008179012345679013,
+        -0.004320987654320988,
+        0.020679012345679013
+      ],
+      "movement_changed": [
+        0.07490016691419682,
+        0.0484673786431398,
+        0.12043045047878065
+      ],
+      "farther_advantage": [
+        -0.023498341097587947,
+        -0.062029350700669776,
+        0.000893858214899825
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        0.01095679012345679,
+        -0.0016975308641975302,
+        0.022222222222222223
+      ],
+      "movement_changed": [
+        0.03376430060817094,
+        0.007681346914910138,
+        0.07895034127478386
+      ],
+      "farther_advantage": [
+        -0.02375272951247801,
+        -0.06255026132064231,
+        0.0014727620553194082
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        null,
+        null,
+        null
+      ],
+      "listener_changed": [
+        null,
+        null,
+        null
+      ],
+      "listener_farther_advantage": [
+        null,
+        null,
+        null
+      ]
+    },
+    "paired_maps": 0,
+    "same_sender_accuracy": {
+      "before": [
+        null,
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null,
+        null
+      ]
+    },
+    "colony_accuracy_change": [
+      -0.00990497035003143,
+      -0.028102076757276155,
+      0.006533795715200358
+    ]
+  },
+  "200": {
+    "maps": 2,
+    "maps_with_senders": 2,
+    "senders_scored": 74,
+    "sum_counts": {
+      "matched_warnings": 2498,
+      "listener_swaps": 160,
+      "survival_helped": 1,
+      "survival_hurt": 4
+    },
+    "same_senders": 0,
+    "mean_sender_accuracy": [
+      0.5045092152196664,
+      0.4554114001567705,
+      0.5536070302825622
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        -0.018750000000000003,
+        -0.025,
+        -0.0125
+      ],
+      "movement_changed": [
+        0.059622444722569876,
+        0.056666666666666664,
+        0.0625782227784731
+      ],
+      "farther_advantage": [
+        -0.0016346822416910024,
+        -0.004380475594493116,
+        0.0011111111111111111
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        -0.018750000000000003,
+        -0.025,
+        -0.0125
+      ],
+      "movement_changed": [
+        0.01905758041335935,
+        0.015087719298245608,
+        0.023027441528473094
+      ],
+      "farther_advantage": [
+        -0.0011844355311646866,
+        -0.002427350594493116,
+        5.847953216374271e-05
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        null,
+        null,
+        null
+      ],
+      "listener_changed": [
+        null,
+        null,
+        null
+      ],
+      "listener_farther_advantage": [
+        null,
+        null,
+        null
+      ]
+    },
+    "paired_maps": 0,
+    "same_sender_accuracy": {
+      "before": [
+        null,
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null,
+        null
+      ]
+    },
+    "colony_accuracy_change": [
+      -0.0021238775379748276,
+      -0.05679812204692869,
+      0.052550366970979034
+    ]
+  },
+  "300": {
+    "maps": 2,
+    "maps_with_senders": 2,
+    "senders_scored": 66,
+    "sum_counts": {
+      "matched_warnings": 2372,
+      "listener_swaps": 160,
+      "survival_helped": 1,
+      "survival_hurt": 2
+    },
+    "same_senders": 0,
+    "mean_sender_accuracy": [
+      0.5459977324263039,
+      0.4782363315696649,
+      0.6137591332829428
+    ],
+    "colony_effects": {
+      "survival_advantage": [
+        -0.00625,
+        -0.025,
+        0.0125
+      ],
+      "movement_changed": [
+        0.060236227515872945,
+        0.05843071786310518,
+        0.06204173716864072
+      ],
+      "farther_advantage": [
+        0.005561063890089424,
+        -0.0005640157924421884,
+        0.011686143572621035
+      ]
+    },
+    "paired_colony_effects": {
+      "survival_advantage": [
+        -0.00625,
+        -0.025,
+        0.0125
+      ],
+      "movement_changed": [
+        0.01967136320666242,
+        0.016851770494684122,
+        0.02249095591864072
+      ],
+      "farther_advantage": [
+        0.006011310600615738,
+        0.0013891092075578116,
+        0.010633511993673666
+      ]
+    },
+    "same_sender_changes": {
+      "sender_accuracy": [
+        null,
+        null,
+        null
+      ],
+      "listener_changed": [
+        null,
+        null,
+        null
+      ],
+      "listener_farther_advantage": [
+        null,
+        null,
+        null
+      ]
+    },
+    "paired_maps": 0,
+    "same_sender_accuracy": {
+      "before": [
+        null,
+        null,
+        null
+      ],
+      "after": [
+        null,
+        null,
+        null
+      ]
+    },
+    "colony_accuracy_change": [
+      0.03936463966866269,
+      -0.022820331741918276,
+      0.10154961107924365
+    ]
+  }
+}

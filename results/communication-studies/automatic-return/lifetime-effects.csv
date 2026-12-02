@@ -1,0 +1,6 @@
+metric,maps,treatment,control,difference,low,high
+days_alive,30,intact-home,muted-home,49.833333333333336,-132.3,250.06666666666666
+fruit_delivered,30,intact-home,muted-home,47.8,-5107.933333333333,5061.1
+starvation_deaths,30,intact-home,muted-home,-24,-547.8666666666667,525.9666666666667
+alive_at_horizon,30,intact-home,muted-home,0,-0.13333333333333333,0.13333333333333333
+pickup_conversion,30,intact-home,muted-home,-0.0033554103413122927,-0.007789930986439956,0.0012966092346205678
