@@ -153,6 +153,8 @@ private:
     friend class NaturalEvaluation;
     Sim(const Config& c, bool practice, bool daylight_only);
     void copy_morning_to(Sim& target) const;
+
+    friend class CommunicationTrial;
     // Section 11.1: practice days with the scripted forager, then behaviour cloning.
     void learn_instinct();
     // One practice day: D ticks driven by the scripted forager and the day-end step.

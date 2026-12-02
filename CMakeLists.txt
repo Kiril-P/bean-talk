@@ -112,6 +112,15 @@ if(BT_TORCH)
   add_executable(first_night analysis/first_night.cpp)
   target_link_libraries(first_night PRIVATE bt_core)
 
+  add_executable(communication_trial analysis/communication_trial.cpp)
+  target_link_libraries(communication_trial PRIVATE bt_core)
+
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME communication_trial
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/communication_trial.py $<TARGET_FILE:communication_trial>
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  endif()
+
   add_executable(test_train tests/test_train.cpp)
   target_link_libraries(test_train PRIVATE bt_core)
   add_test(NAME T6_training COMMAND test_train ${CMAKE_SOURCE_DIR}/tests/vectors/ppo_night.txt
