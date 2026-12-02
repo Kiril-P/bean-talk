@@ -13,7 +13,7 @@ export ATEN_CPU_CAPABILITY=default OMP_NUM_THREADS=1
 export STUDY_OUTPUT="results/runs/communication-${SLURM_ARRAY_JOB_ID}"
 mkdir -p "$STUDY_OUTPUT"
 # Accept optional config overrides as separate sbatch script arguments, e.g.
-# sbatch slurm/35_communication_trial.sbatch ppo.learning_rate=0.003 ppo.discount=0
+# sbatch slurm/46_communication_trial.sbatch ppo.learning_rate=0.003 ppo.discount=0
 git rev-parse HEAD > "$STUDY_OUTPUT/revision-$SLURM_ARRAY_TASK_ID.txt"
 printf '%s\n' "$@" > "$STUDY_OUTPUT/overrides-$SLURM_ARRAY_TASK_ID.txt"
 srun --kill-on-bad-exit=1 bash -eu -c '

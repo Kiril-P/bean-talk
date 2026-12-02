@@ -35,6 +35,16 @@ void write_midday(std::ostream& out, uint64_t map, int day, const MiddayStats& u
     out << ',' << u.night_reward_sum << ',' << u.night_second_half_reward_sum << std::endl;
 }
 
+enum class Training { rollout_scale, long_run, midday, food };
+
+std::ofstream food_diagnostics(const fs::path& dir, bool automatic_return) {
+    auto food = output(dir / "food-opportunities.csv");
+    food << "map,copies,nights,layout,layout_seed,trial,roll_seed,opportunities";
+    if (automatic_return) food << ",channel,hidden_tree_pickups";
+    food << '\n';
+    return food;
+}
+
 struct Study {
     RawConfig raw;
     Config c;
@@ -71,9 +81,12 @@ struct Study {
                   << " practice_seconds=" << initial.instinct_seconds() << std::endl;
     }
 
-    void train(const fs::path& file, const fs::path& dir, bool long_study = false, bool midday = false,
-               bool food_study = false, bool muted = false, bool automatic_return = false) const {
-        if (midday && (!long_study || c.ppo_epochs != 4 || c.ticks_per_day < 2 || c.ticks_per_day % 2))
+    void train(const fs::path& file, const fs::path& dir, Training mode,
+               bool muted = false, bool automatic_return = false) const {
+        const bool long_study = mode != Training::rollout_scale;
+        const bool midday = mode == Training::midday;
+        const bool food_study = mode == Training::food;
+        if (midday && (c.ppo_epochs != 4 || c.ticks_per_day < 2 || c.ticks_per_day % 2))
             throw std::invalid_argument("train-midday needs an even day and four control epochs");
         fs::create_directories(dir / "checkpoints");
         std::ofstream ledger;
@@ -96,12 +109,7 @@ struct Study {
         checkpoints << "map,copies,nights,weights_hash,bytes,filename\n";
         NaturalEvaluation::headers(eval, events);
         std::ofstream food;
-        if (food_study) {
-            food = output(dir / "food-opportunities.csv");
-            food << "map,copies,nights,layout,layout_seed,trial,roll_seed,opportunities";
-            if (automatic_return) food << ",channel,hidden_tree_pickups";
-            food << '\n';
-        }
+        if (food_study) food = food_diagnostics(dir, automatic_return);
         Config training = c;
         training.automatic_return = automatic_return;
         if (muted) {
@@ -213,11 +221,11 @@ int main(int argc, char** argv) {
         Study study(argv + 4, argc - 4, single_trace ? 7 : 4, food_study);
         if (op == "init" || op == "food-init") study.initialize(argv[2]);
         else if (op == "food-train" || op == "food-muted" || op == "food-train-home" || op == "food-muted-home")
-            study.train(argv[2], argv[3], true, false, true,
+            study.train(argv[2], argv[3], Training::food,
                         op == "food-muted" || op == "food-muted-home", automatic_return);
-        else if (op == "train") study.train(argv[2], argv[3]);
-        else if (op == "train-long") study.train(argv[2], argv[3], true);
-        else if (op == "train-midday") study.train(argv[2], argv[3], true, true);
+        else if (op == "train") study.train(argv[2], argv[3], Training::rollout_scale);
+        else if (op == "train-long") study.train(argv[2], argv[3], Training::long_run);
+        else if (op == "train-midday") study.train(argv[2], argv[3], Training::midday);
         else if (op == "benchmark") study.benchmark(argv[2], argv[3]);
         else if (op == "replay" || op == "food-replay" || op == "food-replay-home" || single_trace) {
             study.c.automatic_return = automatic_return;
@@ -245,8 +253,12 @@ int main(int argc, char** argv) {
                 auto eval = output(fs::path(argv[3])/"evaluations.csv");
                 auto events = output(fs::path(argv[3])/"events.csv");
                 NaturalEvaluation::headers(eval, events);
-                NaturalEvaluation::run(colony, copies, study.trials, eval, events);
+                std::ofstream food;
+                if (food_study) food = food_diagnostics(argv[3], automatic_return);
+                NaturalEvaluation::run(colony, copies, study.trials, eval, events,
+                                       food_study ? &food : nullptr);
                 eval.close(); events.close();
+                if (food_study) food.close();
             }
         } else throw std::runtime_error("unknown operation");
     } catch (const std::exception& error) {
