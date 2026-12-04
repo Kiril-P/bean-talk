@@ -136,7 +136,12 @@ Everything is read from S_t. "Visible" means within the given Chebyshev radius.
   - **Ties at the cut-off:** if the beans at the cut-off distance are more than the places left, fill the places with **Pick m** (section 5) using LISTEN_DRAW draws (entity = the listener), over those tied beans sorted by index.
   - Input slot order: by distance; tied beans in their draw order.
   - A bean in the City hears beans outside, and the other way round, whenever they are among its nearest.
-- `parallel.sensing = naive` checks every pair (the baseline). `parallel.sensing = grid` uses a uniform cell grid with cell size max(V, R) and must give **identical** results (test T3).
+- `parallel.sensing = naive` checks every pair (the baseline). `parallel.sensing = grid` must give **identical** results (test T3). How it does it (4 Dec, `src/world/cells.hpp`, `src/comm/hearing.cpp`):
+  - Every map cell lists the alive beans (and predators) standing on it, sorted by index, rebuilt from S_t each tick by a counting sort; trees are indexed by cell once. Cells are single map cells, so Chebyshev distances are exact.
+  - Trees and predators: read the (2V + 1)² cells around the bean, then sort by (distance, index) as above.
+  - Heard beans: count beans ring by ring (distance 0, 1, … R) until N are reached; that ring's distance is the cut-off. Nearer beans are taken by (distance, index). The cut-off ring is copied and given to Pick m when it holds at most 4,096 beans; above that (thousands of beans in the City at dawn) Pick m runs on the virtual list: each drawn position is found by binary search over the ring's sorted cell lists. Same draws, same result.
+  - Predators' chase (loneliest visible bean) and catches read the cells around the predator the same way (the catch grid is built from S_{t+1} after the move).
+  - Measured 4 Dec: identical `comm.csv`, `days.csv` and weights hash against naive at scale 1, 16, 64 and 256; at scale 256 one day's sensing drops from 93 s to 2.7 s, predators from 47 s to 0.16 s and catches from 34 s to 1.5 s (32 threads).
 
 ## 10. Network input encoding
 
@@ -374,8 +379,9 @@ Everything above in one process. `parallel.sensing = naive` is the baseline that
 - `#pragma omp parallel for` over the rank's own beans for sense, decide (the forward pass) and move. Each iteration writes only its own bean's slots.
 - Over predators for decide and move.
 - Over trees for pickups: each tree's lottery is independent.
-- Over training chunks at night, with `schedule(dynamic, 1)`. Each thread runs LibTorch with 1 internal thread.
-- Catches and births stay serial: they're small, and they're Amdahl's serial part, so time them separately.
+- Over training chunks at night, with `schedule(dynamic, 1)`. Each thread runs LibTorch with 1 internal thread. The starting instinct's imitation chunks run the same way.
+- Over predators for their catch choice (each predator's choice and its CATCH_PICK draw are its own); the conflict lottery and births stay serial: they're small, and they're Amdahl's serial part, so time them separately.
+- The thread count is read once at start-up (`omp_get_max_threads()`, so `OMP_NUM_THREADS`) before LibTorch is set to one thread, and every parallel region names it (`src/core/parallel.hpp`).
 
 ### 20.4 MPI by bean (M4: `parallel.decomposition = agents`)
 
@@ -388,6 +394,8 @@ Everything above in one process. `parallel.sensing = naive` is the baseline that
   4. Each rank keeps day logs only for its own beans.
 - **Night:** feeding, ranking, free IDs and births are replicated. Training: each rank trains its own fed beans. Births: when a kid's owner rank differs from its parent's, the parent's owner sends the weights with point-to-point MPI, with messages ordered by kid index. Adam state is zeroed, not sent.
 - **Outputs:** rank 0 writes the files. The weights hash is built from per-bean hashes gathered to rank 0 and combined in bean-index order.
+- **How it is built (4 Dec, `src/mpi/comm.cpp`):** the decision record is 28 bytes (index, new cell, type, decoded target, target bits as a value, signal bits packed into 32 bits, so `comm.message_bits` ≤ 32). Counts go round with `MPI_Allgather`, the records with `MPI_Allgatherv`. Rewards and log lengths are computed replicated for every bean; inputs, sampled bits and memory are kept only for owned beans. Starting weights are drawn only by their owner. Births post `MPI_Isend`/`MPI_Irecv` in birth order with one tag (MPI's non-overtaking rule pairs each kid with its parent) and wait once. The per-bean hashes are summed with `MPI_Allreduce` (each slot has one owner, so the sum is exact). Each phase's time in `timings.csv` is the slowest rank's (`MPI_Allreduce` max). `comm.csv`, traces and the study modes need one rank per map.
+- **Many maps in one job (`parallel.maps` = G):** the job's ranks are split with `MPI_Comm_split` into G equal groups; group g runs its own map with seed `run.seed` + g, with MPI by bean inside the group, and its rank 0 writes that map's folder. Groups never talk to each other. This is how the science runs use the cluster (for example 30 maps × 4 threads in one job).
 
 ### 20.5 Map strips (phase 2: `parallel.decomposition = strips`)
 
@@ -418,8 +426,8 @@ Each run writes to `results/runs/<run.name>-s<seed>-<git short sha>-<SLURM_JOB_I
 | Test | Checks | Required from |
 |---|---|---|
 | T1 Config | `--print-config` derived values equal `analysis/balance.py` for default, debug and every overlay | M2 |
-| T2 Determinism | The four runs in 20.1 on the debug config give identical `days.csv` (including the hash column) and final hash | T2a/b at M3, T2c/d at M4 |
-| T3 Sensing | naive and grid give identical runs | M3 |
+| T2 Determinism | The four runs in 20.1 on the debug config give identical `days.csv` (including the hash column) and final hash (`tests/t2_determinism.sh`, run by `slurm/04_build_mpi.sbatch`) | T2a/b at M3, T2c/d at M4 |
+| T3 Sensing | naive and grid give identical runs (in `tests/t2_determinism.sh`, plus the scale 16–256 comparisons in 9) | M3 |
 | T4 Forward | C++ forward (and CUDA) vs the PyTorch prototype vectors: max absolute difference ≤ 1e-5 | M2 (CUDA at its milestone) |
 | T5 Chunk independence | A bean trained alone, in a chunk of 32, and in the padded last chunk ends with identical weights | M2 |
 | T6 Training | One LibTorch PPO night on prototype vectors: weights within 1e-5 of the PyTorch prototype | M2 |
