@@ -21,6 +21,16 @@ DAY = ["sense", "decide", "move", "allgather", "resolve", "predators", "io"]
 NIGHT = ["rank_feed", "train", "births"]
 
 
+def bean_ticks(folder, info):
+    """Bean-ticks simulated: sum over days of (beans at the start of the day) x ticks per day."""
+    ticks = int(info.get("config", {}).get("time.ticks_per_day", 0))
+    total = 0
+    with open(os.path.join(folder, "days.csv"), encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            total += int(row["beans_start"]) * ticks
+    return total
+
+
 def load(folder):
     with open(os.path.join(folder, "run.json"), encoding="utf-8") as f:
         info = json.load(f)
@@ -43,7 +53,8 @@ def load(folder):
         "night": night,
         "total": inst + day + night,
         "phases": phases,
-        "hash": info.get("final_hash", ""),
+        "hash": info.get("final_weights_hash", ""),
+        "bean_ticks": bean_ticks(folder, info),
     }
 
 
@@ -52,7 +63,11 @@ def main():
     ap.add_argument("folders", nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--title", default="Strong scaling")
+    ap.add_argument("--weak", action="store_true",
+                    help="weak scaling: the world grows with the cores; report time per bean-tick")
     a = ap.parse_args()
+    if a.weak:
+        return weak(a)
     runs = sorted((load(f) for f in a.folders), key=lambda r: (r["cores"], -r["ranks"]))
     base = runs[0]
     os.makedirs(a.out, exist_ok=True)
@@ -107,6 +122,46 @@ def main():
     ax[1].set_title("Efficiency")
     fig.tight_layout()
     fig.savefig(os.path.join(a.out, "scaling.png"), dpi=130)
+    return 0
+
+
+def weak(a):
+    runs = sorted((load(f) for f in a.folders), key=lambda r: r["cores"])
+    os.makedirs(a.out, exist_ok=True)
+    base = runs[0]
+    rows = []
+    print(f"{'run':24s} {'cores':>5s} {'nodes':>5s} {'bean-ticks':>11s} {'day+night s':>11s} "
+          f"{'us/bean-tick/core':>18s} {'weak eff':>9s}")
+    def cost(r):  # core-seconds per bean-tick for the days and nights (the instinct is fixed work per bean)
+        return (r["day"] + r["night"]) * r["cores"] / max(r["bean_ticks"], 1)
+    for r in runs:
+        eff = cost(base) / cost(r)
+        rows.append(dict(run=r["run"], cores=r["cores"], ranks=r["ranks"], threads=r["threads"],
+                         nodes=r["hosts"], bean_ticks=r["bean_ticks"], instinct_s=round(r["instinct"], 2),
+                         day_s=round(r["day"], 2), night_s=round(r["night"], 2),
+                         core_us_per_bean_tick=round(cost(r) * 1e6, 2), weak_efficiency=round(eff, 3)))
+        print(f"{r['run'][:24]:24s} {r['cores']:5d} {r['hosts']:5d} {r['bean_ticks']:11d} "
+              f"{r['day'] + r['night']:11.1f} {cost(r) * 1e6:18.1f} {eff:9.2f}")
+    with open(os.path.join(a.out, "weak_scaling.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return 0
+    fig, ax = plt.subplots(figsize=(5, 4))
+    ax.plot([r["cores"] for r in runs], [cost(base) / cost(r) for r in runs], marker="o")
+    ax.axhline(1.0, color="k", ls="--", lw=0.8)
+    ax.set_xscale("log", base=2)
+    ax.set_ylim(0, 1.2)
+    ax.set_xlabel("cores (= world.scale)")
+    ax.set_ylabel("weak efficiency (core-time per bean-tick)")
+    ax.set_title(a.title)
+    fig.tight_layout()
+    fig.savefig(os.path.join(a.out, "weak_scaling.png"), dpi=130)
     return 0
 
 
