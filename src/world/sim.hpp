@@ -157,6 +157,7 @@ private:
     void copy_morning_to(Sim& target) const;
 
     friend class CommunicationTrial;
+    friend class InfoValue;  // analysis/info_value.cpp
     // Section 11.1: practice days with the scripted forager, then behaviour cloning.
     void learn_instinct();
     // One practice day: D ticks driven by the scripted forager and the day-end step.
@@ -245,6 +246,9 @@ private:
     const bool practice_;
     const uint32_t gtick_base_;   // PRACTICE_TICK0 in the practice world, else 0
     std::vector<int> favourite_;  // per bean: its favourite tree (practice world only)
+    // analysis/info_value.cpp only: with no tree in sight, the scripted forager is told the
+    // nearest tree that still has fruit (perfect information) instead of using its favourite.
+    bool informed_teacher_ = false;
     double instinct_seconds_ = 0;
     std::vector<int> practice_deliveries_;
 };

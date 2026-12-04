@@ -113,6 +113,9 @@ if(BT_TORCH)
   add_executable(first_night analysis/first_night.cpp)
   target_link_libraries(first_night PRIVATE bt_core)
 
+  add_executable(info_value analysis/info_value.cpp)
+  target_link_libraries(info_value PRIVATE bt_core)
+
   add_executable(communication_trial analysis/communication_trial.cpp)
   target_link_libraries(communication_trial PRIVATE bt_core)
 

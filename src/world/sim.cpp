@@ -180,7 +180,19 @@ void Sim::teacher_decision(int b, int t) {
     if (S_.carrying[bi]) {
         d.type = GO_HOME;
     } else {
-        const int X = info_[bi].nearest_tree >= 0 ? info_[bi].nearest_tree : favourite_[bi];
+        int X = info_[bi].nearest_tree;
+        if (X < 0 && informed_teacher_) {  // perfect information: nearest tree with fruit
+            int best = -1;
+            for (int Y = 0; Y < c_.tree_count; ++Y) {
+                if (S_.emptied[size_t(Y)]) continue;
+                const int d = cheb(S_.bx[bi], S_.by[bi], S_.tx[size_t(Y)], S_.ty[size_t(Y)]);
+                if (best < 0 || d < best) {
+                    best = d;
+                    X = Y;
+                }
+            }
+        }
+        if (X < 0) X = favourite_[bi];
         d.type = GO_TO;
         d.target_id = ids_.tree_id(X);
         d.target_kind = 0;
