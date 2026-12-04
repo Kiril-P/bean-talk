@@ -1,6 +1,8 @@
 #!/bin/bash
 # T2 Determinism (docs/IMPLEMENTATION.md section 20.1), T3 Sensing and the many-maps layer.
-# Runs the debug world (with predators, so catches and chases happen) on
+# Runs the debug world for 10 days (3 predators, so catches and chases happen; 200 imitation
+# steps, so the colony lives, trains every night and has children whose owner rank can
+# differ from the parent's) on
 #   1 rank x 1 thread, 1 x 4, 2 x 2, 4 x 1, and grid sensing on 4 x 1 and 2 x 2,
 # and checks that days.csv and the final weights hash are bit-identical. Then runs two maps
 # in one MPI job (parallel.maps = 2) and checks each against its own one-rank run.
@@ -10,7 +12,7 @@ set -eu
 BIN=${1:-build/bean_talk}
 LAUNCH=${LAUNCH:-mpirun}
 OUT=$(mktemp -d)
-ARGS=(--config data/default.ini --config data/debug.ini --set instinct.steps=50
+ARGS=(--config data/default.ini --config data/debug.ini --set instinct.steps=200
       --set balance.trees_per_predator=12 --set output.comm_log_every=0 --out "$OUT")
 
 run() {  # name ranks threads [extra --set ...]
@@ -40,7 +42,8 @@ check() {  # label dirA dirB
     fi
 }
 A=$(dir a 1)
-echo "reference: $(cat "$A/final_weights_hash.txt"), $(($(wc -l < "$A/days.csv") - 1)) days"
+echo "reference: $(cat "$A/final_weights_hash.txt"), $(($(wc -l < "$A/days.csv") - 1)) days," \
+     "$(awk -F, 'NR > 1 { b += $9; c += $3 } END { print b " births, " c " caught" }' "$A/days.csv")"
 check "T2a 1 rank x 4 threads" "$A" "$(dir b 1)"
 check "T2c 2 ranks x 2 threads" "$A" "$(dir c 1)"
 check "T2d 4 ranks x 1 thread" "$A" "$(dir d 1)"
