@@ -26,7 +26,7 @@ void Comm::allgather(const std::vector<DecisionRecord>& mine,
         return;
     }
     const int bytes = int(mine.size() * sizeof(DecisionRecord));
-    std::vector<int> counts(size_t(size)), displs(size_t(size));
+    std::vector<int> counts(static_cast<size_t>(size)), displs(static_cast<size_t>(size));
     check(MPI_Allgather(&bytes, 1, MPI_INT, counts.data(), 1, MPI_INT, comm), "Allgather");
     long long total = 0;
     for (int r = 0; r < size; ++r) {
