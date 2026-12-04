@@ -79,8 +79,7 @@ bool join_group(int maps, bool mpi_on) {
 #ifdef BT_MPI
     if (!mpi_on) {
         if (maps != 1) {
-            std::fprintf(stderr, "bean_talk: parallel.maps > 1 needs srun or mpirun
-");
+            std::fprintf(stderr, "bean_talk: parallel.maps > 1 needs srun or mpirun\n");
             return false;
         }
         return true;
