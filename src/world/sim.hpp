@@ -9,7 +9,9 @@
 #include "core/config.hpp"
 #include "core/ids.hpp"
 #include "core/rng.hpp"
+#include "mpi/comm.hpp"
 #include "nn/net.hpp"
+#include "world/cells.hpp"
 #include "nn/train.hpp"
 #include "world/state.hpp"
 
@@ -216,6 +218,15 @@ private:
     std::vector<uint8_t> log_type_, log_tgt_, log_sig_;
     std::vector<double> log_r_;
     std::vector<int> log_len_;
+
+    // Parallel layer (section 20): this rank's group, its beans, the grid.
+    Comm comm_;
+    bool use_grid_ = false;
+    SenseGrid grid_;
+    CellIndex moved_;  // N_'s beans after the move, for catches
+    std::vector<int> mine_;              // alive beans this rank owns, by index
+    std::vector<uint8_t> sig_now_;       // [max_beans][B] this tick's sampled signal bits
+    std::vector<DecisionRecord> rec_mine_, rec_all_;
 
     // Per-tick scratch.
     std::vector<int> alive_;  // beans alive in S_t, by index

@@ -9,7 +9,8 @@
 namespace bt {
 
 void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, uint32_t gtick,
-                const Rng& rng, float* x, SenseInfo& info, SenseScratch& scratch) {
+                const Rng& rng, float* x, SenseInfo& info, SenseScratch& scratch,
+                const SenseGrid* grid) {
     const int bx = s.bx[size_t(b)], by = s.by[size_t(b)];
     const float V = float(c.bean_sight), R = float(c.talk_range);
     const int T = ids.id_bits, B = c.message_bits;
@@ -19,10 +20,21 @@ void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, u
     // Trees: not emptied, within sight, by (distance, index).
     std::vector<std::pair<int, int>>& work = scratch.work;
     work.clear();
-    for (int t = 0; t < c.tree_count; ++t) {
-        if (s.emptied[size_t(t)]) continue;
-        const int d = cheb(bx, by, s.tx[size_t(t)], s.ty[size_t(t)]);
-        if (d <= c.bean_sight) work.push_back(std::make_pair(d, t));
+    const int W = c.width, Vi = c.bean_sight;
+    const int x0 = std::max(0, bx - Vi), x1 = std::min(W - 1, bx + Vi);
+    const int y0 = std::max(0, by - Vi), y1 = std::min(W - 1, by + Vi);
+    if (grid) {
+        for (int y = y0; y <= y1; ++y)
+            for (int x = x0; x <= x1; ++x) {
+                const int t = grid->tree_at[size_t(y) * size_t(W) + size_t(x)];
+                if (t >= 0 && !s.emptied[size_t(t)]) work.push_back(std::make_pair(cheb(bx, by, x, y), t));
+            }
+    } else {
+        for (int t = 0; t < c.tree_count; ++t) {
+            if (s.emptied[size_t(t)]) continue;
+            const int d = cheb(bx, by, s.tx[size_t(t)], s.ty[size_t(t)]);
+            if (d <= c.bean_sight) work.push_back(std::make_pair(d, t));
+        }
     }
     std::sort(work.begin(), work.end());
     info.nearest_tree = work.empty() ? -1 : work[0].second;
@@ -43,9 +55,16 @@ void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, u
 
     // Predators: within sight, by (distance, index). Beans in the City still see them.
     work.clear();
-    for (int q = 0; q < c.pred_start_count; ++q) {
-        const int d = cheb(bx, by, s.px[size_t(q)], s.py[size_t(q)]);
-        if (d <= c.bean_sight) work.push_back(std::make_pair(d, q));
+    if (grid) {
+        for (int y = y0; y <= y1; ++y)
+            for (int x = x0; x <= x1; ++x)
+                for (const int* q = grid->predators.begin(x, y); q != grid->predators.end(x, y); ++q)
+                    work.push_back(std::make_pair(cheb(bx, by, x, y), *q));
+    } else {
+        for (int q = 0; q < c.pred_start_count; ++q) {
+            const int d = cheb(bx, by, s.px[size_t(q)], s.py[size_t(q)]);
+            if (d <= c.bean_sight) work.push_back(std::make_pair(d, q));
+        }
     }
     std::sort(work.begin(), work.end());
     info.predators_seen = int(work.size());
@@ -64,7 +83,8 @@ void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, u
     // Heard beans with their current messages: one rule everywhere.
     info.heard.resize(size_t(c.heard_beans));
     info.heard_count =
-        hear_naive(s, c, b, gtick, rng, info.heard.data(), scratch.work, scratch.tied);
+        grid ? hear_grid(s, c, grid->beans, b, gtick, rng, info.heard.data(), scratch.hear)
+             : hear_naive(s, c, b, gtick, rng, info.heard.data(), scratch.work, scratch.tied);
     for (int slot = 0; slot < c.heard_beans; ++slot) {
         if (slot < info.heard_count) {
             const int o = info.heard[size_t(slot)];

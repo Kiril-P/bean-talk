@@ -4,15 +4,18 @@
 #include <cstdio>
 #include <cstring>
 #include <exception>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "core/config.hpp"
+#include "core/parallel.hpp"
 #include "core/util.hpp"
 #include "io/output.hpp"
+#include "mpi/comm.hpp"
 #include "world/sim.hpp"
-#ifdef BT_OPENMP
-#include <omp.h>
+#ifdef BT_MPI
+#include <mpi.h>
 #endif
 
 namespace {
@@ -25,7 +28,6 @@ void usage() {
 
 // Settings this build can't run yet; refuse rather than run something else.
 std::string unsupported(const bt::Config& c) {
-    if (c.sensing != "naive") return "parallel.sensing = " + c.sensing + " (milestone M3)";
     if (c.decomposition != "agents")
         return "parallel.decomposition = " + c.decomposition + " (phase 2)";
     if (c.forward != "cpu") return "brain.forward = " + c.forward + " (the CUDA milestone)";
@@ -35,7 +37,58 @@ std::string unsupported(const bt::Config& c) {
 
 }  // namespace
 
+// MPI: one process group per map (parallel.maps); within a group, beans are split by
+// index (section 20.4). Without BT_MPI the program is one rank running one map.
+struct MpiSession {
+    MpiSession(int& argc, char**& argv) {
+#ifdef BT_MPI
+        int provided = 0;
+        MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+#else
+        (void)argc;
+        (void)argv;
+#endif
+    }
+    ~MpiSession() {
+#ifdef BT_MPI
+        bt::Comm& g = bt::group_comm();
+        if (g.comm != MPI_COMM_SELF && g.comm != MPI_COMM_WORLD) MPI_Comm_free(&g.comm);
+        MPI_Finalize();
+#endif
+    }
+};
+
+// Split the job's ranks into parallel.maps equal groups. Returns false (after a message)
+// when the rank count doesn't divide.
+bool join_group(int maps) {
+    bt::Comm& g = bt::group_comm();
+#ifdef BT_MPI
+    MPI_Comm_rank(MPI_COMM_WORLD, &g.world_rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &g.world_size);
+    if (g.world_size % maps != 0) {
+        if (g.world_rank == 0)
+            std::fprintf(stderr, "bean_talk: %d ranks can't be split into %d maps\n",
+                         g.world_size, maps);
+        return false;
+    }
+    const int per = g.world_size / maps;
+    g.map = g.world_rank / per;
+    g.maps = maps;
+    MPI_Comm_split(MPI_COMM_WORLD, g.map, g.world_rank, &g.comm);
+    MPI_Comm_rank(g.comm, &g.rank);
+    MPI_Comm_size(g.comm, &g.size);
+#else
+    if (maps != 1) {
+        std::fprintf(stderr, "bean_talk: parallel.maps > 1 needs an MPI build\n");
+        return false;
+    }
+#endif
+    return true;
+}
+
 int main(int argc, char** argv) {
+    MpiSession mpi(argc, argv);
+    (void)bt::omp_threads();  // read before LibTorch exists
     std::vector<std::string> configs, sets;
     std::string out_dir;
     bool print = false;
@@ -70,7 +123,15 @@ int main(int argc, char** argv) {
         bt::RawConfig raw;
         for (const std::string& f : configs) raw.load_file(f);
         for (const std::string& s : sets) raw.set(s);
-        const bt::Config c = bt::resolve(raw);
+        bt::Config c0 = bt::resolve(raw);
+        if (!print && !join_group(c0.maps)) return 2;
+        const bt::Comm& grp = bt::group_comm();
+        if (grp.maps > 1) {  // map g: its own seed (and so its own world)
+            raw.set("run.seed=" + std::to_string(c0.seed + uint64_t(grp.map)));
+            c0 = bt::resolve(raw);
+        }
+        const bt::Config c = c0;
+        const bool writer = grp.rank == 0;  // rank 0 of each group writes its map's files
 
         if (print) {
             bt::print_config(raw, c, stdout);
@@ -82,8 +143,9 @@ int main(int argc, char** argv) {
         for (const bt::Check& ch : checks) {
             if (!ch.passed) {
                 balanced = false;
-                std::fprintf(stderr, "balance check failed: %s: %s\n", ch.name.c_str(),
-                             ch.detail.c_str());
+                if (grp.world_rank == 0)
+                    std::fprintf(stderr, "balance check failed: %s: %s\n", ch.name.c_str(),
+                                 ch.detail.c_str());
             }
         }
         if (!balanced && !c.allow_unbalanced) {
@@ -99,53 +161,58 @@ int main(int argc, char** argv) {
         }
 
         bt::Sim sim(c);
-        if (!sim.trainer().trains())
+        if (!sim.trainer().trains() && writer)
             std::fprintf(stderr,
                          "bean_talk: WARNING: built without BT_TORCH, so beans do not train. "
                          "Use this binary for testing the day loop only.\n");
         sim.setup();
 
-        bt::RunOutput out(c, out_dir.empty() ? c.output_dir : out_dir);
-        sim.set_comm_log(out.comm_file());
+        std::unique_ptr<bt::RunOutput> outp;
+        if (writer) outp.reset(new bt::RunOutput(c, out_dir.empty() ? c.output_dir : out_dir));
+        if (writer && grp.size == 1) sim.set_comm_log(outp->comm_file());
         bt::RunInfo info;
         info.config = bt::resolved_entries(raw, c);
         info.checks = checks;
         info.libtorch = sim.trainer().name();
-#ifdef BT_OPENMP
-        info.threads = omp_get_max_threads();
-#endif
-        info.hosts.push_back(bt::host_name());
+        info.threads = bt::omp_threads();
+        info.ranks = grp.size;
+        info.hosts = grp.hosts(bt::host_name());
         info.allow_unbalanced = c.allow_unbalanced;
         info.start_time = bt::utc_now();
         info.instinct_seconds = sim.instinct_seconds();
         info.practice_deliveries = sim.practice_deliveries();
-        if (c.instinct_days > 0)
+        if (c.instinct_days > 0 && writer)
             std::fprintf(stderr,
                          "bean_talk: instinct: %d practice days, %d imitation steps, %.1f s\n",
                          c.instinct_days, c.instinct_steps, info.instinct_seconds);
-        out.write_run_json(info);
+        if (writer) outp->write_run_json(info);
 
         for (int d = 0; d < c.days; ++d) {
             bt::Timers timers;
             const bt::DayStats s = sim.run_day(timers);
-            out.write_day(s);
-            out.write_timings(s.day, timers);
+            // Each phase's time is the slowest rank's: that's what the group waits for.
+            grp.max_f64(timers.seconds, bt::PH_COUNT);
+            if (writer) {
+                outp->write_day(s);
+                outp->write_timings(s.day, timers);
+            }
             info.days_run = d + 1;
             if (s.extinct) {
                 info.extinct_day = s.day;
-                std::fprintf(stderr, "bean_talk: extinction on day %d (no bean was fed)\n",
+                if (writer) std::fprintf(stderr, "bean_talk: extinction on day %d (no bean was fed)\n",
                              s.day);
                 break;
             }
         }
         const uint64_t hash = sim.weights_hash();
-        out.write_final_hash(hash);
+        if (!writer) return 0;
+        outp->write_final_hash(hash);
         info.final_hash = bt::fmt_hex64(hash);
         info.end_time = bt::utc_now();
-        out.write_run_json(info);
+        outp->write_run_json(info);
         std::printf("bean_talk: %d days, %d beans alive, weights hash %s -> %s\n",
                     info.days_run, sim.alive_count(), info.final_hash.c_str(),
-                    out.path().c_str());
+                    outp->path().c_str());
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "bean_talk: %s\n", e.what());

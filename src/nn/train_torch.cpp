@@ -18,6 +18,7 @@
 #include <stdexcept>
 
 #include "nn/train.hpp"
+#include "core/parallel.hpp"
 #include "nn/rollout_workers.hpp"
 
 namespace bt {
@@ -205,12 +206,17 @@ public:
         const int count = (int(fed.size()) + chunk - 1) / chunk;
         if (logs.workers < 1 || (logs.probe && logs.workers != 1))
             throw std::invalid_argument("invalid worker count for PPO");
-        run_rollout_workers(count, logs.workers, [&](int index) {
+        auto one = [&](int index) {
             const size_t start = size_t(index) * chunk;
             const size_t n = std::min(size_t(chunk), fed.size() - start);
             train_chunk(std::vector<int>(fed.begin() + long(start), fed.begin() + long(start + n)),
                         weights, logs, chunk);
-        });
+        };
+        // Section 20.3: chunks are independent (test T5), so the night's chunks run on our
+        // OpenMP threads, each with LibTorch's single internal thread. The studies' own
+        // worker pool keeps its explicit count.
+        if (logs.workers == 1 && !logs.probe) parallel_chunks(count, one);
+        else run_rollout_workers(count, logs.workers, one);
     }
 
     void imitate(const std::vector<int>& beans, std::vector<float>& weights,
@@ -221,12 +227,14 @@ public:
                 if (L.len[size_t(b)] != L.D)
                     throw std::runtime_error("internal: a practice log is not a whole day");
         const size_t chunk = size_t(c_.train_chunk);
-        for (size_t start = 0; start < beans.size(); start += chunk) {
+        const int count = int((beans.size() + chunk - 1) / chunk);
+        parallel_chunks(count, [&](int index) {
+            const size_t start = size_t(index) * chunk;
             const size_t n = std::min(chunk, beans.size() - start);
             imitate_chunk(
                 std::vector<int>(beans.begin() + long(start), beans.begin() + long(start + n)),
                 weights, days);
-        }
+        });
     }
 
 private:
@@ -507,6 +515,7 @@ private:
 // ATen reads ATEN_CPU_CAPABILITY when the library loads, before main(), so it can't be set
 // from here: the trainer refuses to start without it. The Slurm scripts and ctest set it.
 std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape) {
+    (void)omp_threads();  // read the thread count before LibTorch is set to one thread
     const char* cap = std::getenv("ATEN_CPU_CAPABILITY");
     if (!cap || std::string(cap) != "default")
         throw std::runtime_error(

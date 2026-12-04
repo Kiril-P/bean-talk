@@ -7,6 +7,7 @@
 
 #include "agents/predators.hpp"
 #include "core/hash.hpp"
+#include "core/parallel.hpp"
 #include "nn/rollout_workers.hpp"
 #include "world/grid.hpp"
 #include "world/setup.hpp"
@@ -41,6 +42,12 @@ Sim::Sim(const Config& c, bool practice, bool daylight_only)
       practice_(practice),
       gtick_base_(practice ? PRACTICE_TICK0 : 0) {
     const size_t nb = size_t(c.max_beans), D = size_t(D_);
+    comm_ = group_comm();
+#ifdef BT_MPI
+    comm_.pending.clear();
+#endif
+    use_grid_ = c.sensing == "grid";
+    sig_now_.assign(nb * size_t(c.message_bits), 0);
     S_.allocate(c);
     N_.allocate(c);
     weights_.assign(nb * shape_.total, 0.0f);
@@ -73,7 +80,7 @@ void Sim::setup() {
         S_.bx[size_t(b)] = S_.city;
         S_.by[size_t(b)] = S_.city;
         S_.carrying[size_t(b)] = 0;
-        init_weights(shape_, &weights_[size_t(b) * shape_.total], b, rng_);
+        if (comm_.owns(b)) init_weights(shape_, &weights_[size_t(b) * shape_.total], b, rng_);
         birth_[size_t(b)] = next_birth_++;
     }
     std::fill(S_.msg.begin(), S_.msg.end(), 0);
@@ -139,8 +146,9 @@ void Sim::learn_instinct() {
         L.r = rews[size_t(k)].data();  // the critic's targets (instinct.train_value)
         L.len = lens[size_t(k)].data();
     }
-    std::vector<int> beans;
-    for (int b = 0; b < c_.bean_start_count; ++b) beans.push_back(b);
+    std::vector<int> beans;  // this rank's starting beans (section 20.4)
+    for (int b = 0; b < c_.bean_start_count; ++b)
+        if (comm_.owns(b)) beans.push_back(b);
     trainer_->imitate(beans, weights_, days);
     instinct_seconds_ = since(t0);
 }
@@ -190,12 +198,18 @@ int Sim::alive_count() const {
 }
 
 uint64_t Sim::weights_hash() const {
+    // Per-bean hashes from each bean's owner, gathered, then combined in bean-index order
+    // (section 20.4), so the hash is the same on any number of ranks.
+    std::vector<uint64_t> per_bean(size_t(c_.max_beans), 0);
+    for (int b = 0; b < c_.max_beans; ++b)
+        if (S_.alive[size_t(b)] && comm_.owns(b))
+            per_bean[size_t(b)] = bean_hash(&weights_[size_t(b) * shape_.total], shape_.total);
+    comm_.sum_u64(per_bean);
     uint64_t h = FNV_OFFSET;
     for (int b = 0; b < c_.max_beans; ++b) {
         if (!S_.alive[size_t(b)]) continue;
-        const uint64_t bh = bean_hash(&weights_[size_t(b) * shape_.total], shape_.total);
         h = fnv1a_u64(uint64_t(b), h);
-        h = fnv1a_u64(bh, h);
+        h = fnv1a_u64(per_bean[size_t(b)], h);
     }
     return h;
 }
@@ -540,27 +554,59 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
     N_ = S_;  // S_{t+1} starts as a copy; every write below goes to N_
 
     alive_.clear();
+    mine_.clear();
     for (int b = 0; b < c_.max_beans; ++b)
-        if (S_.alive[size_t(b)]) alive_.push_back(b);
-    const int n_alive = int(alive_.size());
+        if (S_.alive[size_t(b)]) {
+            alive_.push_back(b);
+            if (comm_.owns(b)) mine_.push_back(b);
+        }
+    const int n_alive = int(alive_.size()), n_mine = int(mine_.size());
+    if (comm_.size > 1 && (log || training_trace_ || comm_log_))
+        throw std::runtime_error("the study modes, traces and comm.csv need one rank per map");
+    const int threads = omp_threads();
+    (void)threads;
 
-    // 1. Sense (beans), from S_t. Each iteration writes only its own bean's slots.
+    // 1. Sense (this rank's beans), from S_t. Each iteration writes only its own bean's
+    // slots (section 20.3), so the beans run in parallel.
     Clock::time_point t0 = Clock::now();
+    if (use_grid_) {
+        const int W = c_.width;
+        if (grid_.tree_at.size() != size_t(W) * size_t(W)) {
+            grid_.tree_at.assign(size_t(W) * size_t(W), -1);
+            for (int X = 0; X < c_.tree_count; ++X)
+                grid_.tree_at[size_t(S_.ty[size_t(X)]) * size_t(W) + size_t(S_.tx[size_t(X)])] = X;
+        }
+        grid_.beans.build(W, c_.max_beans, S_.bx.data(), S_.by.data(), S_.alive.data());
+        grid_.predators.build(W, c_.pred_start_count, S_.px.data(), S_.py.data(), nullptr);
+    }
+    const SenseGrid* grid = use_grid_ ? &grid_ : nullptr;
+#ifdef BT_OPENMP
+#pragma omp parallel num_threads(threads)
+#endif
     {
         SenseScratch scratch;
-        for (int i = 0; i < n_alive; ++i) {
-            const int b = alive_[size_t(i)];
-            sense_bean(S_, c_, ids_, b, gtick, rng_, log_x(b, t), info_[size_t(b)], scratch);
+#ifdef BT_OPENMP
+#pragma omp for schedule(dynamic, 16)
+#endif
+        for (int i = 0; i < n_mine; ++i) {
+            const int b = mine_[size_t(i)];
+            sense_bean(S_, c_, ids_, b, gtick, rng_, log_x(b, t), info_[size_t(b)], scratch, grid);
         }
     }
     timers.seconds[PH_SENSE] += since(t0);
 
-    // 2. Decide (beans): forward one step, update memory, sample.
+    // 2. Decide (this rank's beans): forward one step, update memory, sample.
     t0 = Clock::now();
+#ifdef BT_OPENMP
+#pragma omp parallel num_threads(threads)
+#endif
     {
         ForwardScratch scratch(shape_);
-        for (int i = 0; i < n_alive; ++i) {
-            const int b = alive_[size_t(i)];
+#ifdef BT_OPENMP
+#pragma omp for schedule(static)
+#endif
+        for (int i = 0; i < n_mine; ++i) {
+            const int b = mine_[size_t(i)];
             const size_t bi = size_t(b);
             if (practice_) {  // section 11.1: the scripted forager decides
                 teacher_decision(b, t);
@@ -591,22 +637,62 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
     }
     timers.seconds[PH_DECIDE] += since(t0);
 
-    // 3. Decide (predators) and their part of 4. Move, from S_t.
+    // 3. Decide (predators) and their part of 4. Move, from S_t, replicated on every rank.
+    // Each predator writes only its own slots of N_.
     t0 = Clock::now();
+#ifdef BT_OPENMP
+#pragma omp parallel for num_threads(threads) schedule(dynamic, 4)
+#endif
     for (int q = 0; q < c_.pred_start_count; ++q)
-        chase_[size_t(q)] = predator_step(c_, S_, N_, q, gtick, rng_);
+        chase_[size_t(q)] = predator_step(c_, S_, N_, q, gtick, rng_,
+                                          use_grid_ ? &grid_.beans : nullptr);
     timers.seconds[PH_PREDATORS] += since(t0);
 
-    // 4. Move (beans) from their S_t positions.
+    // 4. Move (this rank's beans) from their S_t positions.
     t0 = Clock::now();
-    for (int i = 0; i < n_alive; ++i) {
-        const int b = alive_[size_t(i)];
+    rec_mine_.resize(size_t(n_mine));
+#ifdef BT_OPENMP
+#pragma omp parallel for num_threads(threads) schedule(static)
+#endif
+    for (int i = 0; i < n_mine; ++i) {
+        const int b = mine_[size_t(i)];
+        const Decision& d = dec_[size_t(b)];
+        DecisionRecord& r = rec_mine_[size_t(i)];
         int nx, ny;
-        move_bean(c_, S_, b, dec_[size_t(b)], nx, ny);
-        N_.bx[size_t(b)] = nx;
-        N_.by[size_t(b)] = ny;
+        move_bean(c_, S_, b, d, nx, ny);
+        r.bean = b;
+        r.nx = nx;
+        r.ny = ny;
+        r.target_id = d.target_id;
+        r.target_index = d.target_index;
+        r.type = int8_t(d.type);
+        r.target_kind = int8_t(d.target_kind);
+        r.target_valid = int8_t(d.target_valid);
+        r.pad = 0;
+        uint32_t sig = 0;
+        const uint8_t* sb = log_sig(b, t);
+        for (int k = 0; k < B; ++k) sig |= uint32_t(sb[k] & 1u) << k;
+        r.signal = sig;
     }
     timers.seconds[PH_MOVE] += since(t0);
+
+    // Section 20.4 step 2: every rank gets every bean's decision, new cell and signal.
+    t0 = Clock::now();
+    comm_.allgather(rec_mine_, rec_all_);
+    for (const DecisionRecord& r : rec_all_) {
+        const size_t bi = size_t(r.bean);
+        Decision& d = dec_[bi];
+        d.type = uint8_t(r.type);
+        d.target_id = r.target_id;
+        d.target_kind = r.target_kind;
+        d.target_index = r.target_index;
+        d.target_valid = r.target_valid != 0;
+        N_.bx[bi] = r.nx;
+        N_.by[bi] = r.ny;
+        uint8_t* sn = &sig_now_[bi * size_t(B)];
+        for (int k = 0; k < B; ++k) sn[k] = uint8_t((r.signal >> k) & 1u);
+    }
+    timers.seconds[PH_ALLGATHER] += since(t0);
 
     // Steps 5 to 11: resolution.
     t0 = Clock::now();
@@ -661,7 +747,9 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
     }
 
     // 7. Catches, on the new positions.
-    const std::vector<int> caught = resolve_catches(c_, S_, N_, chase_, gtick, rng_);
+    if (use_grid_) moved_.build(c_.width, c_.max_beans, N_.bx.data(), N_.by.data(), N_.alive.data());
+    const std::vector<int> caught =
+        resolve_catches(c_, S_, N_, chase_, gtick, rng_, use_grid_ ? &moved_ : nullptr, threads);
     for (int b : caught) {
         // Counterfactual deaths are observations for the same bean still alive in the
         // primary colony. No reward is awarded on a catch tick. Include the sampled action.
@@ -684,7 +772,7 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
             for (int k = 0; k < B; ++k)
                 m[k] = rng_.bernoulli(0.5, uint32_t(b), gtick, SCRAMBLE, uint32_t(k));
         } else {
-            const uint8_t* sig = log_sig(b, t);
+            const uint8_t* sig = &sig_now_[size_t(b) * size_t(B)];
             std::copy(sig, sig + B, m);
         }
         if (N_.alive[size_t(b)]) {
@@ -833,8 +921,14 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
         }
         update_policy(fed_sorted, *log, D_, 3, nullptr, log->updates.night);
     } else if (!fed_sorted.empty()) {
-        if (auxiliary) train_multi(fed_sorted, *auxiliary, workers, *multi);
-        else trainer_->train(fed_sorted, weights_, day_log(probe));
+        if (auxiliary) {
+            train_multi(fed_sorted, *auxiliary, workers, *multi);
+        } else {
+            std::vector<int> mine;  // section 20.4: each rank trains its own fed beans
+            for (int b : fed_sorted)
+                if (comm_.owns(b)) mine.push_back(b);
+            if (!mine.empty()) trainer_->train(mine, weights_, day_log(probe));
+        }
     }
     timers.seconds[PH_TRAIN] += since(t0);
 
@@ -849,15 +943,25 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
             if (next_free >= free_ids.size())
                 throw std::runtime_error("internal: no free bean index for a birth");
             const int kid = free_ids[next_free++];
-            std::copy(&weights_[size_t(parent) * shape_.total],
-                      &weights_[size_t(parent) * shape_.total] + shape_.total,
-                      &weights_[size_t(kid) * shape_.total]);
+            // The kid's owner needs the parent's just-trained weights (section 20.4):
+            // a copy on one rank, else a point-to-point message posted in birth order.
+            const int from = comm_.owner(parent), to = comm_.owner(kid);
+            const float* src = &weights_[size_t(parent) * shape_.total];
+            float* dst = &weights_[size_t(kid) * shape_.total];
+            if (from == to) {
+                if (comm_.rank == from) std::copy(src, src + shape_.total, dst);
+            } else if (comm_.rank == from) {
+                comm_.send_floats(src, shape_.total, to);
+            } else if (comm_.rank == to) {
+                comm_.recv_floats(dst, shape_.total, from);
+            }
             trainer_->reset_optimizer(kid);
             birth_[size_t(kid)] = next_birth_++;
             S_.alive[size_t(kid)] = 1;
             if (training_trace_) training_trace_->record_birth(*this, parent, kid);
             ++stats.births;
         }
+        comm_.wait_all();
     }
     timers.seconds[PH_BIRTHS] += since(t0);
 

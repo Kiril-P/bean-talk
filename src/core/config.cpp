@@ -260,6 +260,7 @@ Config resolve(const RawConfig& raw) {
 
     c.decomposition = r.choice("parallel", "decomposition", {"agents", "strips"});
     c.sensing = r.choice("parallel", "sensing", {"naive", "grid"});
+    c.maps = r.integer("parallel", "maps");
 
     c.output_dir = r.text("output", "dir");
     c.comm_log_every = r.integer("output", "comm_log_every");
@@ -352,7 +353,8 @@ Config resolve(const RawConfig& raw) {
     require(c.instinct_days == 0 || c.instinct_steps >= 1,
             "instinct.steps must be at least 1 when instinct.days > 0");
     require(c.id_bits <= 31, "id_bits above 31 is not supported");
-    require(c.message_bits >= 0, "comm.message_bits must be >= 0");
+    require(c.message_bits >= 0 && c.message_bits <= 32, "comm.message_bits must be 0 to 32");
+    require(c.maps >= 1, "parallel.maps must be at least 1");
     require(c.visible_trees >= 0 && c.visible_predators >= 0 && c.heard_beans >= 0,
             "beans.visible_trees, visible_predators and heard_beans must be >= 0");
     require(c.hidden_units >= 1 && c.memory_units >= 1, "brain sizes must be >= 1");

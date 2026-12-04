@@ -82,6 +82,7 @@ struct Config {
     int chain_depth = 0;
     // [parallel]
     std::string decomposition, sensing;
+    int maps = 1;  // the many-maps layer: independent maps per MPI job (seed run.seed + map)
     // [output]
     std::string output_dir;
     int comm_log_every = 0;

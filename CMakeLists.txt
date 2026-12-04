@@ -45,6 +45,7 @@ add_library(bt_core STATIC
   src/comm/hearing.cpp
   src/nn/net.cpp
   src/io/output.cpp
+  src/mpi/comm.cpp
 )
 add_dependencies(bt_core bt_git_info)
 target_include_directories(bt_core PUBLIC src third_party ${BT_GENERATED})
