@@ -2,6 +2,7 @@
 //   bean_talk --config <file> [--config <file> ...] [--set section.key=value ...]
 //             [--out <dir>] [--print-config]
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <memory>
@@ -39,11 +40,23 @@ std::string unsupported(const bt::Config& c) {
 
 // MPI: one process group per map (parallel.maps); within a group, beans are split by
 // index (section 20.4). Without BT_MPI the program is one rank running one map.
+// MPI starts only when a launcher (srun with PMIx, mpirun, or PMI) started this process.
+// A plain run of an MPI build (the tests, --print-config inside a batch script) stays one
+// process: Open MPI's singleton start can hang inside a Slurm job.
+bool launched_by_mpi() {
+    for (const char* v : {"OMPI_COMM_WORLD_SIZE", "PMIX_RANK", "PMI_RANK", "PMI_SIZE"})
+        if (std::getenv(v)) return true;
+    return false;
+}
+
 struct MpiSession {
+    bool on = false;
     MpiSession(int& argc, char**& argv) {
 #ifdef BT_MPI
+        if (!launched_by_mpi()) return;
         int provided = 0;
         MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+        on = true;
 #else
         (void)argc;
         (void)argv;
@@ -51,6 +64,7 @@ struct MpiSession {
     }
     ~MpiSession() {
 #ifdef BT_MPI
+        if (!on) return;
         bt::Comm& g = bt::group_comm();
         if (g.comm != MPI_COMM_SELF && g.comm != MPI_COMM_WORLD) MPI_Comm_free(&g.comm);
         MPI_Finalize();
@@ -60,9 +74,17 @@ struct MpiSession {
 
 // Split the job's ranks into parallel.maps equal groups. Returns false (after a message)
 // when the rank count doesn't divide.
-bool join_group(int maps) {
+bool join_group(int maps, bool mpi_on) {
     bt::Comm& g = bt::group_comm();
 #ifdef BT_MPI
+    if (!mpi_on) {
+        if (maps != 1) {
+            std::fprintf(stderr, "bean_talk: parallel.maps > 1 needs srun or mpirun
+");
+            return false;
+        }
+        return true;
+    }
     MPI_Comm_rank(MPI_COMM_WORLD, &g.world_rank);
     MPI_Comm_size(MPI_COMM_WORLD, &g.world_size);
     if (g.world_size % maps != 0) {
@@ -124,7 +146,7 @@ int main(int argc, char** argv) {
         for (const std::string& f : configs) raw.load_file(f);
         for (const std::string& s : sets) raw.set(s);
         bt::Config c0 = bt::resolve(raw);
-        if (!print && !join_group(c0.maps)) return 2;
+        if (!print && !join_group(c0.maps, mpi.on)) return 2;
         const bt::Comm& grp = bt::group_comm();
         if (grp.maps > 1) {  // map g: its own seed (and so its own world)
             raw.set("run.seed=" + std::to_string(c0.seed + uint64_t(grp.map)));
