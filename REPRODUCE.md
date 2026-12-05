@@ -1,8 +1,44 @@
 # Reproduce the Bean Talk experiments
 
-Start with the [findings](docs/EXPERIMENT_FINDINGS.md) and [per-map tables](results/communication-studies/). The commands here run from the repository root on the `matteo` branch. Use the source revisions in the table for exact historical reruns. Changes in LibTorch, compiler or machine can change individual trajectories.
+Start with the [report](docs/report/REPORT.md), the [findings](docs/EXPERIMENT_FINDINGS.md) and the [per-map tables](results/communication-studies/). The commands here run from the repository root. The HPC build, scaling jobs and many-map science come first; the earlier single-map studies follow. Use the source revisions in the table for exact historical reruns. Changes in LibTorch, compiler or machine can change individual trajectories.
 
-## Build with training enabled
+## The HPC build, scaling and many-map science (SciTech)
+
+Every job is one numbered script in `slurm/`, submitted from the repository root of a checkout on the cluster. `source env/modules.sh` is inside every script. It loads EESSI's Open MPI 4.1.6 and sets the transport fixes found on SciTech (no PSM3, no thread pinning, and the multi-node TCP settings; see `env/README.md`). Install LibTorch first (`env/README.md`).
+
+**1. Build and test on a compute node.** This builds `build-mpi/bean_talk` with LibTorch, OpenMP, MPI and `-march=native`. It then runs every `ctest` test and `tests/t2_determinism.sh`, which compares `days.csv` and the weights hash across 1×1, 1×4, 2×2 and 4×1 ranks×threads, grid sensing and two maps in one job. Every later job uses this binary.
+
+```sh
+sbatch slurm/04_build_mpi.sbatch          # ~30 min; the log ends with "same:" lines for every layout
+```
+
+**2. Scaling.** Each run writes `days.csv`, `run.json` and `timings.csv` (per-phase seconds, the slowest rank's) to `results/runs/<name>-s<seed>-<commit>-<job>/`. Copy those three files of each run into `results/scaling/<sweep>/`, then tabulate and plot. Every run in one sweep must print `weights hash identical across runs: yes`.
+
+| Measures | Script | Analysis | Our result |
+|---|---|---|---|
+| OpenMP strong scaling, 1–64 threads (training at scale 16, day phases at scale 256, naive vs grid) | `slurm/50_omp_scaling.sbatch` | `python analysis/scaling.py results/scaling/omp-*/omp-train-*/ --out <dir>` (and `omp-day-*`) | [omp-42584](results/scaling/omp-42584/) |
+| Training chunk size (`ppo.train_chunk` 8 vs 32, and 1–64 at 32 threads) | `slurm/54_chunk_scaling.sbatch` | the same | [chunk-42605](results/scaling/chunk-42605/) |
+| Memory per rank before and after owned-only storage | `slurm/55_memory.sbatch <old binary> <new binary>` | `memory.txt` (peak RSS per rank) | [memory-42610](results/scaling/memory-42610/README.md) |
+| MPI strong scaling, 16–128 CPUs on 1–2 nodes | `slurm/51_mpi_scaling.sbatch` | `analysis/scaling.py` on `mpi-train-*` and `mpi-day-*` | [mpi-42611](results/scaling/mpi-42611/) |
+| Weak scaling, world scale = CPUs | `slurm/53_weak_scaling.sbatch` | `python analysis/scaling.py results/scaling/weak-*/weak-*/ --weak --out <dir>` | [weak-42612](results/scaling/weak-42612/) |
+| The network across nodes (2–8 CPUs) | `results/scaling/netprobe-42846/agbench.c`, built with `mpicc` and run with one rank per node | the timings it prints | [netprobe-42846](results/scaling/netprobe-42846/README.md) |
+| The 2-node MPI points after the network fix | `slurm/57_mpi_two_nodes.sbatch` | `analysis/scaling.py` with the 42611 baselines | [mpi-fix-42883](results/scaling/mpi-fix-42883/README.md) |
+
+Our per-user limit was 128 hardware threads, so these scripts never ask for more. Absolute times depend on the node and on other jobs sharing it. Speedups and hashes are what must reproduce. Hashes compare only runs of one binary: `-march=native` changes where the compiler fuses multiply-adds.
+
+**3. Many maps in one MPI job (the research question).** `parallel.maps = G` splits the job's ranks into G groups with `MPI_Comm_split`. Map g uses seed `run.seed + g`.
+
+```sh
+sbatch slurm/52_maps_talk.sbatch          # 30 maps, talk vs no talk, 3 predators, 100 days (~10 min)
+sbatch slurm/56_talk_teamwork.sbatch      # 480 colonies: talk x teamwork 0.5/0.9, 120 maps each (~1 h 15 min)
+python analysis/talk_outcomes.py <folder with the run folders> --prefix tw05 --prefix tw09
+python analysis/paired.py --control <runs>/tw05-notalk-s* --treatment <runs>/tw05-talk-s*     --out <dir> --control-label notalk --treatment-label talk
+python analysis/message_info.py <runs>/tw05-talk-s*/ --windows 0-9 90-99   # reads comm.csv
+```
+
+Seeds 1–30 of the teamwork-0.5 cells give exactly the 30-map table, which makes a quick check. Results: [maps-talk-42561](results/maps-talk-42561/README.md), [talk-teamwork-42823](results/talk-teamwork-42823/README.md). The value-of-information test (`analysis/info_value.cpp`, commands in [results/info-value](results/info-value/README.md)) runs on one core.
+
+## Build with training enabled (single-map studies)
 
 Use CPU LibTorch 2.5.1 on SciTech. Install it following [the environment instructions](env/README.md), then load the cluster modules with `source env/modules.sh`. On a local machine, set `Torch_DIR` to the directory containing `TorchConfig.cmake`. For a compatible Python PyTorch install, that directory is inside the package at `share/cmake/Torch`.
 
@@ -89,5 +125,8 @@ The automatic-return pilot has eight maps and four arms per map. The full stage 
 | Midday plus nightly vs nightly | `9218e4a` | 41043–41044, [`slurm/queue_long.sh midday` protocol](docs/MIDDAY_STUDY.md) |
 | Predator-free food | `0db1d44` | 41156 and 41159, `slurm/45_food_communication.sbatch` stages `pilot` and `full` |
 | Automatic return | `4da7b5b` for simulation, `8a1ad13` for the corrected pilot gate, `68963cb` for recovery | 41326, 41352 and 41505, `slurm/45_food_communication.sbatch` stages `return-pilot` and `return-full` |
+| OpenMP, chunk, memory, MPI, weak scaling | `630af77` (OpenMP, chunk), `1ab04f0` (memory after, MPI, weak) | 42584, 42605, 42610, 42611, 42612; `slurm/50`, `54`, `55`, `51`, `53` |
+| Network fix and 2-node rerun | `1ab04f0` binary, `env/modules.sh` from `11bd1e8` | 42826–42846 probes, 42883 (`slurm/57`) |
+| Many-map talk studies | `630af77`, `1ab04f0` | 42561 (`slurm/52`), 42823 (`slurm/56`) |
 
 For the experimental preset use the corresponding script or design doc above. The standard simulator writes a full configuration to `run.json` in its output directory. Long studies use a manifest, resolved configuration and SHA-256 index per completed arm or map. The branch includes the small tables for analysis. Large checkpoints and trajectories can be regenerated with the corresponding runner.
