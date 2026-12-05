@@ -32,7 +32,8 @@ Our per-user limit was 128 hardware threads, so these scripts never ask for more
 sbatch slurm/52_maps_talk.sbatch          # 30 maps, talk vs no talk, 3 predators, 100 days (~10 min)
 sbatch slurm/56_talk_teamwork.sbatch      # 480 colonies: talk x teamwork 0.5/0.9, 120 maps each (~1 h 15 min)
 python analysis/talk_outcomes.py <folder with the run folders> --prefix tw05 --prefix tw09
-python analysis/paired.py --control <runs>/tw05-notalk-s* --treatment <runs>/tw05-talk-s*     --out <dir> --control-label notalk --treatment-label talk
+python analysis/paired.py --control <runs>/tw05-notalk-s* --treatment <runs>/tw05-talk-s* \
+    --out <dir> --control-label notalk --treatment-label talk
 python analysis/message_info.py <runs>/tw05-talk-s*/ --windows 0-9 90-99   # reads comm.csv
 ```
 
