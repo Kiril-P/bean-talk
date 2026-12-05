@@ -28,7 +28,7 @@ Two traps found on the way, both fixed:
 Three more found while scaling (5 Dec), all set in `modules.sh` with the evidence in its comments:
 - **Open MPI's PSM3 path over the irdma NIC sometimes hangs in `MPI_Init`.** We use ob1 with shared memory and TCP.
 - **Thread pinning puts every thread on one core**, because LibTorch brings its own OpenMP runtime. We don't pin.
-- **Across nodes, TCP calls cost 10 ms each**: Open MPI's default event tick, plus a routed default network. Multi-node jobs set `mpi_event_tick_rate=1` and leave out the default-route network, which makes a 2-node Allgather of 351 kB 0.26 ms instead of 9.7 ms (report, section 5.3).
+- **Across nodes, TCP calls cost 10 ms each**: Open MPI's default event tick, plus a routed default network. Multi-node jobs set `mpi_event_tick_rate=1` and leave out the default-route network, which makes a 2-node Allgather of 351 kB 0.26 ms instead of 9.7 ms (report, section 4.4).
 
 EESSI has no CUDA module, and the GPU node has no `nvcc` (probe job 42551), so the CUDA kernel was not built. The GPU probe (`slurm/02_gpu_probe.sbatch`) records what the GPU nodes have.
 

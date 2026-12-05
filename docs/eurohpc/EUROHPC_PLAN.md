@@ -1,6 +1,6 @@
 # EuroHPC scale-up plan
 
-**What we would ask for, and why.** A EuroHPC *Benchmark* access call (CPU partition) to run Bean Talk where the research question gets an answer worth having. That means hundreds of independent maps per experimental arm, in worlds where information is valuable (section 6.4 of the [report](../report/REPORT.md)), and worlds of tens of thousands of learning agents. Our SciTech allocation (128 hardware threads per user) allows about 30 maps per arm at the smallest world, or one large world at a time.
+**What we would ask for, and why.** A EuroHPC *Benchmark* access call (CPU partition) to run Bean Talk where the research question gets an answer worth having. That means hundreds of independent maps per experimental arm, in worlds where information is valuable (section 6.3 of the [report](../report/REPORT.md)), and worlds of tens of thousands of learning agents. Our SciTech allocation (128 hardware threads per user) allows about 30 maps per arm at the smallest world, or one large world at a time.
 
 ## Why the code is ready to scale
 
@@ -26,14 +26,14 @@ All on SciTech (2 × AMD EPYC 9745/9755 per node). "CPUs" are hardware threads, 
 
 Two kinds of work, both CPU only.
 
-**1. Ensembles in worlds where information matters** (the experiment the report says is still missing, section 6.4). 3 world designs (fruit that is patchy and short-lived beyond sight, predators only some beans see, and the default as control) × 3 arms (talk, silent, shuffled) × 256 maps × 500 days. At 0.16 core-hours per map per 100 days, doubled because colonies that survive longer have more beans, a map is about 1.6 core-hours. 2,304 maps → **about 3,700 core-hours**. With the many-maps layer this is a few jobs of 256 to 1,024 ranks, and it scales perfectly over nodes because maps don't talk to each other.
+**1. Ensembles in worlds where information matters** (the experiment the report says is still missing, section 6.3). 3 world designs (fruit that is patchy and short-lived beyond sight, predators only some beans see, and the default as control) × 3 arms (talk, silent, shuffled) × 256 maps × 500 days. At 0.16 core-hours per map per 100 days, doubled because colonies that survive longer have more beans, a map is about 1.6 core-hours. 2,304 maps → **about 3,700 core-hours**. With the many-maps layer this is a few jobs of 256 to 1,024 ranks, and it scales perfectly over nodes because maps don't talk to each other.
 
 **2. Large worlds** (scale 256: 12,538 starting beans, up to 41,795, 410 ticks per day). Costs scale with ticks per day, so from the measured per-tick costs:
 - instinct, 1,000 steps: 12,538 × 1,000 × 410 × 0.14–0.28 ms ≈ **200–400 core-hours**;
 - one night: about 10,000 fed beans × 410 ticks × 1.2 ms ≈ 1.4 core-hours, so 200 nights ≈ **280 core-hours**;
 - day phases: under 0.1 core-hours per day (93.7 s on one core for a full day, job 42584), so about 15 core-hours.
 
-So about 600 core-hours per 200-day run. 5 seeds × talk/silent = 10 runs → **about 6,000 core-hours**, on 2 to 4 nodes per run (memory per rank 1/P, section 5.2 of the report).
+So about 600 core-hours per 200-day run. 5 seeds × talk/silent = 10 runs → **about 6,000 core-hours**, on 2 to 4 nodes per run (memory per rank 1/P, section 4.3 of the report).
 
 **3. Scaling study on the target machine** (1 to 16 nodes, strong and weak, both MPI layers): **about 2,000 core-hours.**
 
@@ -50,6 +50,6 @@ Storage: `days.csv` and checkpoints are small (a scale-256 checkpoint of all wei
 ## Risks and how we handle them
 
 - **Serial part inside a map.** Resolution, feeding and births are replicated on every rank. At large ranks per map the all-gather and the replicated work bound the speedup (measured in the report, section 5). Mitigation: prefer more maps with fewer ranks each.
-- **Network latency across nodes.** MPI by bean does a small all-gather every tick, so it needs a low-latency interconnect. On SciTech's TCP path this was the bottleneck across 2 nodes (report, section 5.3). EuroHPC systems use InfiniBand or Slingshot, with latencies of a few microseconds. We would check that first, with a 2-node run of `slurm/51_mpi_scaling.sbatch`. Map strips with halo exchange (designed, IMPLEMENTATION.md 20.5) would cut the replicated sensing state.
+- **Network latency across nodes.** MPI by bean does a small all-gather every tick, so it needs a low-latency interconnect. On SciTech's TCP path this was the bottleneck across 2 nodes (report, section 4.4). EuroHPC systems use InfiniBand or Slingshot, with latencies of a few microseconds. We would check that first, with a 2-node run of `slurm/51_mpi_scaling.sbatch`. Map strips with halo exchange (designed, IMPLEMENTATION.md 20.5) would cut the replicated sensing state.
 - **Storage.** `comm.csv` every tick is about 4.6 M rows per day at scale 256. Ensemble runs log every 10th tick and keep only `days.csv` and checkpoints.
 - **Portability.** LibTorch 2.5.1 CPU and Open MPI 4.1 or newer, plus `ATEN_CPU_CAPABILITY=default` for bit-identical maths. The build is CMake with no system-specific code.

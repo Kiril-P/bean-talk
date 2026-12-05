@@ -4,7 +4,7 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 
 ## What was done
 
-**HPC (the main deliverable).** Full numbers are in [the report](report/REPORT.md), section 5.
+**HPC (the main deliverable).** Full numbers are in [the report](report/REPORT.md), sections 4 and 5.
 
 | Piece | What it is | Evidence |
 |---|---|---|
