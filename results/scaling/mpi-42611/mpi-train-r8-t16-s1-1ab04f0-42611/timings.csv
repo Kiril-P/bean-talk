@@ -1,0 +1,11 @@
+day,phase,seconds
+0,sense,0.137375187
+0,decide,0.172649991
+0,move,0.030913347
+0,allgather,30.367329639
+0,resolve,0.100228301
+0,predators,0.038699329
+0,rank_feed,0.000055086
+0,train,1.222687529
+0,births,0.000001002
+0,io,0.000009174
