@@ -1,6 +1,6 @@
 # Bean Talk: can neural-network agents learn to cooperate by talking, and what does it take to run them at scale?
 
-**Repository:** https://github.com/Kiril-P/bean-talk (tag `part2-final`). How to rerun everything: [REPRODUCE.md](../../REPRODUCE.md); job logs: `results/logs/`.
+**Repository:** https://github.com/Kiril-P/bean-talk (tag `final-report`). How to rerun everything: [REPRODUCE.md](../../REPRODUCE.md); job logs: `results/logs/`.
 
 **Summary.** Every bean (agent) is driven by its own recurrent network and trains with PPO. The networks *can* learn a code: in a two-choice game they reach 99.4% with real messages, against chance when the messages are muted or shuffled. In the colony they never did. Our last test was 480 colonies with predators, talk vs silence under two reward settings, 120 maps each: talking never improved survival or food, and information turns out to be worth at most 17% in this world. On the HPC side, one C++ code runs every bean's network and training with OpenMP, MPI by bean across nodes and a many-maps MPI layer, with **bit-identical results on any thread, rank and node count**. On one SciTech node training is **23.2× faster on 64 hardware threads**. Memory per rank falls as 1/P (17.4 → 3.6 GiB on 8 ranks). After we found and fixed a 10 ms delay in Open MPI's TCP path, **training on 2 nodes is 5.6× faster than 1 × 16 threads, the fastest layout we measured**. {GPU_SUMMARY}
 

@@ -10,7 +10,7 @@ Every job is one numbered script in `slurm/`, submitted from the repository root
 
 | Item | Value |
 |---|---|
-| Source | git tag `part2-final` (this text and the report). The jobs ran commits `630af77` (OpenMP and chunk sweeps) and `1ab04f0` (everything later); every run folder and `run.json` records its commit. The code under `src/` is the same at `1ab04f0` and at the tag. |
+| Source | git tag `final-report` (this text and the report). The jobs ran commits `630af77` (OpenMP and chunk sweeps) and `1ab04f0` (everything later); every run folder and `run.json` records its commit. The code under `src/` is the same at `1ab04f0` and at the tag. |
 | Machine | SciTech nodes fortran, haskell, julia: 2 × AMD EPYC 9755 or 9745, Slurm with PMIx |
 | Modules | EESSI 2023.06: `OpenMPI/4.1.6-GCC-13.2.0`, `CMake/3.27.6-GCCcore-13.2.0` (`env/modules.sh`); `Valgrind/3.23.0-gompi-2023b` for the profile |
 | Compiler and flags | GCC 13.2.0, C++17, `-O3 -ffp-contract=off` (`CMakeLists.txt`), plus `-march=native` with `-DBT_NATIVE=ON`, built inside a job on a compute node. Never `-ffast-math`. |
