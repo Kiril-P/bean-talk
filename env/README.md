@@ -25,7 +25,12 @@ Two traps found on the way, both fixed:
 - **EESSI's init script reads unset variables**, so a job script with `set -u` exits while sourcing it (jobs 36633 and 40295 recorded nothing after it). `modules.sh` turns `-u` off around it.
 - **EESSI's loader picks its compat layer's old libstdc++ (GCC 10)**, so a program built with GCC 13 fails with `GLIBCXX_3.4.32 not found` (job 40299). `CMakeLists.txt` adds an rpath to the compiler's own libstdc++.
 
-EESSI has no CUDA module; the GPU probe (`slurm/02_gpu_probe.sbatch`) records what the GPU nodes have.
+Three more found while scaling (5 Dec), all set in `modules.sh` with the evidence in its comments:
+- **Open MPI's PSM3 path over the irdma NIC sometimes hangs in `MPI_Init`.** We use ob1 with shared memory and TCP.
+- **Thread pinning puts every thread on one core**, because LibTorch brings its own OpenMP runtime. We don't pin.
+- **Across nodes, TCP calls cost 10 ms each**: Open MPI's default event tick, plus a routed default network. Multi-node jobs set `mpi_event_tick_rate=1` and leave out the default-route network, which makes a 2-node Allgather of 351 kB 0.26 ms instead of 9.7 ms (report, section 5.3).
+
+EESSI has no CUDA module, and the GPU node has no `nvcc` (probe job 42551), so the CUDA kernel was not built. The GPU probe (`slurm/02_gpu_probe.sbatch`) records what the GPU nodes have.
 
 ## Random123
 

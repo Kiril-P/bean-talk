@@ -1,0 +1,36 @@
+== netfix-1n-r1-s1-1ab04f0-42841
+day,phase,seconds
+0,sense,3.533374682
+0,decide,3.200943007
+0,move,0.018087749
+0,allgather,0.009020571
+0,resolve,0.070545769
+0,predators,0.029830463
+0,rank_feed,0.000074843
+0,train,1.100750828
+0,births,0.000001763
+0,io,0.031494154
+== netfix-2n-default-s1-1ab04f0-42841
+day,phase,seconds
+0,sense,1.782305279
+0,decide,1.795803518
+0,move,0.012768012
+0,allgather,2.133718223
+0,resolve,0.062696076
+0,predators,0.024948630
+0,rank_feed,0.000074780
+0,train,1.143010648
+0,births,0.000000380
+0,io,0.000008381
+== netfix-2n-fixed-s1-1ab04f0-42841
+day,phase,seconds
+0,sense,1.880776759
+0,decide,1.843220951
+0,move,0.010443485
+0,allgather,0.371236552
+0,resolve,0.081594262
+0,predators,0.033158002
+0,rank_feed,0.000078267
+0,train,1.108956190
+0,births,0.000000390
+0,io,0.000008815
