@@ -6,6 +6,21 @@ Start with the [report](docs/report/REPORT.md), the [findings](docs/EXPERIMENT_F
 
 Every job is one numbered script in `slurm/`, submitted from the repository root of a checkout on the cluster. `source env/modules.sh` is inside every script. It loads EESSI's Open MPI 4.1.6 and sets the transport fixes found on SciTech (no PSM3, no thread pinning, and the multi-node TCP settings; see `env/README.md`). Install LibTorch first (`env/README.md`).
 
+**What the submitted results were made with.**
+
+| Item | Value |
+|---|---|
+| Source | git tag `part2-final` (this text and the report). The jobs ran commits `630af77` (OpenMP and chunk sweeps) and `1ab04f0` (everything later); every run folder and `run.json` records its commit. The code under `src/` is the same at `1ab04f0` and at the tag. |
+| Machine | SciTech nodes fortran, haskell, julia: 2 × AMD EPYC 9755 or 9745, Slurm with PMIx |
+| Modules | EESSI 2023.06: `OpenMPI/4.1.6-GCC-13.2.0`, `CMake/3.27.6-GCCcore-13.2.0` (`env/modules.sh`); `Valgrind/3.23.0-gompi-2023b` for the profile |
+| Compiler and flags | GCC 13.2.0, C++17, `-O3 -ffp-contract=off` (`CMakeLists.txt`), plus `-march=native` with `-DBT_NATIVE=ON`, built inside a job on a compute node. Never `-ffast-math`. |
+| Libraries | LibTorch 2.5.1 CPU, cxx11 ABI (`env/README.md`); Random123 1.14.0 (vendored); Python 3 with numpy and matplotlib for `analysis/`; PyTorch with CUDA (we used 2.12.1+cu130) only for `slurm/58` |
+| Environment variables | `ATEN_CPU_CAPABILITY=default` (required, set by the scripts); `OMP_NUM_THREADS` per run (set by the scripts); in multi-node jobs `env/modules.sh` sets `OMPI_MCA_mpi_event_tick_rate=1` and `OMPI_MCA_btl_tcp_if_exclude=127.0.0.0/8,<default-route network>`; it always sets `OMPI_MCA_pml=ob1`, `OMPI_MCA_btl=self,vader,tcp`, `OMPI_MCA_mtl=^psm3,ofi`, `PMIX_MCA_psec=native`, and unsets `OMP_PROC_BIND` and `OMP_PLACES` |
+| Input | `data/default.ini` and the `--set` overrides written in each script; every resolved value is in each run's `run.json` |
+| Seeds | `run.seed = 1` unless the script says otherwise; with `parallel.maps = G` map g uses `run.seed + g` |
+| Slurm requests | In the `#SBATCH` lines of each script; never more than 128 hardware threads per job |
+| Job logs | `results/logs/` (IP addresses and home paths removed) |
+
 **1. Build and test on a compute node.** This builds `build-mpi/bean_talk` with LibTorch, OpenMP, MPI and `-march=native`. It then runs every `ctest` test and `tests/t2_determinism.sh`, which compares `days.csv` and the weights hash across 1×1, 1×4, 2×2 and 4×1 ranks×threads, grid sensing and two maps in one job. Every later job uses this binary.
 
 ```sh
@@ -21,10 +36,10 @@ sbatch slurm/04_build_mpi.sbatch          # ~30 min; the log ends with "same:" l
 | Memory per rank before and after owned-only storage | `slurm/55_memory.sbatch <old binary> <new binary>` | `memory.txt` (peak RSS per rank) | [memory-42610](results/scaling/memory-42610/README.md) |
 | MPI strong scaling, 16–128 CPUs on 1–2 nodes | `slurm/51_mpi_scaling.sbatch` | `analysis/scaling.py` on `mpi-train-*` and `mpi-day-*` | [mpi-42611](results/scaling/mpi-42611/) |
 | Weak scaling, world scale = CPUs | `slurm/53_weak_scaling.sbatch` | `python analysis/scaling.py results/scaling/weak-*/weak-*/ --weak --out <dir>` | [weak-42612](results/scaling/weak-42612/) |
-| The network across nodes (2–8 CPUs) | `results/scaling/netprobe-42846/agbench.c`, built with `mpicc` and run with one rank per node | the timings it prints | [netprobe-42846](results/scaling/netprobe-42846/README.md) |
+| The network across nodes (2 CPUs on 2 nodes) | `slurm/61_netprobe.sbatch` (builds `results/scaling/netprobe-42846/agbench.c` with `mpicc`, one rank per node) | the timings it prints (job 42946: 0.08 ms at 8 B, 0.20 ms at 351 kB) | [netprobe-42846](results/scaling/netprobe-42846/README.md) |
 | The 2-node MPI points after the network fix | `slurm/57_mpi_two_nodes.sbatch` | `analysis/scaling.py` with the 42611 baselines | [mpi-fix-42883](results/scaling/mpi-fix-42883/README.md) |
 
-Our per-user limit was 128 hardware threads, so these scripts never ask for more. Absolute times depend on the node and on other jobs sharing it. Speedups and hashes are what must reproduce. Hashes compare only runs of one binary: `-march=native` changes where the compiler fuses multiply-adds.
+Our per-user limit was 128 hardware threads, so these scripts never ask for more. Absolute times depend on the node and on other jobs sharing it. Speedups and hashes are what must reproduce. Compare hashes only between runs of one binary on one CPU type. Our own code can't fuse multiply-adds (`-ffp-contract=off`), but libraries choose code paths by CPU at run time (the maths library inside LibTorch, glibc's maths functions), so another CPU or build may change the last bits. Within one binary the hash must not change with threads, ranks or nodes.
 
 **3. Many maps in one MPI job (the research question).** `parallel.maps = G` splits the job's ranks into G groups with `MPI_Comm_split`. Map g uses seed `run.seed + g`.
 

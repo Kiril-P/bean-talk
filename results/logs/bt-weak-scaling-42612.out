@@ -1,0 +1,32 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+hosts fortran haskell , job 42612, commit 1ab04f0
+run weak-s1: scale 1, 1 ranks x 1 threads on 1 node(s)
+bean_talk: instinct: 4 practice days, 10 imitation steps, 2.7 s
+bean_talk: 1 days, 11 beans alive, weights hash 74945ccda8a8167e -> results/runs/weak-s1-s1-1ab04f0-42612
+run weak-s4: scale 4, 1 ranks x 4 threads on 1 node(s)
+bean_talk: instinct: 4 practice days, 10 imitation steps, 6.0 s
+bean_talk: 1 days, 18 beans alive, weights hash 49e9a4631c851b7a -> results/runs/weak-s4-s1-1ab04f0-42612
+run weak-s16: scale 16, 1 ranks x 16 threads on 1 node(s)
+bean_talk: instinct: 4 practice days, 10 imitation steps, 18.7 s
+bean_talk: 1 days, 22 beans alive, weights hash 110bceba9704bc95 -> results/runs/weak-s16-s1-1ab04f0-42612
+run weak-s64: scale 64, 4 ranks x 16 threads on 1 node(s)
+bean_talk: instinct: 4 practice days, 10 imitation steps, 26.9 s
+bean_talk: 1 days, 45 beans alive, weights hash 50c0ec5a93444df1 -> results/runs/weak-s64-s1-1ab04f0-42612
+run weak-s100: scale 100, 5 ranks x 20 threads on 2 node(s)
+srun: Job step's --cpus-per-task value exceeds that of job (20 > 16). Job step may never run.
+bean_talk: instinct: 4 practice days, 10 imitation steps, 195.3 s
+bean_talk: 1 days, 49 beans alive, weights hash 15f1587228c647ee -> results/runs/weak-s100-s1-1ab04f0-42612

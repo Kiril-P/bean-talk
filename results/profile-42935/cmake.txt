@@ -1,0 +1,14 @@
+-- The CXX compiler identification is GNU 13.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Torch: $HOME/libtorch/lib/libtorch.so  
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- Found Python3: $HOME/miniforge3/bin/python3.13 (found version "3.13.13") found components: Interpreter 
+-- Found ZLIB: /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libz.so (found version "1.2.13")  
+-- Configuring done (0.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: $HOME/bean-talk/build-prof

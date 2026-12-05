@@ -4,7 +4,7 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 
 ## What was done
 
-**HPC (the main deliverable).** Full numbers are in [the report](report/REPORT.md), sections 4 and 5.
+**HPC (the main deliverable).** Full numbers are in [the report](report/REPORT.md), sections 5 to 8.
 
 | Piece | What it is | Evidence |
 |---|---|---|
@@ -16,7 +16,8 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 | Chunk size | `ppo.train_chunk` 32 → 8 gives more parallel chunks; results identical (test T5) | Training at 64 threads 7.9× → 21.7× |
 | Multi-node network fix | Open MPI's 10 ms TCP event tick and a routed default network made every collective across nodes cost 10 ms | 351 kB all-gather on 2 nodes: 9.7 → 0.26 ms. Training on 8 ranks over 2 nodes: 161.4 → 21.5 s, 5.6× faster than 1 × 16 and the fastest layout (`results/scaling/netprobe-42846`, `mpi-fix-42883`) |
 | Determinism | Same `days.csv` and weights hash on 1×1, 1×4, 2×2, 4×1 ranks×threads, grid sensing, and two maps in one job, over a 10-day colony with 147 births and 121 catches | `tests/t2_determinism.sh`, jobs 42585 and 42609; also every scaling sweep |
-| CUDA | Not built: the GPU node has no `nvcc` and EESSI has no CUDA module | probe job 42551 |
+| Profiling | Serial baseline on SciTech (training 98.1% of the days, 99.8% with the instinct); Valgrind Callgrind and Cachegrind, since `perf` isn't available to users | jobs 42936, 42935 (`results/serial-42936`, `results/profile-42935`) |
+| GPU (additional technology) | Our CUDA kernel can't be built (no `nvcc`, no EESSI CUDA module, probe job 42551), so the forward pass was run with PyTorch's CUDA build on one GPU | {GPU_STATUS} |
 
 **Cluster problems found and fixed** (all in `env/modules.sh`, explained in `env/README.md`):
 - Open MPI sometimes hung in `MPI_Init` on the nodes' PSM3/irdma NIC. Fix: the ob1 layer with shared memory and TCP.
@@ -32,8 +33,12 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 
 ## What is left
 
-1. **Slides (5) and video**, from the report.
-2. **Merge `hpc` into `main`** once the team has reviewed it (open a PR).
+There is no video: the brief asks for a 5-minute live presentation with about 5 slides.
+
+1. **Slides**: the draft `docs/slides/bean-talk-final.pptx` follows the brief's 5 slides (problem; architecture and technologies; scaling; bottleneck and optimisation; lessons and EuroHPC). The team finishes it from the report.
+2. **Repository access**: the repository is private; its owner must give the instructor access.
+3. **Submission PDF**: `GroupXX_Part2_Final_Report.pdf` = the report + the EuroHPC plan, with the repository link (built from `docs/report/REPORT.md` and `docs/eurohpc/EUROHPC_PLAN.md`).
+4. **Merge `hpc` into `main`** with a merge commit (so tag `part2-final` stays on `main`'s history), then push the tag.
 
 ## Branch notes
 

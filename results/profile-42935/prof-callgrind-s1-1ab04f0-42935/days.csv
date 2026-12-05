@@ -1,0 +1,4 @@
+day,beans_start,caught,fruit_picked,fruit_delivered,fruit_lost_day_end,fed,starved,births,beans_end,trips_mean,reward_mean,message_ones_frac,weights_hash
+0,50,18,33,14,13,14,18,0,14,0.28,0.014694315004724675,0.4960386055891674,
+1,14,10,10,4,2,4,0,0,4,0.2857142857142857,0.01905594405594406,0.5095684803001876,
+2,4,4,1,0,0,0,0,0,0,0,0,0.4979757085020243,

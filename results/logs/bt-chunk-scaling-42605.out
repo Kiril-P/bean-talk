@@ -1,0 +1,49 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host haskell, job 42605, commit b6927ff
+train, chunk 8, threads 1
+bean_talk: instinct: 4 practice days, 20 imitation steps, 217.9 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t1-s1-630af77-42605
+train, chunk 8, threads 2
+bean_talk: instinct: 4 practice days, 20 imitation steps, 108.3 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t2-s1-630af77-42605
+train, chunk 8, threads 4
+bean_talk: instinct: 4 practice days, 20 imitation steps, 54.7 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t4-s1-630af77-42605
+train, chunk 8, threads 8
+bean_talk: instinct: 4 practice days, 20 imitation steps, 29.1 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t8-s1-630af77-42605
+train, chunk 8, threads 16
+bean_talk: instinct: 4 practice days, 20 imitation steps, 16.4 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t16-s1-630af77-42605
+train, chunk 8, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 10.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t32-s1-630af77-42605
+train, chunk 8, threads 64
+bean_talk: instinct: 4 practice days, 20 imitation steps, 9.4 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk8-train-t64-s1-630af77-42605
+train, chunk 1, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 38.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk1-train-t32-s1-630af77-42605
+train, chunk 4, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 12.1 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk4-train-t32-s1-630af77-42605
+train, chunk 16, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 9.9 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk16-train-t32-s1-630af77-42605
+train, chunk 64, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 19.9 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/chunk64-train-t32-s1-630af77-42605

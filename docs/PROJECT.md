@@ -130,7 +130,7 @@ From Ali's plan, the 24 Nov check-in brief and our Practice 2. **Check this agai
 | Reproducibility | Philox RNG, `REPRODUCE.md`, pinned modules, git sha in every run | Designed; env probe job written |
 | Technology matrix | Slurm, OpenMP, MPI, CUDA, LibTorch, profilers: tested / in final app / role | To fill in with real observations |
 
-**Final submission, 15 Dec:** report (5 to 7 pages, with the technology matrix, profiling and optimisation evidence), EuroHPC scale-up plan (1 to 2 pages, resource estimate from measured scaling), 5 slides, README and `REPRODUCE.md`, and a recorded video of about 10 minutes showing each member's contribution.
+**Final submission, 15 Dec:** report (5 to 7 pages, with the technology matrix, profiling and optimisation evidence), EuroHPC scale-up plan (1 to 2 pages, resource estimate from measured scaling), 5 slides for a 5-minute live presentation (problem, architecture and technologies, scaling, bottleneck and optimisation, lessons and EuroHPC), README and `REPRODUCE.md`. The report, the EuroHPC plan and any appendices are submitted as one PDF with the repository link; the repository must be accessible to the instructor. There is no video.
 
 ## 8. Decision log
 
@@ -218,7 +218,7 @@ Owners are a proposal until the team confirms. Acceptance criteria per milestone
 | 8 Dec (M4) | MPI by bean; T2c/d; 1-vs-2-node runs; profiling | Matteo |
 | 10 Dec | CUDA forward kernel vs a full OpenMP node | Kiril |
 | 12 Dec | Science runs and metrics | Javi |
-| 15 Dec | Report, EuroHPC plan, slides, README, `REPRODUCE.md`, video | Everyone |
+| 15 Dec | Report and EuroHPC plan in one PDF, slides, README, `REPRODUCE.md` | Everyone |
 | Phase 2 | Map strips; fully hand-written C++ training | After the above works |
 
 ## Team

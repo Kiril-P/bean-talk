@@ -1,0 +1,1934 @@
+--------------------------------------------------------------------------------
+Profile data file 'results/profile-42935/callgrind.out' (creator: callgrind-3.23.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 4891925184
+Trigger: Program termination
+Profiled target:  build-prof/bean_talk --config data/default.ini --set parallel.sensing=grid --set output.comm_log_every=0 --set run.allow_unbalanced=true --set world.scale=1 --set instinct.steps=20 --set run.days=3 --set run.name=prof-callgrind (PID 1822151, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                      
+--------------------------------------------------------------------------------
+57,989,130,846 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+19,745,058,638 (34.05%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+13,775,082,504 (23.75%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [$HOME/libtorch/lib/libtorch_cpu.so]
+12,435,274,352 (21.44%)  ???:std::array<at::vec::DEFAULT::Vectorized<float>, 4l> at::native::(anonymous namespace)::multi_row_sum<at::vec::DEFAULT::Vectorized<float>, 4l, at::native::(anonymous namespace)::OuterSumCastLoadPolicy<at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>, void> >(char const*, long, long, long) [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+ 1,585,908,100 ( 2.73%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::(anonymous namespace)::cascade_sum<false, float>(at::TensorIterator&)::{lambda(char**, long const*, long, long)#1}>(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+   782,815,908 ( 1.35%)  ???:mkl_vml_kernel_sSqrt_L9HAynn [$HOME/libtorch/lib/libtorch_cpu.so]
+   726,874,780 ( 1.25%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::DEFAULT::VectorizedLoop2d<at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(float, float)#1}, at::native::(anonymous namespace)::mul_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#13}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}> >(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+   490,859,934 ( 0.85%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::DEFAULT::VectorizedLoop2d<at::native::(anonymous namespace)::fill_kernel(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda()#1}, at::native::(anonymous namespace)::fill_kernel(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda()#2}> >(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+   447,466,846 ( 0.77%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::div_true_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::div_true_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::div_true_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::div_true_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+   444,564,924 ( 0.77%)  third_party/random123/Random123/philox.h:bt::Rng::raw(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int*) const
+   403,801,314 ( 0.70%)  ???:c10::DispatchKeySet::DispatchKeySet(c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+   358,585,323 ( 0.62%)  ???:thread_main [$HOME/libtorch/lib/libtorch_cpu.so]
+   288,172,560 ( 0.50%)  ???:vssqrt_cout_rare [$HOME/libtorch/lib/libtorch_cpu.so]
+   265,298,844 ( 0.46%)  ???:0x0000000000072470 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libm.so.6]
+   247,797,335 ( 0.43%)  ???:0x0000000000147d40 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+   232,190,160 ( 0.40%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::TensorIteratorBase::loop_2d_from_1d<at::native::DEFAULT::binary_kernel_reduce_lastdim<at::native::(anonymous namespace)::norm_kernel_tensor_iterator_impl(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(char*, char*, long)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::norm_kernel_tensor_iterator_impl(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(char*, char*, long)#1})::{lambda(char**, long const*, long)#1}>(at::native::DEFAULT::binary_kernel_reduce_lastdim<at::native::(anonymous namespace)::norm_kernel_tensor_iterator_impl(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(char*, char*, long)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::norm_kernel_tensor_iterator_impl(at::TensorIterator&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(char*, char*, long)#1})::{lambda(char**, long const*, long)#1} const&)::{lambda(char**, long const*, long, long)#1}>(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+   215,834,860 ( 0.37%)  ???:c10::DispatchKeyExtractor::setOperatorHasFallthroughForKey(c10::DispatchKey, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+   195,121,184 ( 0.34%)  ???:c10::runtimeDispatchKeySetHas(c10::DispatchKey, c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+   189,212,840 ( 0.33%)  src/nn/net.cpp:bt::forward(bt::NetShape const&, float const*, float const*, float const*, float*, float*, float*, float*, float*, bt::ForwardScratch&) [$HOME/bean-talk/build-prof/bean_talk]
+   189,185,282 ( 0.33%)  ???:__tls_get_addr [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/ld-linux-x86-64.so.2]
+   164,075,059 ( 0.28%)  ???:0x000000000008ebb0 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+   156,159,106 ( 0.27%)  ???:c10::DispatchKeySet::iterator::operator++() [$HOME/libtorch/lib/libc10.so]
+   152,105,185 ( 0.26%)  ???:0x000000000008fe30 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+   135,123,896 ( 0.23%)  ???:c10::impl::OperatorEntry::computeDispatchTableEntryWithDebug(c10::Dispatcher const&, c10::DispatchKey) const [$HOME/libtorch/lib/libtorch_cpu.so]
+   117,221,232 ( 0.20%)  ???:at::TensorIteratorBase::serial_for_each(c10::function_ref<void (char**, long const*, long, long)>, at::Range) const [$HOME/libtorch/lib/libtorch_cpu.so]
+   104,501,324 ( 0.18%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::DEFAULT::VectorizedLoop2d<at::native::DEFAULT::direct_copy_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#14}::operator()() const::{lambda(float)#1}, at::native::DEFAULT::direct_copy_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#14}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}> >(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+   103,749,830 ( 0.18%)  ???:c10::impl::OperatorEntry::updateDispatchTableEntry_(c10::Dispatcher const&, c10::DispatchKey) [$HOME/libtorch/lib/libtorch_cpu.so]
+   101,754,507 ( 0.18%)  ???:log1pf [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libm.so.6]
+    95,086,600 ( 0.16%)  src/nn/net.cpp:bt::init_weights(bt::NetShape const&, float*, int, bt::Rng const&) [$HOME/bean-talk/build-prof/bean_talk]
+    83,205,794 ( 0.14%)  ???:c10::impl::OperatorEntry::updateDispatchTable_(c10::Dispatcher const&, c10::DispatchKey) [$HOME/libtorch/lib/libtorch_cpu.so]
+    82,391,534 ( 0.14%)  ???:malloc [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    80,301,581 ( 0.14%)  ???:torch::jit::SharedParserData::match(torch::jit::StringCordView::Iterator, bool, bool, int*, torch::jit::StringCordView::Iterator*, torch::jit::StringCordView::Iterator*) [$HOME/libtorch/lib/libtorch_cpu.so]
+    77,745,962 ( 0.13%)  ???:0x0000000000147340 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    68,153,000 ( 0.12%)  ???:at::(anonymous namespace)::LocalCallbackManager::rebuild_scope(std::pair<unsigned long, std::vector<at::RecordFunctionCallbacksEntry, std::allocator<at::RecordFunctionCallbacksEntry> > > const&, at::RecordScope) [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+    68,073,204 ( 0.12%)  ???:mkl_vml_kernel_sTanh_L9HAynn [$HOME/libtorch/lib/libtorch_cpu.so]
+    66,073,712 ( 0.11%)  ???:c10::impl::OperatorEntry::hasKernelForAnyDispatchKey(c10::DispatchKeySet) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    65,118,804 ( 0.11%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::DEFAULT::sigmoid_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}&, at::native::DEFAULT::sigmoid_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::DEFAULT::sigmoid_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}&, at::native::DEFAULT::sigmoid_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}&) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+    59,052,344 ( 0.10%)  ???:c10::isIncludedInAlias(c10::DispatchKey, c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+    56,345,550 ( 0.10%)  ???:c10::impl::OperatorEntry::getKernelForDispatchKey(c10::DispatchKey) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    56,126,564 ( 0.10%)  ???:at::(anonymous namespace)::CacheEntry::rebuildActiveCallbacks() [$HOME/libtorch/lib/libtorch_cpu.so]
+    53,778,015 ( 0.09%)  src/core/rng.cpp:bt::Rng::raw(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int*) const [$HOME/bean-talk/build-prof/bean_talk]
+    46,825,566 ( 0.08%)  ???:free [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    46,590,401 ( 0.08%)  src/core/rng.cpp:bt::Rng::uniform(unsigned int, unsigned int, unsigned int, unsigned int) const [$HOME/bean-talk/build-prof/bean_talk]
+    44,501,184 ( 0.08%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::tanh_backward_kernel(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::tanh_backward_kernel(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::tanh_backward_kernel(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::tanh_backward_kernel(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+    43,351,984 ( 0.07%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::softplus_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}&, at::native::(anonymous namespace)::softplus_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::softplus_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}&, at::native::(anonymous namespace)::softplus_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    37,424,404 ( 0.06%)  ???:c10::DispatchKeySet::getDispatchTableIndexForDispatchKeySet() const [$HOME/libtorch/lib/libtorch_cpu.so]
+    37,067,354 ( 0.06%)  ???:at::DimCounter::increment(std::array<long, 2ul> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    36,429,163 ( 0.06%)  ???:0x000000000008dd80 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    33,792,256 ( 0.06%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::softplus_backward_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::softplus_backward_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::softplus_backward_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::softplus_backward_kernel(at::TensorIteratorBase&, c10::Scalar const&, c10::Scalar const&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    31,711,742 ( 0.05%)  src/agents/beans.cpp:bt::sense_bean(bt::Snapshot const&, bt::Config const&, bt::IdSpace const&, int, unsigned int, bt::Rng const&, float*, bt::SenseInfo&, bt::SenseScratch&, bt::SenseGrid const*) [$HOME/bean-talk/build-prof/bean_talk]
+    30,207,340 ( 0.05%)  ???:torch::jit::StringCordView::Iterator::operator*() const [$HOME/libtorch/lib/libtorch_cpu.so]
+    30,068,100 ( 0.05%)  ???:c10::SmallVectorImpl<at::StepCallbacks::StartEndPair>::operator=(c10::SmallVectorImpl<at::StepCallbacks::StartEndPair>&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    30,067,252 ( 0.05%)  ???:at::ThreadLocalState::setThreadLocalState(at::ThreadLocalState const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    29,829,552 ( 0.05%)  ???:at::TensorIteratorBase::populate_operands(at::TensorIteratorConfig&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    29,627,876 ( 0.05%)  ???:at::TensorIteratorBase::build(at::TensorIteratorConfig&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    29,465,856 ( 0.05%)  ???:at::autocast::set_autocast_dtype(c10::DeviceType, c10::ScalarType) [$HOME/libtorch/lib/libtorch_cpu.so]
+    28,138,594 ( 0.05%)  ???:at::TensorIteratorBase::compute_types(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    27,947,456 ( 0.05%)  ???:at::DimCounter::max_2d_step() const [$HOME/libtorch/lib/libtorch_cpu.so]
+    24,964,351 ( 0.04%)  ???:c10::getBackendKeySetFromAutograd(c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+    24,440,306 ( 0.04%)  ???:torch::autograd::Engine::evaluate_function(std::shared_ptr<torch::autograd::GraphTask>&, torch::autograd::Node*, torch::autograd::InputBuffer&, std::shared_ptr<torch::autograd::ReadyQueue> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    24,280,256 ( 0.04%)  ???:void std::__push_heap<__gnu_cxx::__normal_iterator<torch::autograd::NodeTask*, std::vector<torch::autograd::NodeTask, std::allocator<torch::autograd::NodeTask> > >, long, torch::autograd::NodeTask, __gnu_cxx::__ops::_Iter_comp_val<torch::autograd::ReadyQueue::CompareNodeTaskTime> >(__gnu_cxx::__normal_iterator<torch::autograd::NodeTask*, std::vector<torch::autograd::NodeTask, std::allocator<torch::autograd::NodeTask> > >, long, long, torch::autograd::NodeTask, __gnu_cxx::__ops::_Iter_comp_val<torch::autograd::ReadyQueue::CompareNodeTaskTime>&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    24,242,049 ( 0.04%)  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/new_op.cc:operator new(unsigned long) [/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib64/libstdc++.so.6.0.32]
+    22,508,095 ( 0.04%)  ???:c10::impl::OperatorEntry::hasKernelForDispatchKey(c10::DispatchKey) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    22,396,540 ( 0.04%)  ???:c10::impl::OperatorEntry::lookup(c10::DispatchKeySet) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    21,965,632 ( 0.04%)  ???:torch::autograd::NodeTask::getReentrantDepth() const [$HOME/libtorch/lib/libtorch_cpu.so]
+    21,617,460 ( 0.04%)  ???:torch::jit::Lexer::lexRaw(bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+    21,363,564 ( 0.04%)  ???:torch::jit::StringCordView::Iterator::operator++() [clone .part.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+    21,290,790 ( 0.04%)  ???:_dl_lookup_symbol_x [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/ld-linux-x86-64.so.2]
+    21,240,279 ( 0.04%)  ???:void std::vector<c10::Argument, std::allocator<c10::Argument> >::_M_realloc_insert<c10::Argument>(__gnu_cxx::__normal_iterator<c10::Argument*, std::vector<c10::Argument, std::allocator<c10::Argument> > >, c10::Argument&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    20,453,341 ( 0.04%)  ???:0x000000000008dcb0 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    20,031,823 ( 0.03%)  ???:pthread_mutex_lock [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    19,894,582 ( 0.03%)  ???:at::TensorBase at::detail::_empty_generic<long>(c10::ArrayRef<long>, c10::Allocator*, c10::DispatchKeySet, c10::ScalarType, std::optional<c10::MemoryFormat>) [$HOME/libtorch/lib/libtorch_cpu.so]
+    19,472,656 ( 0.03%)  ???:void at::native::DEFAULT::vectorized_loop<at::native::(anonymous namespace)::sigmoid_backward_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::sigmoid_backward_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>(char**, long, long, at::native::(anonymous namespace)::sigmoid_backward_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#2}::operator()() const::{lambda(float, float)#1}&, at::native::(anonymous namespace)::sigmoid_backward_kernel(at::TensorIteratorBase&)::{lambda()#4}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+    18,587,073 ( 0.03%)  ???:c10::basic_string_view<char>::substr(unsigned long, unsigned long) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    17,708,394 ( 0.03%)  ???:at::getStepCallbacksUnlessEmpty(at::RecordScope) [$HOME/libtorch/lib/libtorch_cpu.so]
+    17,571,294 ( 0.03%)  ???:at::TensorIteratorBase::compute_shape(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    16,761,125 ( 0.03%)  ???:c10::impl::OperatorEntry::updateDispatchTableFull_(c10::Dispatcher const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    16,735,824 ( 0.03%)  ???:void std::__adjust_heap<__gnu_cxx::__normal_iterator<torch::autograd::NodeTask*, std::vector<torch::autograd::NodeTask, std::allocator<torch::autograd::NodeTask> > >, long, torch::autograd::NodeTask, __gnu_cxx::__ops::_Iter_comp_iter<torch::autograd::ReadyQueue::CompareNodeTaskTime> >(__gnu_cxx::__normal_iterator<torch::autograd::NodeTask*, std::vector<torch::autograd::NodeTask, std::allocator<torch::autograd::NodeTask> > >, long, long, torch::autograd::NodeTask, __gnu_cxx::__ops::_Iter_comp_iter<torch::autograd::ReadyQueue::CompareNodeTaskTime>) [$HOME/libtorch/lib/libtorch_cpu.so]
+    16,703,328 ( 0.03%)  ???:at::ThreadLocalState::ThreadLocalState() [$HOME/libtorch/lib/libtorch_cpu.so]
+    16,702,279 ( 0.03%)  ???:pthread_mutex_unlock [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+    16,568,846 ( 0.03%)  ???:c10::SymInt::sym_eq(c10::SymInt const&) const [$HOME/libtorch/lib/libc10.so]
+    16,541,680 ( 0.03%)  ???:torch::jit::StringCordView::find(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned long) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    16,520,333 ( 0.03%)  ???:c10::Argument::Argument(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10::Type::SingletonOrSharedTypePtr<c10::Type> const&, std::optional<int>, std::optional<c10::IValue>, bool, std::optional<c10::AliasInfo>) [$HOME/libtorch/lib/libtorch_cpu.so]
+    15,200,844 ( 0.03%)  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_vector.h:std::vector<at::Tensor, std::allocator<at::Tensor> >::~vector() [$HOME/bean-talk/build-prof/bean_talk]
+    15,128,280 ( 0.03%)  ???:at::getAccelerator(bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+    14,673,680 ( 0.03%)  ???:c10::SymInt::maybe_as_int() const [$HOME/libtorch/lib/libc10.so]
+    14,638,882 ( 0.03%)  ???:at::TensorIteratorBase::permute_dimensions(c10::ArrayRef<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+    14,357,538 ( 0.02%)  ???:c10::isBackendDispatchKey(c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+    14,349,252 ( 0.02%)  ???:c10::intrusive_ptr<c10::TensorImpl, c10::UndefinedTensorImpl>::reset_() [$HOME/libtorch/lib/libtorch_cpu.so]
+    13,995,960 ( 0.02%)  ???:at::TensorIteratorBase::fast_set_up(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    13,905,712 ( 0.02%)  ???:torch::autograd::InputMetadata::maybe_reduce(unsigned long, at::Tensor, std::function<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)> const&) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    13,887,186 ( 0.02%)  ???:expm1f [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libm.so.6]
+    13,828,860 ( 0.02%)  ???:at::TensorIteratorBase::compute_strides(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    13,346,030 ( 0.02%)  ???:_dl_relocate_object [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/ld-linux-x86-64.so.2]
+    13,184,703 ( 0.02%)  src/world/cells.hpp:bt::sense_bean(bt::Snapshot const&, bt::Config const&, bt::IdSpace const&, int, unsigned int, bt::Rng const&, float*, bt::SenseInfo&, bt::SenseScratch&, bt::SenseGrid const*)
+    13,083,316 ( 0.02%)  ???:torch::autograd::InputMetadata::InputMetadata(at::Tensor const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    12,640,337 ( 0.02%)  ???:do_lookup_x [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/ld-linux-x86-64.so.2]
+    12,628,224 ( 0.02%)  ???:c10::impl::tls_set_dispatch_key_included(c10::DispatchKey, bool) [$HOME/libtorch/lib/libc10.so]
+    12,559,057 ( 0.02%)  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/shared_ptr_base.h:std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() [$HOME/bean-talk/build-prof/bean_talk]
+    12,193,808 ( 0.02%)  ???:c10::TensorImpl::TensorImpl(c10::Storage&&, c10::DispatchKeySet, caffe2::TypeMeta, std::optional<c10::Device>) [$HOME/libtorch/lib/libc10.so]
+    12,174,454 ( 0.02%)  ???:void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char*>(char*, char*, std::forward_iterator_tag) [$HOME/libtorch/lib/libtorch_cpu.so]
+    12,026,888 ( 0.02%)  ???:std::deque<std::pair<c10::SafePyObject, c10::SafePyObject>, std::allocator<std::pair<c10::SafePyObject, c10::SafePyObject> > >::operator=(std::deque<std::pair<c10::SafePyObject, c10::SafePyObject>, std::allocator<std::pair<c10::SafePyObject, c10::SafePyObject> > > const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    12,025,409 ( 0.02%)  src/world/cells.hpp:bt::CellIndex::build(int, int, int const*, int const*, unsigned char const*) [$HOME/bean-talk/build-prof/bean_talk]
+    11,927,524 ( 0.02%)  ???:c10::SymInt::SymInt(c10::SymInt const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,921,527 ( 0.02%)  ???:void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,695,736 ( 0.02%)  ???:at::OperandInfo::tensor(c10::MaybeOwned<at::TensorBase>&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,686,448 ( 0.02%)  ???:at::RecordFunction::currentThreadId() [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,666,512 ( 0.02%)  ???:c10::getRuntimeDispatchKeySet(c10::DispatchKey) [$HOME/libtorch/lib/libc10.so]
+    11,384,514 ( 0.02%)  ???:c10::SmallVectorImpl<long>::operator=(c10::SmallVectorImpl<long>&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,361,516 ( 0.02%)  ???:c10::TensorImpl::set_sizes_and_strides(c10::ArrayRef<long>, c10::ArrayRef<long>, std::optional<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,154,462 ( 0.02%)  ???:c10::TensorImpl::empty_tensor_restride(c10::MemoryFormat) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,044,604 ( 0.02%)  ???:at::native::(anonymous namespace)::cat_serial_kernel(at::Tensor const&, std::vector<std::reference_wrapper<at::Tensor const>, std::allocator<std::reference_wrapper<at::Tensor const> > > const&, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+    11,024,645 ( 0.02%)  ???:c10::impl::TorchDispatchModeTLS::set_state(c10::impl::TorchDispatchModeTLS) [$HOME/libtorch/lib/libc10.so]
+    10,687,988 ( 0.02%)  ???:at::TensorIteratorBase::reorder_dimensions() [$HOME/libtorch/lib/libtorch_cpu.so]
+    10,686,742 ( 0.02%)  ???:torch::jit::Lexer::lex() [$HOME/libtorch/lib/libtorch_cpu.so]
+    10,457,646 ( 0.02%)  ???:torch::autograd::AutogradMeta::fw_grad(unsigned long, at::TensorBase const&) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    10,372,531 ( 0.02%)  ???:c10::FunctionSchema::cloneWithRealTypes(bool) const [$HOME/libtorch/lib/libtorch_cpu.so]
+    10,220,118 ( 0.02%)  ???:at::TensorIteratorBase::compute_fast_setup_type(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+    10,208,293 ( 0.02%)  src/comm/hearing.cpp:bt::(anonymous namespace)::ring_spans(bt::CellIndex const&, int, int, int, std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > >&) [$HOME/bean-talk/build-prof/bean_talk]
+     9,927,568 ( 0.02%)  ???:c10::AutogradState::get_tls_state() [$HOME/libtorch/lib/libc10.so]
+     9,884,200 ( 0.02%)  ???:at::TensorIteratorBase::~TensorIteratorBase() [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,727,540 ( 0.02%)  ???:torch::autograd::validate_outputs(std::vector<torch::autograd::Edge, std::allocator<torch::autograd::Edge> > const&, std::vector<at::Tensor, std::allocator<at::Tensor> >&, std::function<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,610,608 ( 0.02%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::DEFAULT::VectorizedLoop2d<at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float, float)#1}, at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}> >(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,521,280 ( 0.02%)  ???:at::(anonymous namespace)::LocalCallbackManager::setTLS(at::RecordFunctionTLS const&) [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,480,240 ( 0.02%)  ???:at::autocast::get_autocast_dtype(c10::DeviceType) [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,325,536 ( 0.02%)  ???:torch::autograd::ReadyQueue::pop() [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,280,300 ( 0.02%)  ???:at::TensorIteratorConfig::add_borrowed_const_input(at::TensorBase const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,143,798 ( 0.02%)  ???:torch::autograd::Engine::compute_dependencies(torch::autograd::Node*, torch::autograd::GraphTask&, unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,136,330 ( 0.02%)  ???:at::TensorIteratorBase::coalesce_dimensions() [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,051,083 ( 0.02%)  ???:c10::Argument::cloneWithType(c10::Type::SingletonOrSharedTypePtr<c10::Type> const&) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     9,021,427 ( 0.02%)  ???:0x0000000000146be0 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     8,596,588 ( 0.01%)  ???:at::(anonymous namespace)::LocalCallbackManager::rebuildActiveCallbacksIfNeeded() [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     8,522,072 ( 0.01%)  ???:void c10::function_ref<void (char**, long const*, long, long)>::callback_fn<at::native::DEFAULT::VectorizedLoop2d<at::native::DEFAULT::neg_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, at::native::DEFAULT::neg_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#7}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}> >(long, char**, long const*, long, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     8,103,554 ( 0.01%)  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_algobase.h:std::vector<float, std::allocator<float> >::_M_fill_assign(unsigned long, float const&)
+     7,962,356 ( 0.01%)  ???:torch::autograd::Engine::thread_main(std::shared_ptr<torch::autograd::GraphTask> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,809,020 ( 0.01%)  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/ext/atomicity.h:std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()
+     7,643,970 ( 0.01%)  ???:at::_ops::as_strided::call(at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,615,510 ( 0.01%)  ???:at::OperandInfo::validate() [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,409,308 ( 0.01%)  ???:torch::autograd::ReadyQueue::push(torch::autograd::NodeTask, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,399,218 ( 0.01%)  ???:at::TensorIteratorBase::compute_names(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,346,070 ( 0.01%)  ???:at::TensorIteratorBase::build_borrowing_binary_op(at::TensorBase const&, at::TensorBase const&, at::TensorBase const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,315,330 ( 0.01%)  ???:c10::impl::OperatorEntry::computeDispatchTableEntry(c10::Dispatcher const&, c10::DispatchKey) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,233,390 ( 0.01%)  ???:at::TensorIteratorBase::mark_resize_outputs(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,209,540 ( 0.01%)  ???:torch::jit::Token::text[abi:cxx11]() [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,125,581 ( 0.01%)  ???:c10::TensorImpl::~TensorImpl()'2 [$HOME/libtorch/lib/libc10.so]
+     7,048,032 ( 0.01%)  ???:torch::autograd::Node::~Node() [$HOME/libtorch/lib/libtorch_cpu.so]
+     7,023,418 ( 0.01%)  ???:void at::native::setStrided<long>(at::Tensor const&, c10::ArrayRef<long>, c10::ArrayRef<long>, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,979,512 ( 0.01%)  ???:at::TensorIteratorBase::mark_outputs() [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,897,760 ( 0.01%)  ???:torch::autograd::VariableType::(anonymous namespace)::mul_Tensor(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,891,680 ( 0.01%)  ???:torch::autograd::Edge& std::vector<torch::autograd::Edge, std::allocator<torch::autograd::Edge> >::emplace_back<torch::autograd::Edge>(torch::autograd::Edge&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,868,809 ( 0.01%)  ???:0x0000000000091140 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     6,821,750 ( 0.01%)  ???:void __gnu_cxx::new_allocator<c10::Argument>::construct<c10::Argument, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, c10::Type::SingletonOrSharedTypePtr<c10::Type>, c10::Type::SingletonOrSharedTypePtr<c10::Type> >(c10::Argument*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&, c10::Type::SingletonOrSharedTypePtr<c10::Type>&&, c10::Type::SingletonOrSharedTypePtr<c10::Type>&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,806,896 ( 0.01%)  ???:c10::impl::TorchDispatchModeTLS::any_modes_set(bool) [$HOME/libtorch/lib/libc10.so]
+     6,693,640 ( 0.01%)  ???:c10::asIntArrayRefSlow(c10::ArrayRef<c10::SymInt>, char const*, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,690,432 ( 0.01%)  ???:torch::autograd::InputBuffer::add(unsigned long, at::Tensor&&, std::optional<c10::Stream> const&, std::optional<c10::Stream> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,604,424 ( 0.01%)  ???:at::TensorIteratorBase::allocate_or_resize_outputs() [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,271,824 ( 0.01%)  ???:at::native::(anonymous namespace)::_vec_host_softmax_backward_lastdim<float, true>(float*, float const*, float const*, long, long)::{lambda(long, long)#1}::operator()(long, long) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,261,794 ( 0.01%)  ???:at::detail::empty_cpu(c10::ArrayRef<long>, c10::TensorOptions const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,235,684 ( 0.01%)  ???:c10::impl::tls_set_dispatch_key_excluded(c10::DispatchKey, bool) [$HOME/libtorch/lib/libc10.so]
+     6,215,706 ( 0.01%)  ???:torch::autograd::as_view(at::Tensor const&, at::Tensor const&, bool, bool, std::unique_ptr<torch::autograd::ViewFunc, std::default_delete<torch::autograd::ViewFunc> >, std::function<at::Tensor (at::Tensor const&)>, torch::autograd::CreationMeta, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,166,984 ( 0.01%)  ???:c10::impl::ExcludeDispatchKeyGuard::ExcludeDispatchKeyGuard(c10::DispatchKeySet) [$HOME/libtorch/lib/libc10.so]
+     6,150,643 ( 0.01%)  ???:c10::alloc_cpu(unsigned long) [$HOME/libtorch/lib/libc10.so]
+     6,137,073 ( 0.01%)  ???:torch::jit::Lexer::next() [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,113,664 ( 0.01%)  ???:at::impl::ThreadLocalPythonObjects::set_state(at::impl::ThreadLocalPythonObjects) [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,106,896 ( 0.01%)  ???:torch::autograd::VariableHooks::grad_fn(at::TensorBase const&) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     6,014,818 ( 0.01%)  ???:dladdr [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     5,982,712 ( 0.01%)  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/hash_bytes.cc:std::_Hash_bytes(void const*, unsigned long, unsigned long) [/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib64/libstdc++.so.6.0.32]
+     5,964,027 ( 0.01%)  ???:c10::impl::(anonymous namespace)::checkSchema(c10::OperatorName const&, c10::FunctionSchema const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, c10::KernelFunction const&, c10::FunctionSchema const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,851,296 ( 0.01%)  ???:at::native::DispatchStubImpl::try_get_call_ptr(c10::DeviceType, void*, void*, void*) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,829,135 ( 0.01%)  ???:torch::jit::(anonymous namespace)::SchemaParser::parseDeclaration() [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,816,604 ( 0.01%)  ???:c10::TensorImpl::compute_contiguous(c10::TensorImpl::identity<bool>) const [$HOME/libtorch/lib/libc10.so]
+     5,811,078 ( 0.01%)  ???:at::TensorIteratorConfig::is_tensor_const(unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,750,590 ( 0.01%)  ???:torch::autograd::{lambda()#1}::_FUN() [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,728,558 ( 0.01%)  ???:at::native::(anonymous namespace)::_vec_log_softmax_lastdim<float>(float const*, float*, long, long)::{lambda(long, long)#1}::operator()(long, long) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,666,876 ( 0.01%)  ???:c10::impl::OperatorEntry::OperatorEntry(c10::OperatorName&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,584,762 ( 0.01%)  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/del_op.cc:operator delete(void*) [/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib64/libstdc++.so.6.0.32]
+     5,458,522 ( 0.01%)  ???:at::TensorIteratorBase::set_output_raw_strided(long, c10::ArrayRef<long>, c10::ArrayRef<long>, c10::TensorOptions, c10::ArrayRef<at::Dimname>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,427,633 ( 0.01%)  ???:cpuinfo_linux_parse_multiline_file [$HOME/libtorch/lib/libc10.so]
+     5,427,028 ( 0.01%)  ???:at::detail::computeStorageNbytes(c10::ArrayRef<long>, c10::ArrayRef<long>, unsigned long, unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,367,797 ( 0.01%)  ???:strtod_l [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     5,358,616 ( 0.01%)  ???:torch::autograd::gatherFunctions(torch::autograd::Node*, std::vector<std::shared_ptr<torch::autograd::Node>, std::allocator<std::shared_ptr<torch::autograd::Node> > >&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,326,280 ( 0.01%)  ???:at::TensorIteratorBase::cast_outputs() [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,297,344 ( 0.01%)  ???:at::TensorIteratorBase::compute_mem_overlaps(at::TensorIteratorConfig const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,280,941 ( 0.01%)  ???:at::globalContext() [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,206,488 ( 0.01%)  ???:tanhf [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libm.so.6]
+     5,199,344 ( 0.01%)  ???:std::__detail::__variant::__gen_vtable_impl<true, std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::__variant_construct<c10::SmallVector<c10::SymInt, 5u>, at::Tensor, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor> >(std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&&)::{lambda(auto:1&&)#1}&&, std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&&)>, std::tuple<std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&&>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke(std::__detail::__variant::__variant_construct<c10::SmallVector<c10::SymInt, 5u>, at::Tensor, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor> >(std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&, std::__detail::__variant::_Move_ctor_base<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&&)::{lambda(auto:1&&)#1}&&, std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,155,960 ( 0.01%)  ???:c10::TensorImpl::TensorImpl(c10::TensorImpl::ImplType, c10::Storage&&, c10::DispatchKeySet, caffe2::TypeMeta) [$HOME/libtorch/lib/libc10.so]
+     5,121,890 ( 0.01%)  ???:c10::intrusive_ptr<c10::StorageImpl, c10::detail::intrusive_target_default_null_type<c10::StorageImpl> >::reset_() [$HOME/libtorch/lib/libc10.so]
+     5,101,739 ( 0.01%)  ???:c10::detail::infer_schema::(anonymous namespace)::createArgumentVector(c10::ArrayRef<c10::detail::infer_schema::ArgumentDef>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,045,850 ( 0.01%)  ???:at::TensorIteratorConfig::add_borrowed_output(at::TensorBase const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,021,304 ( 0.01%)  ???:at::detail::computeStorageNbytesContiguous(c10::ArrayRef<long>, unsigned long, unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     5,011,250 ( 0.01%)  ???:at::(anonymous namespace)::GlobalCallbackManager::getSnapshot() const [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,949,568 ( 0.01%)  ???:at::original_options(at::OperandInfo const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,943,760 ( 0.01%)  ???:c10::SymBool::guard_size_oblivious(char const*, long) const [$HOME/libtorch/lib/libc10.so]
+     4,890,493 ( 0.01%)  ???:c10::{lambda()#1}::_FUN() [$HOME/libtorch/lib/libc10.so]
+     4,846,660 ( 0.01%)  ???:std::_Hashtable<c10::Symbol, c10::Symbol, std::allocator<c10::Symbol>, std::__detail::_Identity, std::equal_to<c10::Symbol>, std::hash<c10::Symbol>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true> >::~_Hashtable() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,810,752 ( 0.01%)  ???:std::vector<std::shared_ptr<c10::SafePyObject>, std::allocator<std::shared_ptr<c10::SafePyObject> > >::operator=(std::vector<std::shared_ptr<c10::SafePyObject>, std::allocator<std::shared_ptr<c10::SafePyObject> > > const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,726,746 ( 0.01%)  ???:isalpha [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     4,718,392 ( 0.01%)  ???:torch::autograd::DifferentiableViewMeta::DifferentiableViewMeta(c10::TensorImpl*, std::optional<torch::autograd::ViewInfo>, std::optional<torch::autograd::ViewInfo>, bool, torch::autograd::CreationMeta) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,716,063 ( 0.01%)  ???:torch::jit::SchemaTypeParser::parseFakeAndRealType() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,710,528 ( 0.01%)  ???:std::_Deque_iterator<std::pair<c10::SafePyObject, c10::SafePyObject>, std::pair<c10::SafePyObject, c10::SafePyObject>&, std::pair<c10::SafePyObject, c10::SafePyObject>*> std::copy<std::pair<c10::SafePyObject, c10::SafePyObject> >(std::_Deque_iterator<std::pair<c10::SafePyObject, c10::SafePyObject>, std::pair<c10::SafePyObject, c10::SafePyObject> const&, std::pair<c10::SafePyObject, c10::SafePyObject> const*>, std::_Deque_iterator<std::pair<c10::SafePyObject, c10::SafePyObject>, std::pair<c10::SafePyObject, c10::SafePyObject> const&, std::pair<c10::SafePyObject, c10::SafePyObject> const*>, std::_Deque_iterator<std::pair<c10::SafePyObject, c10::SafePyObject>, std::pair<c10::SafePyObject, c10::SafePyObject>&, std::pair<c10::SafePyObject, c10::SafePyObject>*>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,647,636 ( 0.01%)  ???:0x0000000000147300 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     4,646,500 ( 0.01%)  ???:torch::autograd::AutogradMeta::~AutogradMeta() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,644,136 ( 0.01%)  ???:at::native::as_strided_tensorimpl(at::Tensor const&, c10::ArrayRef<long>, c10::ArrayRef<long>, std::optional<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,567,925 ( 0.01%)  ???:0x00000000000917d0 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     4,566,852 ( 0.01%)  ???:at::TensorBase at::detail::make_tensor_base<c10::TensorImpl, c10::intrusive_ptr<c10::StorageImpl, c10::detail::intrusive_target_default_null_type<c10::StorageImpl> >, c10::DispatchKeySet&, caffe2::TypeMeta&>(c10::intrusive_ptr<c10::StorageImpl, c10::detail::intrusive_target_default_null_type<c10::StorageImpl> >&&, c10::DispatchKeySet&, caffe2::TypeMeta&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,554,830 ( 0.01%)  ???:void fmt::v11::detail::vformat_to<char>(fmt::v11::detail::buffer<char>&, fmt::v11::basic_string_view<char>, fmt::v11::detail::vformat_args<char>::type, fmt::v11::detail::locale_ref) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,521,147 ( 0.01%)  ???:at::detail::getCUDAHooks() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,521,146 ( 0.01%)  ???:at::detail::getXPUHooks() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,504,492 ( 0.01%)  ???:std::vector<torch::jit::Token, std::allocator<torch::jit::Token> >::_M_erase(__gnu_cxx::__normal_iterator<torch::jit::Token*, std::vector<torch::jit::Token, std::allocator<torch::jit::Token> > >) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,454,208 ( 0.01%)  ???:torch::autograd::InputMetadata::InputMetadata(c10::TensorOptions const&, std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>, bool, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,452,768 ( 0.01%)  ???:c10::SymBool::expect_true(char const*, long) const [$HOME/libtorch/lib/libc10.so]
+     4,414,084 ( 0.01%)  ???:at::ThreadLocalState::~ThreadLocalState() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,409,856 ( 0.01%)  ???:std::vector<at::RecordFunctionCallbacksEntry, std::allocator<at::RecordFunctionCallbacksEntry> >::operator=(std::vector<at::RecordFunctionCallbacksEntry, std::allocator<at::RecordFunctionCallbacksEntry> > const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,405,632 ( 0.01%)  ???:void std::vector<unsigned long, std::allocator<unsigned long> >::_M_realloc_insert<unsigned long>(__gnu_cxx::__normal_iterator<unsigned long*, std::vector<unsigned long, std::allocator<unsigned long> > >, unsigned long&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,374,426 ( 0.01%)  ???:torch::autograd::VariableType::(anonymous namespace)::checked_cast_variable(at::Tensor const&, char const*, int) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,347,278 ( 0.01%)  ???:at::detail::getMTIAHooks() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,328,804 ( 0.01%)  ???:torch::autograd::make_variable_differentiable_view(at::Tensor const&, std::optional<torch::autograd::ViewInfo>, std::optional<torch::autograd::ViewInfo>, bool, torch::autograd::CreationMeta, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,307,808 ( 0.01%)  ???:std::__detail::__variant::__gen_vtable_impl<true, std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::_Variant_storage<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>::_M_reset_impl()::{lambda(auto:1&&)#1}&&, std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&)>, std::tuple<std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke(std::__detail::__variant::_Variant_storage<false, c10::SmallVector<c10::SymInt, 5u>, at::Tensor>::_M_reset_impl()::{lambda(auto:1&&)#1}&&, std::variant<c10::SmallVector<c10::SymInt, 5u>, at::Tensor>&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,294,554 ( 0.01%)  ???:char const* fmt::v11::detail::parse_replacement_field<char, fmt::v11::detail::vformat_to<char>(fmt::v11::detail::buffer<char>&, fmt::v11::basic_string_view<char>, fmt::v11::detail::vformat_args<char>::type, fmt::v11::detail::locale_ref)::format_handler&>(char const*, char const*, fmt::v11::detail::vformat_to<char>(fmt::v11::detail::buffer<char>&, fmt::v11::basic_string_view<char>, fmt::v11::detail::vformat_args<char>::type, fmt::v11::detail::locale_ref)::format_handler&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,287,492 ( 0.01%)  src/world/cells.hpp:bt::(anonymous namespace)::ring_spans(bt::CellIndex const&, int, int, int, std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > >&)
+     4,283,046 ( 0.01%)  ???:c10::impl::OperatorEntry::missingKernel() const [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,230,734 ( 0.01%)  ???:at::TensorIteratorBase::for_each(c10::function_ref<void (char**, long const*, long, long)>, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,210,820 ( 0.01%)  ???:__tls_init [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,210,752 ( 0.01%)  ???:void std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_assign<std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_assign(std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> > const&)::{lambda(std::__detail::_Hash_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, true> const*)#1}>(std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> > const&, std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_assign(std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> > const&)::{lambda(std::__detail::_Hash_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, true> const*)#1} const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,209,109 ( 0.01%)  ???:c10::intrusive_ptr<c10::VariableVersion::VersionCounter, c10::detail::intrusive_target_default_null_type<c10::VariableVersion::VersionCounter> >::reset_() [$HOME/libtorch/lib/libc10.so]
+     4,196,498 ( 0.01%)  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_construct.h:std::vector<at::Tensor, std::allocator<at::Tensor> >::~vector()
+     4,176,049 ( 0.01%)  ???:c10::impl::OperatorEntry::deregisterKernel_(c10::Dispatcher const&, std::optional<c10::DispatchKey>, std::_List_iterator<c10::impl::AnnotatedKernel>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,127,124 ( 0.01%)  ???:0x000000000014a000 [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     4,125,056 ( 0.01%)  ???:function_traits<at::native::(anonymous namespace)::glu_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>::ArgsTuple at::native::DEFAULT::dereference_vec_impl<function_traits<at::native::(anonymous namespace)::glu_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>, 0ul, 1ul>(char* restrict*, function_traits<at::native::(anonymous namespace)::glu_kernel(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#2}&>::result_type const&, unsigned long, long, std::integer_sequence<unsigned long, 0ul, 1ul>) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,124,654 ( 0.01%)  ???:c10::Argument::~Argument() [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,114,602 ( 0.01%)  ???:torch::jit::(anonymous namespace)::SchemaParser::parseArgument(unsigned long, bool, bool) [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,077,436 ( 0.01%)  ???:torch::autograd::VariableType::(anonymous namespace)::add_Tensor(c10::DispatchKeySet, at::Tensor const&, at::Tensor const&, c10::Scalar const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     4,030,516 ( 0.01%)  ???:torch::autograd::impl::get_autograd_meta(at::TensorBase const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,999,499 ( 0.01%)  ???:at::detail::getHIPHooks() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,999,499 ( 0.01%)  ???:at::detail::getMPSHooks() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,969,209 ( 0.01%)  ???:fmt::v11::basic_appender<char> fmt::v11::detail::copy_noinline<char, char const*, fmt::v11::basic_appender<char> >(char const*, char const*, fmt::v11::basic_appender<char>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,883,972 ( 0.01%)  ???:torch::autograd::set_history(at::Tensor const&, std::shared_ptr<torch::autograd::Node> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,876,840 ( 0.01%)  ???:torch::autograd::AutogradMeta::AutogradMeta(c10::TensorImpl*, bool, torch::autograd::Edge) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,824,314 ( 0.01%)  ???:std::__detail::__variant::__gen_vtable_impl<true, std::__detail::__variant::_Multi_array<c10::FunctionSchema const& (*)(c10::detail::overloaded_t<torch::jit::Operator::schema() const::{lambda(torch::jit::Operator::C10Operator const&)#1}, torch::jit::Operator::schema() const::{lambda(torch::jit::Operator::JitOnlyOperator const&)#2}>&&, std::variant<torch::jit::Operator::C10Operator, torch::jit::Operator::JitOnlyOperator> const&)>, std::tuple<std::variant<torch::jit::Operator::C10Operator, torch::jit::Operator::JitOnlyOperator> const&>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke(c10::detail::overloaded_t<torch::jit::Operator::schema() const::{lambda(torch::jit::Operator::C10Operator const&)#1}, torch::jit::Operator::schema() const::{lambda(torch::jit::Operator::JitOnlyOperator const&)#2}>&&, std::variant<torch::jit::Operator::C10Operator, torch::jit::Operator::JitOnlyOperator> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,770,168 ( 0.01%)  ???:at::TensorIteratorBase::numel() const [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,759,600 ( 0.01%)  ???:std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::shared_ptr<c10::SafePyObject> > >, std::__detail::_Select1st, std::equal_to<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::hash<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::clear() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,744,000 ( 0.01%)  ???:float at::vec::map_reduce_all<float, at::native::(anonymous namespace)::_vec_log_softmax_lastdim<float>(float const*, float*, long, long)::{lambda(long, long)#1}::operator()(long, long) const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2}, at::native::(anonymous namespace)::_vec_log_softmax_lastdim<float>(float const*, float*, long, long)::{lambda(long, long)#1}::operator()(long, long) const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#3}, 0>(at::native::(anonymous namespace)::_vec_log_softmax_lastdim<float>(float const*, float*, long, long)::{lambda(long, long)#1}::operator()(long, long) const::{lambda(at::vec::DEFAULT::Vectorized<float>)#2} const&, at::native::(anonymous namespace)::_vec_log_softmax_lastdim<float>(float const*, float*, long, long)::{lambda(long, long)#1}::operator()(long, long) const::{lambda(at::vec::DEFAULT::Vectorized<float>, at::vec::DEFAULT::Vectorized<float>)#3} const&, float const*, long) [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,729,168 ( 0.01%)  ???:torch::autograd::TraceableFunction::TraceableFunction() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,715,392 ( 0.01%)  ???:at::RecordFunction::RecordFunction(at::StepCallbacks&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,688,862 ( 0.01%)  ???:at::native::DispatchStubImpl::get_call_ptr(c10::DeviceType, void*, void*, void*) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,677,850 ( 0.01%)  ???:bool c10::_compute_non_overlapping_and_dense<long>(c10::ArrayRef<long>, c10::ArrayRef<long>) [$HOME/libtorch/lib/libc10.so]
+     3,661,684 ( 0.01%)  ???:at::impl::SavedTensorDefaultHooksTLS::SavedTensorDefaultHooksTLS(at::impl::SavedTensorDefaultHooksTLS const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,565,030 ( 0.01%)  ???:at::native::(anonymous namespace)::inferUnsqueezeGeometry_symint(at::Tensor const&, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,564,276 ( 0.01%)  ???:at::meta::resize_reduction(at::impl::MetaBase&, at::Tensor const&, c10::OptionalArrayRef<long>, bool, c10::ScalarType, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,561,896 ( 0.01%)  ???:at::(anonymous namespace)::(anonymous namespace)::wrapper_CPU__as_strided(at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,553,536 ( 0.01%)  ???:at::TensorIteratorBase::TensorIteratorBase() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,546,914 ( 0.01%)  ???:torch::autograd::VariableType::(anonymous namespace)::sum_dim_IntList(c10::DispatchKeySet, at::Tensor const&, c10::OptionalArrayRef<long>, bool, std::optional<c10::ScalarType>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,537,930 ( 0.01%)  ???:at::detail::check_size_nonnegative(c10::ArrayRef<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,519,692 ( 0.01%)  ???:torch::autograd::impl::gradient_edge(at::Tensor const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,494,342 ( 0.01%)  ???:at::infer_size_dimvector(c10::ArrayRef<long>, c10::ArrayRef<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,475,939 ( 0.01%)  ???:c10::impl::PyObjectSlot::maybe_destroy_pyobj() [$HOME/libtorch/lib/libc10.so]
+     3,471,484 ( 0.01%)  ???:torch::jit::parseSchemaOrName(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,422,144 ( 0.01%)  ???:torch::autograd::Node::set_next_edges(std::vector<torch::autograd::Edge, std::allocator<torch::autograd::Edge> >&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,417,284 ( 0.01%)  ???:at::detail::empty_cpu(c10::ArrayRef<long>, c10::ScalarType, bool, std::optional<c10::MemoryFormat>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,412,342 ( 0.01%)  ???:at::native::(anonymous namespace)::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,357,163 ( 0.01%)  ???:c10::impl::OperatorEntry::~OperatorEntry() [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,336,312 ( 0.01%)  ???:c10::fromIntArrayRefSlow(c10::ArrayRef<long>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,332,300 ( 0.01%)  ???:std::_Hashtable<c10::Symbol, c10::Symbol, std::allocator<c10::Symbol>, std::__detail::_Identity, std::equal_to<c10::Symbol>, std::hash<c10::Symbol>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true> >::_Hashtable(std::_Hashtable<c10::Symbol, c10::Symbol, std::allocator<c10::Symbol>, std::__detail::_Identity, std::equal_to<c10::Symbol>, std::hash<c10::Symbol>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, true, true> >&&, std::allocator<std::__detail::_Hash_node<c10::Symbol, true> >&&, std::integral_constant<bool, true>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,284,572 ( 0.01%)  ???:torch::jit::Source::Source(c10::basic_string_view<char>, std::optional<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, unsigned long, std::shared_ptr<torch::jit::SourceRangeUnpickler>, torch::jit::Source::CopiesString) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,283,504 ( 0.01%)  ???:at::native::slice(at::Tensor const&, long, std::optional<long>, std::optional<long>, long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,194,660 ( 0.01%)  ???:torch::autograd::VariableType::(anonymous namespace)::slice_Tensor(c10::DispatchKeySet, at::Tensor const&, long, std::optional<c10::SymInt>, std::optional<c10::SymInt>, c10::SymInt) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,192,326 ( 0.01%)  ???:c10::impl::ExcludeDispatchKeyGuard::~ExcludeDispatchKeyGuard() [$HOME/libtorch/lib/libc10.so]
+     3,178,332 ( 0.01%)  ???:c10::Dispatcher::registerImpl(c10::OperatorName, std::optional<c10::DispatchKey>, c10::KernelFunction, std::optional<c10::impl::CppSignature>, std::unique_ptr<c10::FunctionSchema, std::default_delete<c10::FunctionSchema> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,162,293 ( 0.01%)  ???:c10::ProfiledCPUMemoryReporter::New(void*, unsigned long) [$HOME/libtorch/lib/libc10.so]
+     3,102,016 ( 0.01%)  ???:at::_ops::slice_Tensor::call(at::Tensor const&, long, std::optional<c10::SymInt>, std::optional<c10::SymInt>, c10::SymInt) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,083,336 ( 0.01%)  ???:at::native::copy_impl(at::Tensor&, at::Tensor const&, bool) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,058,243 ( 0.01%)  ???:fmt::v11::basic_appender<char> fmt::v11::detail::write<char, fmt::v11::basic_appender<char>, unsigned long long, 0>(fmt::v11::basic_appender<char>, unsigned long long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,052,848 ( 0.01%)  ???:at::native::DispatchStubImpl::try_choose_cpu_impl(void*, void*, void*) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,032,251 ( 0.01%)  ???:c10::Argument& std::vector<c10::Argument, std::allocator<c10::Argument> >::emplace_back<c10::Argument>(c10::Argument&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,023,504 ( 0.01%)  ???:std::pair<unsigned long, unsigned long> const* std::__find_if<std::pair<unsigned long, unsigned long> const*, __gnu_cxx::__ops::_Iter_pred<torch::autograd::Node::task_should_compute_output(std::initializer_list<std::pair<unsigned long, unsigned long> >) const::{lambda(std::pair<unsigned long, unsigned long>)#1}> >(std::pair<unsigned long, unsigned long> const*, std::pair<unsigned long, unsigned long> const*, __gnu_cxx::__ops::_Iter_pred<torch::autograd::Node::task_should_compute_output(std::initializer_list<std::pair<unsigned long, unsigned long> >) const::{lambda(std::pair<unsigned long, unsigned long>)#1}>, std::random_access_iterator_tag) [clone .constprop.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     3,019,888 ( 0.01%)  ???:torch::autograd::SavedVariable::reset_data() [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,983,776 ( 0.01%)  ???:torch::autograd::impl::materialize_autograd_meta(at::TensorBase const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,962,272 ( 0.01%)  ???:at::getStepCallbacks(at::RecordScope) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,898,192 ( 0.00%)  ???:c10::ProfiledCPUMemoryReporter::Delete(void*) [$HOME/libtorch/lib/libc10.so]
+     2,870,140 ( 0.00%)  ???:c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt>), &at::(anonymous namespace)::(anonymous namespace)::wrapper_CPU__as_strided>, at::Tensor, c10::guts::typelist::typelist<at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt> > >, at::Tensor (at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt>)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, c10::ArrayRef<c10::SymInt>, c10::ArrayRef<c10::SymInt>, std::optional<c10::SymInt>) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,864,692 ( 0.00%)  ???:torch::autograd::Node::task_should_compute_output(std::initializer_list<std::pair<unsigned long, unsigned long> >) const::{lambda(std::pair<unsigned long, unsigned long>)#1}::operator()(std::pair<unsigned long, unsigned long>) const [clone .isra.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,859,120 ( 0.00%)  ???:std::_Deque_base<std::pair<c10::SafePyObject, c10::SafePyObject>, std::allocator<std::pair<c10::SafePyObject, c10::SafePyObject> > >::_M_initialize_map(unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,834,202 ( 0.00%)  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/include/bits/streambuf.tcc:std::basic_streambuf<char, std::char_traits<char> >::xsputn(char const*, long) [/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib64/libstdc++.so.6.0.32]
+     2,813,752 ( 0.00%)  ???:at::native::fill_out(at::Tensor&, c10::Scalar const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,806,272 ( 0.00%)  ???:at::functorch::setFuncTorchTLS(std::shared_ptr<at::functorch::FuncTorchTLSBase const> const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,789,288 ( 0.00%)  ???:torch::autograd::SavedVariable::unpack(std::shared_ptr<torch::autograd::Node>) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,778,856 ( 0.00%)  ???:at::_ops::mul_Tensor::call(at::Tensor const&, at::Tensor const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,773,616 ( 0.00%)  ???:std::vector<at::Tensor, std::allocator<at::Tensor> >::reserve(unsigned long) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,761,448 ( 0.00%)  ???:at::RecordFunction::~RecordFunction() [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,749,731 ( 0.00%)  ???:c10::detail::_str_wrapper<char const*, char const* const&, char const*, unsigned int const&>::call[abi:cxx11](char const* const&, char const* const&, char const* const&, unsigned int const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,723,536 ( 0.00%)  ???:posix_memalign [/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6]
+     2,723,365 ( 0.00%)  ???:c10::DefaultCPUAllocator::allocate(unsigned long) [$HOME/libtorch/lib/libc10.so]
+     2,717,684 ( 0.00%)  ???:torch::autograd::VariableType::(anonymous namespace)::add__Tensor(c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,714,000 ( 0.00%)  ???:torch::autograd::AutogradMeta::fw_grad(unsigned long, at::TensorBase const&) const'2 [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,706,052 ( 0.00%)  ???:at::SavedTensorDefaultHooks::set_tls_state(at::impl::SavedTensorDefaultHooksTLS const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,703,552 ( 0.00%)  ???:torch::autograd::call_tensor_pre_hooks(torch::autograd::Node&, std::vector<at::Tensor, std::allocator<at::Tensor> >) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,703,456 ( 0.00%)  ???:torch::autograd::Node::operator()(std::vector<at::Tensor, std::allocator<at::Tensor> >&&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,689,554 ( 0.00%)  ???:c10::TensorType::equals(c10::Type const&) const [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,689,216 ( 0.00%)  ???:c10::TensorImpl::has_storage() const [$HOME/libtorch/lib/libc10.so]
+     2,687,636 ( 0.00%)  ???:torch::jit::deregisterOperator(c10::FunctionSchema const&) [$HOME/libtorch/lib/libtorch_cpu.so]
+     2,678,704 ( 0.00%)  ???:std::_Optional_payload_base<c10::SymInt>::_M_reset() [clone .part.0] [$HOME/libtorch/lib/libtorch_cpu.so]
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/ext/atomicity.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 58 ----------------------------------------
+        .             // Functions for portable atomic access.
+        .             // To abstract locking primitives across all thread policies, use:
+        .             // __exchange_and_add_dispatch
+        .             // __atomic_add_dispatch
+        .           #ifdef _GLIBCXX_ATOMIC_BUILTINS
+        .             inline _Atomic_word
+        .             __attribute__((__always_inline__))
+        .             __exchange_and_add(volatile _Atomic_word* __mem, int __val)
+2,628,038 ( 0.00%)    { return __atomic_fetch_add(__mem, __val, __ATOMIC_ACQ_REL); }
+        .           
+        .             inline void
+        .             __attribute__((__always_inline__))
+        .             __atomic_add(volatile _Atomic_word* __mem, int __val)
+        .             { __atomic_fetch_add(__mem, __val, __ATOMIC_ACQ_REL); }
+        .           #else
+        .             _Atomic_word
+        .             __exchange_and_add(volatile _Atomic_word*, int) _GLIBCXX_NOTHROW;
+-- line 74 ----------------------------------------
+-- line 76 ----------------------------------------
+        .             void
+        .             __atomic_add(volatile _Atomic_word*, int) _GLIBCXX_NOTHROW;
+        .           #endif
+        .           
+        .             inline _Atomic_word
+        .             __attribute__((__always_inline__))
+        .             __exchange_and_add_single(_Atomic_word* __mem, int __val)
+        .             {
+  247,967 ( 0.00%)      _Atomic_word __result = *__mem;
+  495,934 ( 0.00%)      *__mem += __val;
+        .               return __result;
+        .             }
+        .           
+        .             inline void
+        .             __attribute__((__always_inline__))
+        .             __atomic_add_single(_Atomic_word* __mem, int __val)
+        .             { *__mem += __val; }
+        .           
+        .             inline _Atomic_word
+        .             __attribute__ ((__always_inline__))
+        .             __exchange_and_add_dispatch(_Atomic_word* __mem, int __val)
+        .             {
+3,123,972 ( 0.01%)      if (__is_single_threaded())
+        .                 return __exchange_and_add_single(__mem, __val);
+        .               else
+1,314,019 ( 0.00%)        return __exchange_and_add(__mem, __val);
+        .             }
+        .           
+        .             inline void
+        .             __attribute__ ((__always_inline__))
+        .             __atomic_add_dispatch(_Atomic_word* __mem, int __val)
+        .             {
+        .               if (__is_single_threaded())
+        .                 __atomic_add_single(__mem, __val);
+-- line 109 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_algobase.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 225 ----------------------------------------
+        .              *
+        .              *  This is the simple classic generic implementation.  It will work on
+        .              *  temporary expressions, since they are only evaluated once, unlike a
+        .              *  preprocessor macro.
+        .             */
+        .             template<typename _Tp>
+        .               _GLIBCXX14_CONSTEXPR
+        .               inline const _Tp&
+    4,570 ( 0.00%)      min(const _Tp& __a, const _Tp& __b)
+        .               {
+        .                 // concept requirements
+        .                 __glibcxx_function_requires(_LessThanComparableConcept<_Tp>)
+        .                 //return __b < __a ? __b : __a;
+   47,117 ( 0.00%)        if (__b < __a)
+        .           	return __b;
+        .                 return __a;
+        .               }
+        .           
+        .             /**
+        .              *  @brief This does what you think it does.
+        .              *  @ingroup sorting_algorithms
+        .              *  @param  __a  A thing of arbitrary type.
+-- line 246 ----------------------------------------
+-- line 249 ----------------------------------------
+        .              *
+        .              *  This is the simple classic generic implementation.  It will work on
+        .              *  temporary expressions, since they are only evaluated once, unlike a
+        .              *  preprocessor macro.
+        .             */
+        .             template<typename _Tp>
+        .               _GLIBCXX14_CONSTEXPR
+        .               inline const _Tp&
+    1,200 ( 0.00%)      max(const _Tp& __a, const _Tp& __b)
+        .               {
+        .                 // concept requirements
+        .                 __glibcxx_function_requires(_LessThanComparableConcept<_Tp>)
+        .                 //return  __a < __b ? __b : __a;
+   90,138 ( 0.00%)        if (__a < __b)
+        3 ( 0.00%)  	return __b;
+        2 ( 0.00%)        return __a;
+        .               }
+        .           
+        .             /**
+        .              *  @brief This does what you think it does.
+        .              *  @ingroup sorting_algorithms
+        .              *  @param  __a  A thing of arbitrary type.
+        .              *  @param  __b  Another thing of arbitrary type.
+        .              *  @param  __comp  A @link comparison_functors comparison functor@endlink.
+-- line 272 ----------------------------------------
+-- line 390 ----------------------------------------
+        .           	      ++__result;
+        .           	    }
+        .           	  return __result;
+        .           	}
+        .           
+        .                 template<typename _Tp, typename _Up>
+        .           	static void
+        .           	__assign_one(_Tp* __to, _Up* __from)
+    2,156 ( 0.00%)  	{ *__to = *__from; }
+        .               };
+        .           
+        .           #if __cplusplus >= 201103L
+        .             template<>
+        .               struct __copy_move<true, false, random_access_iterator_tag>
+        .               {
+        .                 template<typename _II, typename _OI>
+        .           	_GLIBCXX20_CONSTEXPR
+-- line 406 ----------------------------------------
+-- line 415 ----------------------------------------
+        .           	      ++__result;
+        .           	    }
+        .           	  return __result;
+        .           	}
+        .           
+        .                 template<typename _Tp, typename _Up>
+        .           	static void
+        .           	__assign_one(_Tp* __to, _Up* __from)
+    4,704 ( 0.00%)  	{ *__to = std::move(*__from); }
+        .               };
+        .           #endif
+        .           
+        .             template<bool _IsMove>
+        .               struct __copy_move<_IsMove, true, random_access_iterator_tag>
+        .               {
+        .                 template<typename _Tp, typename _Up>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	static _Up*
+      601 ( 0.00%)  	__copy_m(_Tp* __first, _Tp* __last, _Up* __result)
+        .           	{
+    1,176 ( 0.00%)  	  const ptrdiff_t _Num = __last - __first;
+   25,959 ( 0.00%)  	  if (__builtin_expect(_Num > 1, true))
+   75,414 ( 0.00%)  	    __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+1,042,040 ( 0.00%)  => ???:0x0000000000147340 (4x)
+    1,686 ( 0.00%)  	  else if (_Num == 1)
+        .           	    std::__copy_move<_IsMove, false, random_access_iterator_tag>::
+        .           	      __assign_one(__result, __first);
+    2,529 ( 0.00%)  	  return __result + _Num;
+        .           	}
+        .               };
+        .           
+        .           _GLIBCXX_BEGIN_NAMESPACE_CONTAINER
+        .           
+        .             template<typename _Tp, typename _Ref, typename _Ptr>
+        .               struct _Deque_iterator;
+        .           
+-- line 449 ----------------------------------------
+-- line 722 ----------------------------------------
+        .               struct __copy_move_backward<true, false, random_access_iterator_tag>
+        .               {
+        .                 template<typename _BI1, typename _BI2>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	static _BI2
+        .           	__copy_move_b(_BI1 __first, _BI1 __last, _BI2 __result)
+        .           	{
+        .           	  typename iterator_traits<_BI1>::difference_type
+    8,284 ( 0.00%)  	    __n = __last - __first;
+   18,766 ( 0.00%)  	  for (; __n > 0; --__n)
+        .           	    *--__result = std::move(*--__last);
+        .           	  return __result;
+        .           	}
+        .               };
+        .           #endif
+        .           
+        .             template<bool _IsMove>
+        .               struct __copy_move_backward<_IsMove, true, random_access_iterator_tag>
+        .               {
+        .                 template<typename _Tp, typename _Up>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	static _Up*
+        .           	__copy_move_b(_Tp* __first, _Tp* __last, _Up* __result)
+        .           	{
+    5,404 ( 0.00%)  	  const ptrdiff_t _Num = __last - __first;
+    5,404 ( 0.00%)  	  if (__builtin_expect(_Num > 1, true))
+   17,068 ( 0.00%)  	    __builtin_memmove(__result - _Num, __first, sizeof(_Tp) * _Num);
+    5,765 ( 0.00%)  => ???:0x0000000000147340 (507x)
+    2,086 ( 0.00%)  	  else if (_Num == 1)
+        .           	    std::__copy_move<_IsMove, false, random_access_iterator_tag>::
+        .           	      __assign_one(__result - 1, __first);
+        .           	  return __result - _Num;
+        .           	}
+        .               };
+        .           
+        .             template<bool _IsMove, typename _BI1, typename _BI2>
+        .               _GLIBCXX20_CONSTEXPR
+-- line 757 ----------------------------------------
+-- line 910 ----------------------------------------
+        .           
+        .             template<typename _ForwardIterator, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<!__is_scalar<_Tp>::__value, void>::__type
+        .               __fill_a1(_ForwardIterator __first, _ForwardIterator __last,
+        .           	      const _Tp& __value)
+        .               {
+      296 ( 0.00%)        for (; __first != __last; ++__first)
+      392 ( 0.00%)  	*__first = __value;
+        .               }
+        .           
+        .             template<typename _ForwardIterator, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<__is_scalar<_Tp>::__value, void>::__type
+        .               __fill_a1(_ForwardIterator __first, _ForwardIterator __last,
+        .           	      const _Tp& __value)
+        .               {
+    7,145 ( 0.00%)        const _Tp __tmp = __value;
+6,027,807 ( 0.01%)        for (; __first != __last; ++__first)
+4,073,305 ( 0.01%)  	*__first = __tmp;
+    1,310 ( 0.00%)  => ???:0x0000000000147d40 (105x)
+        .               }
+        .           
+        .             // Specialization: for char types we can use memset.
+        .             template<typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<__is_byte<_Tp>::__value, void>::__type
+        .               __fill_a1(_Tp* __first, _Tp* __last, const _Tp& __c)
+-- line 939 ----------------------------------------
+-- line 943 ----------------------------------------
+        .                 if (std::is_constant_evaluated())
+        .           	{
+        .           	  for (; __first != __last; ++__first)
+        .           	    *__first = __tmp;
+        .           	  return;
+        .           	}
+        .           #endif
+        .                 if (const size_t __len = __last - __first)
+      130 ( 0.00%)  	__builtin_memset(__first, static_cast<unsigned char>(__tmp), __len);
+  210,646 ( 0.00%)  => ???:0x0000000000147d40 (24x)
+        .               }
+        .           
+        .             template<typename _Ite, typename _Cont, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline void
+        .               __fill_a1(::__gnu_cxx::__normal_iterator<_Ite, _Cont> __first,
+        .           	      ::__gnu_cxx::__normal_iterator<_Ite, _Cont> __last,
+        .           	      const _Tp& __value)
+-- line 959 ----------------------------------------
+-- line 1109 ----------------------------------------
+        .                 static_assert(is_integral<_Size>{}, "fill_n must pass integral size");
+        .           #endif
+        .                 return __fill_n_a1(__first, __n, __value);
+        .               }
+        .           
+        .             template<typename _OutputIterator, typename _Size, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline _OutputIterator
+      104 ( 0.00%)      __fill_n_a(_OutputIterator __first, _Size __n, const _Tp& __value,
+        .           	       std::random_access_iterator_tag)
+        .               {
+        .           #if __cplusplus >= 201103L
+        .                 static_assert(is_integral<_Size>{}, "fill_n must pass integral size");
+        .           #endif
+   15,130 ( 0.00%)        if (__n <= 0)
+      468 ( 0.00%)  	return __first;
+        .           
+        .                 __glibcxx_requires_can_increment(__first, __n);
+        .           
+   14,142 ( 0.00%)        std::__fill_a(__first, __first + __n, __value);
+    8,584 ( 0.00%)        return __first + __n;
+        .               }
+        .           
+        .             /**
+        .              *  @brief Fills the range [first,first+n) with copies of value.
+        .              *  @ingroup mutating_algorithms
+        .              *  @param  __first  An output iterator.
+        .              *  @param  __n      The count of copies to perform.
+        .              *  @param  __value  A reference-to-const of arbitrary type.
+-- line 1137 ----------------------------------------
+-- line 1510 ----------------------------------------
+        .           
+        .             /// This is a helper function for the sort routines and for random.tcc.
+        .             //  Precondition: __n > 0.
+        .             template<typename _Tp>
+        .               inline _GLIBCXX_CONSTEXPR _Tp
+        .               __lg(_Tp __n)
+        .               {
+        .           #if __cplusplus >= 201402L
+   30,584 ( 0.00%)        return std::__bit_width(make_unsigned_t<_Tp>(__n)) - 1;
+        .           #else
+        .                 // Use +__n so it promotes to at least int.
+        .                 const int __sz = sizeof(+__n);
+        .                 int __w = __sz * __CHAR_BIT__ - 1;
+        .                 if (__sz == sizeof(long long))
+        .           	__w -= __builtin_clzll(+__n);
+        .                 else if (__sz == sizeof(long))
+        .           	__w -= __builtin_clzl(+__n);
+-- line 1526 ----------------------------------------
+-- line 2060 ----------------------------------------
+        .             /// This is an overload used by find algos for the RAI case.
+        .             template<typename _RandomAccessIterator, typename _Predicate>
+        .               _GLIBCXX20_CONSTEXPR
+        .               _RandomAccessIterator
+        .               __find_if(_RandomAccessIterator __first, _RandomAccessIterator __last,
+        .           	      _Predicate __pred, random_access_iterator_tag)
+        .               {
+        .                 typename iterator_traits<_RandomAccessIterator>::difference_type
+      134 ( 0.00%)  	__trip_count = (__last - __first) >> 2;
+        .           
+    1,777 ( 0.00%)        for (; __trip_count > 0; --__trip_count)
+        .           	{
+        .           	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           
+        .           	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+-- line 2078 ----------------------------------------
+-- line 2081 ----------------------------------------
+        .           	    return __first;
+        .           	  ++__first;
+        .           
+        .           	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	}
+        .           
+      666 ( 0.00%)        switch (__last - __first)
+        .           	{
+        .           	case 3:
+        .           	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 2:
+        4 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 1:
+      110 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 0:
+        .           	default:
+        .           	  return __last;
+        .           	}
+        .               }
+-- line 2110 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_vector.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 91 ----------------------------------------
+        .           
+        .                 struct _Vector_impl_data
+        .                 {
+        .           	pointer _M_start;
+        .           	pointer _M_finish;
+        .           	pointer _M_end_of_storage;
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+      238 ( 0.00%)  	_Vector_impl_data() _GLIBCXX_NOEXCEPT
+   34,319 ( 0.00%)  	: _M_start(), _M_finish(), _M_end_of_storage()
+   27,768 ( 0.00%)  => /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libgomp/../../../libgomp/loop.c:GOMP_loop_dynamic_start (182x)
+    1,004 ( 0.00%)  => ???:_dl_runtime_resolve_xsave (1x)
+        .           	{ }
+        .           
+        .           #if __cplusplus >= 201103L
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	_Vector_impl_data(_Vector_impl_data&& __x) noexcept
+    8,736 ( 0.00%)  	: _M_start(__x._M_start), _M_finish(__x._M_finish),
+        .           	  _M_end_of_storage(__x._M_end_of_storage)
+    4,550 ( 0.00%)  	{ __x._M_start = __x._M_finish = __x._M_end_of_storage = pointer(); }
+        .           #endif
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	_M_copy_data(_Vector_impl_data const& __x) _GLIBCXX_NOEXCEPT
+        .           	{
+   30,126 ( 0.00%)  	  _M_start = __x._M_start;
+      499 ( 0.00%)  	  _M_finish = __x._M_finish;
+   24,302 ( 0.00%)  	  _M_end_of_storage = __x._M_end_of_storage;
+        .           	}
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	_M_swap_data(_Vector_impl_data& __x) _GLIBCXX_NOEXCEPT
+        .           	{
+        .           	  // Do not use std::swap(_M_start, __x._M_start), etc as it loses
+        .           	  // information used by TBAA.
+-- line 125 ----------------------------------------
+-- line 359 ----------------------------------------
+        .                 : _M_impl(_Tp_alloc_type(__a), std::move(__x._M_impl))
+        .                 { }
+        .           #endif
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 ~_Vector_base() _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	_M_deallocate(_M_impl._M_start,
+  500,602 ( 0.00%)  		      _M_impl._M_end_of_storage - _M_impl._M_start);
+        .                 }
+        .           
+        .               public:
+        .                 _Vector_impl _M_impl;
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 pointer
+        1 ( 0.00%)        _M_allocate(size_t __n)
+        .                 {
+        .           	typedef __gnu_cxx::__alloc_traits<_Tp_alloc_type> _Tr;
+   14,457 ( 0.00%)  	return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+      301 ( 0.00%)        _M_deallocate(pointer __p, size_t __n)
+        .                 {
+        .           	typedef __gnu_cxx::__alloc_traits<_Tp_alloc_type> _Tr;
+2,571,475 ( 0.00%)  	if (__p)
+    1,716 ( 0.00%)  => /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libgomp/../../../libgomp/loop.c:GOMP_loop_dynamic_next (78x)
+        .           	  _Tr::deallocate(_M_impl, __p, __n);
+        .                 }
+        .           
+        .               protected:
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_create_storage(size_t __n)
+        .                 {
+    1,920 ( 0.00%)  	this->_M_impl._M_start = this->_M_allocate(__n);
+        .           	this->_M_impl._M_finish = this->_M_impl._M_start;
+    3,395 ( 0.00%)  	this->_M_impl._M_end_of_storage = this->_M_impl._M_start + __n;
+        .                 }
+        .               };
+        .           
+        .             /**
+        .              *  @brief A standard container which offers fixed time access to
+        .              *  individual elements in any order.
+        .              *
+        .              *  @ingroup sequences
+-- line 405 ----------------------------------------
+-- line 590 ----------------------------------------
+        .                  *  All the elements of @a __x are copied, but any unused capacity in
+        .                  *  @a __x  will not be copied
+        .                  *  (i.e. capacity() == size() in the new %vector).
+        .                  *
+        .                  *  The newly-created %vector uses a copy of the allocator object used
+        .                  *  by @a __x (unless the allocator traits dictate a different object).
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+       15 ( 0.00%)        vector(const vector& __x)
+        .                 : _Base(__x.size(),
+        .           	_Alloc_traits::_S_select_on_copy(__x._M_get_Tp_allocator()))
+        .                 {
+        .           	this->_M_impl._M_finish =
+        .           	  std::__uninitialized_copy_a(__x.begin(), __x.end(),
+        .           				      this->_M_impl._M_start,
+        .           				      _M_get_Tp_allocator());
+       12 ( 0.00%)        }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 /**
+        .                  *  @brief  %Vector move constructor.
+        .                  *
+        .                  *  The newly-created %vector contains the exact contents of the
+        .                  *  moved instance.
+        .                  *  The contents of the moved instance are a valid, but unspecified
+-- line 614 ----------------------------------------
+-- line 722 ----------------------------------------
+        .           
+        .                 /**
+        .                  *  The dtor only erases the elements, and note that if the
+        .                  *  elements themselves are pointers, the pointed-to memory is
+        .                  *  not touched in any way.  Managing the pointer is the user's
+        .                  *  responsibility.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+4,959,956 ( 0.01%)        ~vector() _GLIBCXX_NOEXCEPT
+        .                 {
+2,479,992 ( 0.00%)  	std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish,
+        .           		      _M_get_Tp_allocator());
+        .           	_GLIBCXX_ASAN_ANNOTATE_BEFORE_DEALLOC;
+4,799,151 ( 0.01%)        }
+        .           
+        .                 /**
+        .                  *  @brief  %Vector assignment operator.
+        .                  *  @param  __x  A %vector of identical element and allocator types.
+        .                  *
+        .                  *  All the elements of @a __x are copied, but any unused capacity in
+        .                  *  @a __x will not be copied.
+        .                  *
+-- line 743 ----------------------------------------
+-- line 798 ----------------------------------------
+        .                  *  This function fills a %vector with @a __n copies of the given
+        .                  *  value.  Note that the assignment completely changes the
+        .                  *  %vector and that the resulting %vector's size is the same as
+        .                  *  the number of elements assigned.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 assign(size_type __n, const value_type& __val)
+   15,009 ( 0.00%)        { _M_fill_assign(__n, __val); }
+  439,879 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/vector.tcc:std::vector<int, std::allocator<int> >::_M_fill_assign(unsigned long, int const&) (6,524x)
+        .           
+        .                 /**
+        .                  *  @brief  Assigns a range to a %vector.
+        .                  *  @param  __first  An input iterator.
+        .                  *  @param  __last   An input iterator.
+        .                  *
+        .                  *  This function fills a %vector with copies of the elements in the
+        .                  *  range [__first,__last).
+-- line 814 ----------------------------------------
+-- line 981 ----------------------------------------
+        .                 crend() const noexcept
+        .                 { return const_reverse_iterator(begin()); }
+        .           #endif
+        .           
+        .                 // [23.2.4.2] capacity
+        .                 /**  Returns the number of elements in the %vector.  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+    3,282 ( 0.00%)        size() const _GLIBCXX_NOEXCEPT
+  198,221 ( 0.00%)        { return size_type(this->_M_impl._M_finish - this->_M_impl._M_start); }
+        .           
+        .                 /**  Returns the size() of the largest possible %vector.  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 max_size() const _GLIBCXX_NOEXCEPT
+        .                 { return _S_max_size(_M_get_Tp_allocator()); }
+        .           
+        .           #if __cplusplus >= 201103L
+-- line 998 ----------------------------------------
+-- line 1004 ----------------------------------------
+        .                  *  number of elements.  If the number is smaller than the
+        .                  *  %vector's current size the %vector is truncated, otherwise
+        .                  *  default constructed elements are appended.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 resize(size_type __new_size)
+        .                 {
+   14,504 ( 0.00%)  	if (__new_size > size())
+      318 ( 0.00%)  	  _M_default_append(__new_size - size());
+    1,483 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/vector.tcc:std::vector<bt::DecisionRecord, std::allocator<bt::DecisionRecord> >::_M_default_append(unsigned long) (2x)
+   14,290 ( 0.00%)  	else if (__new_size < size())
+      135 ( 0.00%)  	  _M_erase_at_end(this->_M_impl._M_start + __new_size);
+        .                 }
+        .           
+        .                 /**
+        .                  *  @brief  Resizes the %vector to the specified number of elements.
+        .                  *  @param  __new_size  Number of elements the %vector should contain.
+        .                  *  @param  __x  Data with which new elements should be populated.
+        .                  *
+        .                  *  This function will %resize the %vector to the specified
+-- line 1023 ----------------------------------------
+-- line 1069 ----------------------------------------
+        .                 /**
+        .                  *  Returns the total number of elements that the %vector can
+        .                  *  hold before needing to allocate more memory.
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 capacity() const _GLIBCXX_NOEXCEPT
+        .                 { return size_type(this->_M_impl._M_end_of_storage
+   38,065 ( 0.00%)  			 - this->_M_impl._M_start); }
+        .           
+        .                 /**
+        .                  *  Returns true if the %vector is empty.  (Thus begin() would
+        .                  *  equal end().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 bool
+        .                 empty() const _GLIBCXX_NOEXCEPT
+-- line 1085 ----------------------------------------
+-- line 1115 ----------------------------------------
+        .                  *
+        .                  *  This operator allows for easy, array-style, data access.
+        .                  *  Note that data access with this operator is unchecked and
+        .                  *  out_of_range lookups are not defined. (For checked lookups
+        .                  *  see at().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 reference
+    1,944 ( 0.00%)        operator[](size_type __n) _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	__glibcxx_requires_subscript(__n);
+  443,997 ( 0.00%)  	return *(this->_M_impl._M_start + __n);
+        .                 }
+        .           
+        .                 /**
+        .                  *  @brief  Subscript access to the data contained in the %vector.
+        .                  *  @param __n The index of the element for which data should be
+        .                  *  accessed.
+        .                  *  @return  Read-only (constant) reference to data.
+        .                  *
+-- line 1134 ----------------------------------------
+-- line 1137 ----------------------------------------
+        .                  *  out_of_range lookups are not defined. (For checked lookups
+        .                  *  see at().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 const_reference
+        .                 operator[](size_type __n) const _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	__glibcxx_requires_subscript(__n);
+1,274,125 ( 0.00%)  	return *(this->_M_impl._M_start + __n);
+        .                 }
+        .           
+        .               protected:
+        .                 /// Safety check used only from at().
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_range_check(size_type __n) const
+        .                 {
+-- line 1153 ----------------------------------------
+-- line 1249 ----------------------------------------
+        .                 // DR 464. Suggestion for new member functions in standard containers.
+        .                 // data access
+        .                 /**
+        .                  *   Returns a pointer such that [data(), data() + size()) is a valid
+        .                  *   range.  For a non-empty %vector, data() == &front().
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 _Tp*
+        4 ( 0.00%)        data() _GLIBCXX_NOEXCEPT
+    5,696 ( 0.00%)        { return _M_data_ptr(this->_M_impl._M_start); }
+        .           
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 const _Tp*
+        .                 data() const _GLIBCXX_NOEXCEPT
+  258,461 ( 0.00%)        { return _M_data_ptr(this->_M_impl._M_start); }
+        .           
+        .                 // [23.2.4.3] modifiers
+        .                 /**
+        .                  *  @brief  Add data to the end of the %vector.
+        .                  *  @param  __x  Data to be added.
+        .                  *
+        .                  *  This is a typical stack operation.  The function creates an
+        .                  *  element at the end of the %vector and assigns the given data
+        .                  *  to it.  Due to the nature of a %vector this operation can be
+        .                  *  done in constant time if the %vector has preallocated space
+        .                  *  available.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+       48 ( 0.00%)        push_back(const value_type& __x)
+        .                 {
+  220,112 ( 0.00%)  	if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage)
+        .           	  {
+        .           	    _GLIBCXX_ASAN_ANNOTATE_GROW(1);
+        .           	    _Alloc_traits::construct(this->_M_impl, this->_M_impl._M_finish,
+        .           				     __x);
+  202,920 ( 0.00%)  	    ++this->_M_impl._M_finish;
+        .           	    _GLIBCXX_ASAN_ANNOTATE_GREW(1);
+        .           	  }
+        .           	else
+    9,467 ( 0.00%)  	  _M_realloc_insert(end(), __x);
+  204,995 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/vector.tcc:void std::vector<int, std::allocator<int> >::_M_realloc_insert<int const&>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, int const&) (1,025x)
+       43 ( 0.00%)        }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 push_back(value_type&& __x)
+      278 ( 0.00%)        { emplace_back(std::move(__x)); }
+    1,385 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/vector.tcc:bt::Check& std::vector<bt::Check, std::allocator<bt::Check> >::emplace_back<bt::Check>(bt::Check&&) [clone .isra.0] (8x)
+        .           
+        .                 template<typename... _Args>
+        .           #if __cplusplus > 201402L
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	reference
+        .           #else
+        .           	void
+        .           #endif
+-- line 1304 ----------------------------------------
+-- line 1595 ----------------------------------------
+        .                  *  Erases all the elements.  Note that this function only erases the
+        .                  *  elements, and that if the elements themselves are pointers, the
+        .                  *  pointed-to memory is not touched in any way.  Managing the pointer is
+        .                  *  the user's responsibility.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 clear() _GLIBCXX_NOEXCEPT
+   52,193 ( 0.00%)        { _M_erase_at_end(this->_M_impl._M_start); }
+        .           
+        .               protected:
+        .                 /**
+        .                  *  Memory expansion handler.  Uses the member allocation function to
+        .                  *  obtain @a n bytes of memory, and then copies [first,last) into it.
+        .                  */
+        .                 template<typename _ForwardIterator>
+        .           	_GLIBCXX20_CONSTEXPR
+-- line 1611 ----------------------------------------
+-- line 1681 ----------------------------------------
+        .                 template<typename _ForwardIterator>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	_M_range_initialize(_ForwardIterator __first, _ForwardIterator __last,
+        .           			    std::forward_iterator_tag)
+        .           	{
+        .           	  const size_type __n = std::distance(__first, __last);
+        .           	  this->_M_impl._M_start
+        8 ( 0.00%)  	    = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+       18 ( 0.00%)  	  this->_M_impl._M_end_of_storage = this->_M_impl._M_start + __n;
+        8 ( 0.00%)  	  this->_M_impl._M_finish =
+        .           	    std::__uninitialized_copy_a(__first, __last,
+        .           					this->_M_impl._M_start,
+        .           					_M_get_Tp_allocator());
+        .           	}
+        .           
+        .                 // Called by the first initialize_dispatch above and by the
+        .                 // vector(n,value,a) constructor.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_fill_initialize(size_type __n, const value_type& __value)
+        .                 {
+      187 ( 0.00%)  	this->_M_impl._M_finish =
+        .           	  std::__uninitialized_fill_n_a(this->_M_impl._M_start, __n, __value,
+        .           					_M_get_Tp_allocator());
+        .                 }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 // Called by the vector(n) constructor.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_default_initialize(size_type __n)
+        .                 {
+      920 ( 0.00%)  	this->_M_impl._M_finish =
+        .           	  std::__uninitialized_default_n_a(this->_M_impl._M_start, __n,
+        .           					   _M_get_Tp_allocator());
+        .                 }
+        .           #endif
+        .           
+        .                 // Internal assign functions follow.  The *_aux functions do the actual
+        .                 // assignment work for the range versions.
+        .           
+-- line 1722 ----------------------------------------
+-- line 1887 ----------------------------------------
+        .                 { return _M_insert_rval(__position, std::move(__v)); }
+        .           #endif
+        .           
+        .                 // Called by _M_fill_insert, _M_insert_aux etc.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 _M_check_len(size_type __n, const char* __s) const
+        .                 {
+   19,746 ( 0.00%)  	if (max_size() - size() < __n)
+        .           	  __throw_length_error(__N(__s));
+        .           
+    4,832 ( 0.00%)  	const size_type __len = size() + (std::max)(size(), __n);
+   27,719 ( 0.00%)  	return (__len < size() || __len > max_size()) ? max_size() : __len;
+        .                 }
+        .           
+        .                 // Called by constructors to check initial size.
+        .                 static _GLIBCXX20_CONSTEXPR size_type
+        .                 _S_check_init_len(size_type __n, const allocator_type& __a)
+        .                 {
+    5,203 ( 0.00%)  	if (__n > _S_max_size(_Tp_alloc_type(__a)))
+        .           	  __throw_length_error(
+        .           	      __N("cannot create std::vector larger than max_size()"));
+        .           	return __n;
+        .                 }
+        .           
+        .                 static _GLIBCXX20_CONSTEXPR size_type
+        .                 _S_max_size(const _Tp_alloc_type& __a) _GLIBCXX_NOEXCEPT
+        .                 {
+-- line 1914 ----------------------------------------
+-- line 1924 ----------------------------------------
+        .                 // Internal erase functions follow.
+        .           
+        .                 // Called by erase(q1,q2), clear(), resize(), _M_fill_assign,
+        .                 // _M_assign_aux.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_erase_at_end(pointer __pos) _GLIBCXX_NOEXCEPT
+        .                 {
+  138,348 ( 0.00%)  	if (size_type __n = this->_M_impl._M_finish - __pos)
+        .           	  {
+        .           	    std::_Destroy(__pos, this->_M_impl._M_finish,
+        .           			  _M_get_Tp_allocator());
+   41,932 ( 0.00%)  	    this->_M_impl._M_finish = __pos;
+        .           	    _GLIBCXX_ASAN_ANNOTATE_SHRINK(__n);
+        .           	  }
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 iterator
+        .                 _M_erase(iterator __position);
+        .           
+-- line 1944 ----------------------------------------
+-- line 1954 ----------------------------------------
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_move_assign(vector&& __x, true_type) noexcept
+        .                 {
+        .           	vector __tmp(get_allocator());
+        .           	this->_M_impl._M_swap_data(__x._M_impl);
+        .           	__tmp._M_impl._M_swap_data(__x._M_impl);
+        .           	std::__alloc_on_move(_M_get_Tp_allocator(), __x._M_get_Tp_allocator());
+        4 ( 0.00%)        }
+       14 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_vector.h:std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::~vector() (1x)
+       14 ( 0.00%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_vector.h:std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::~vector() (1x)
+        .           
+        .                 // Do move assignment when it might not be possible to move source
+        .                 // object's memory, resulting in a linear-time operation.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_move_assign(vector&& __x, false_type)
+        .                 {
+        .           	if (__x._M_get_Tp_allocator() == this->_M_get_Tp_allocator())
+-- line 1970 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: third_party/random123/Random123/philox.h
+--------------------------------------------------------------------------------
+Ir                   
+
+-- line 176 ----------------------------------------
+          .           #if R123_USE_MULHILO32_ASM
+          .           #ifdef __powerpc__
+          .           _mulhilo_asm_tpl(32, uint32_t, "mulhwu")
+          .           #else
+          .           _mulhilo_asm_tpl(32, uint32_t, "mull")
+          .           #endif /* __powerpc__ */
+          .           #else
+          .           #if R123_USE_64BIT
+294,773,262 ( 0.51%)  _mulhilo_dword_tpl(32, uint32_t, uint64_t)
+          .           #elif R123_USE_MULHILO32_MULHI_INTRIN
+          .           _mulhilo_cuda_intrin_tpl(32, uint32_t, R123_MULHILO32_MULHI_INTRIN)
+          .           #else
+          .           _mulhilo_c99_tpl(32, uint32_t)
+          .           #endif
+          .           #endif
+          .           
+          .           #if R123_USE_PHILOX_64BIT
+-- line 192 ----------------------------------------
+-- line 337 ----------------------------------------
+          .               if(R>12){ key = _philox##N##x##W##bumpkey(key); ctr = _philox##N##x##W##round(ctr, key); } \
+          .               if(R>13){ key = _philox##N##x##W##bumpkey(key); ctr = _philox##N##x##W##round(ctr, key); } \
+          .               if(R>14){ key = _philox##N##x##W##bumpkey(key); ctr = _philox##N##x##W##round(ctr, key); } \
+          .               if(R>15){ key = _philox##N##x##W##bumpkey(key); ctr = _philox##N##x##W##round(ctr, key); } \
+          .               return ctr;                                                         \
+          .           }
+          .                    
+          .           _philox2xWbumpkey_tpl(32)
+ 64,711,954 ( 0.11%)  _philox4xWbumpkey_tpl(32)
+          .           _philox2xWround_tpl(32, uint32_t) /* philox2x32round */
+ 86,278,890 ( 0.15%)  _philox4xWround_tpl(32, uint32_t)            /* philo4x32round */
+          .           
+          .           _philoxNxW_tpl(2, 1, 32, uint32_t)    /* philox2x32bijection */
+          .           _philoxNxW_tpl(4, 2, 32, uint32_t)    /* philox4x32bijection */
+          .           #if R123_USE_PHILOX_64BIT
+          .           /** \cond HIDDEN_FROM_DOXYGEN */
+          .           _philox2xWbumpkey_tpl(64)
+          .           _philox4xWbumpkey_tpl(64)
+          .           _philox2xWround_tpl(64, uint64_t) /* philo2x64round */
+-- line 355 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: src/agents/beans.cpp
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 5 ----------------------------------------
+        .           #include "comm/hearing.hpp"
+        .           #include "nn/net.hpp"
+        .           #include "world/grid.hpp"
+        .           
+        .           namespace bt {
+        .           
+        .           void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, uint32_t gtick,
+        .                           const Rng& rng, float* x, SenseInfo& info, SenseScratch& scratch,
+   97,860 ( 0.00%)                  const SenseGrid* grid) {
+   45,668 ( 0.00%)      const int bx = s.bx[size_t(b)], by = s.by[size_t(b)];
+   58,611 ( 0.00%)      const float V = float(c.bean_sight), R = float(c.talk_range);
+   26,096 ( 0.00%)      const int T = ids.id_bits, B = c.message_bits;
+    6,524 ( 0.00%)      std::fill(x, x + c.input_size, 0.0f);
+    3,723 ( 0.00%)      float* p = x;
+        .           
+        .               // Trees: not emptied, within sight, by (distance, index).
+        .               std::vector<std::pair<int, int>>& work = scratch.work;
+        .               work.clear();
+    6,524 ( 0.00%)      const int W = c.width, Vi = c.bean_sight;
+   26,096 ( 0.00%)      const int x0 = std::max(0, bx - Vi), x1 = std::min(W - 1, bx + Vi);
+   26,096 ( 0.00%)      const int y0 = std::max(0, by - Vi), y1 = std::min(W - 1, by + Vi);
+   13,048 ( 0.00%)      if (grid) {
+  704,346 ( 0.00%)          for (int y = y0; y <= y1; ++y)
+8,085,593 ( 0.01%)              for (int x = x0; x <= x1; ++x) {
+3,765,434 ( 0.01%)                  const int t = grid->tree_at[size_t(y) * size_t(W) + size_t(x)];
+3,877,738 ( 0.01%)                  if (t >= 0 && !s.emptied[size_t(t)]) work.push_back(std::make_pair(cheb(bx, by, x, y), t));
+        .                       }
+        .               } else {
+        .                   for (int t = 0; t < c.tree_count; ++t) {
+        .                       if (s.emptied[size_t(t)]) continue;
+        .                       const int d = cheb(bx, by, s.tx[size_t(t)], s.ty[size_t(t)]);
+        .                       if (d <= c.bean_sight) work.push_back(std::make_pair(d, t));
+        .                   }
+        .               }
+        .               std::sort(work.begin(), work.end());
+   23,295 ( 0.00%)      info.nearest_tree = work.empty() ? -1 : work[0].second;
+   18,615 ( 0.00%)      info.nearest_tree_fruit = work.empty() ? 0 : s.fruit[size_t(work[0].second)];
+   60,674 ( 0.00%)      for (int slot = 0; slot < c.visible_trees; ++slot) {
+        .                   if (slot < int(work.size())) {
+   23,409 ( 0.00%)              const int t = work[size_t(slot)].second;
+   46,818 ( 0.00%)              const int dx = s.tx[size_t(t)] - bx, dy = s.ty[size_t(t)] - by;
+    7,803 ( 0.00%)              p[0] = 1.0f;
+        .                       write_bits(ids.tree_id(t), T, p + 1);
+   72,879 ( 0.00%)              p[1 + T] = float(dx) / V;
+   50,184 ( 0.00%)              p[2 + T] = float(dy) / V;
+   57,987 ( 0.00%)              p[3 + T] = float(work[size_t(slot)].first) / V;
+   84,048 ( 0.00%)              p[4 + T] = float(s.fruit[size_t(t)]) / float(c.fruit_per_tree);
+        .                   }
+   80,846 ( 0.00%)          p += 5 + T;
+        .               }
+        .           
+        .               // Predators: within sight, by (distance, index). Beans in the City still see them.
+        .               work.clear();
+   13,048 ( 0.00%)      if (grid) {
+  528,280 ( 0.00%)          for (int y = y0; y <= y1; ++y)
+6,645,955 ( 0.01%)              for (int x = x0; x <= x1; ++x)
+3,769,707 ( 0.01%)                  for (const int* q = grid->predators.begin(x, y); q != grid->predators.end(x, y); ++q)
+    5,644 ( 0.00%)                      work.push_back(std::make_pair(cheb(bx, by, x, y), *q));
+        .               } else {
+        .                   for (int q = 0; q < c.pred_start_count; ++q) {
+        .                       const int d = cheb(bx, by, s.px[size_t(q)], s.py[size_t(q)]);
+        .                       if (d <= c.bean_sight) work.push_back(std::make_pair(d, q));
+        .                   }
+        .               }
+        .               std::sort(work.begin(), work.end());
+   13,048 ( 0.00%)      info.predators_seen = int(work.size());
+   71,182 ( 0.00%)      for (int slot = 0; slot < c.visible_predators; ++slot) {
+        .                   if (slot < int(work.size())) {
+    1,332 ( 0.00%)              const int q = work[size_t(slot)].second;
+    1,332 ( 0.00%)              p[0] = 1.0f;
+    9,324 ( 0.00%)              p[1] = float(s.px[size_t(q)] - bx) / V;
+    9,324 ( 0.00%)              p[2] = float(s.py[size_t(q)] - by) / V;
+    5,328 ( 0.00%)              p[3] = float(work[size_t(slot)].first) / V;
+    5,328 ( 0.00%)              p[4] = s.eating[size_t(q)] > 0 ? 1.0f : 0.0f;
+        .                   }
+    1,124 ( 0.00%)          p += 5;
+        .               }
+        .           
+        .               // Heard beans with their current messages: one rule everywhere.
+    6,824 ( 0.00%)      info.heard.resize(size_t(c.heard_beans));
+   19,472 ( 0.00%)      info.heard_count =
+   97,860 ( 0.00%)          grid ? hear_grid(s, c, grid->beans, b, gtick, rng, info.heard.data(), scratch.hear)
+23,385,762 ( 0.04%)  => $HOME/bean-talk/src/comm/hearing.cpp:bt::hear_grid(bt::Snapshot const&, bt::Config const&, bt::CellIndex const&, int, unsigned int, bt::Rng const&, int*, bt::HearScratch&) (6,524x)
+        .                        : hear_naive(s, c, b, gtick, rng, info.heard.data(), scratch.work, scratch.tied);
+  174,279 ( 0.00%)      for (int slot = 0; slot < c.heard_beans; ++slot) {
+        .                   if (slot < info.heard_count) {
+   57,960 ( 0.00%)              const int o = info.heard[size_t(slot)];
+  173,880 ( 0.00%)              const int dx = s.bx[size_t(o)] - bx, dy = s.by[size_t(o)] - by;
+   19,320 ( 0.00%)              p[0] = 1.0f;
+        .                       write_bits(ids.bean_id(o), T, p + 1);
+  142,023 ( 0.00%)              p[1 + T] = float(dx) / R;
+  135,534 ( 0.00%)              p[2 + T] = float(dy) / R;
+  277,410 ( 0.00%)              p[3 + T] = float(std::max(std::abs(dx), std::abs(dy))) / R;
+        .                       const uint8_t* m = s.message(o);
+1,999,133 ( 0.00%)              for (int k = 0; k < B; ++k) p[4 + T + k] = m[k] ? 1.0f : 0.0f;
+        .                   }
+   84,560 ( 0.00%)          p += 4 + T + B;
+        .               }
+        .           
+        .               // Own state: carrying, in the City, distance to the City / (W / 2).
+   54,043 ( 0.00%)      p[0] = s.carrying[size_t(b)] ? 1.0f : 0.0f;
+   28,237 ( 0.00%)      p[1] = s.in_city(b) ? 1.0f : 0.0f;
+   39,144 ( 0.00%)      p[2] = float(cheb(bx, by, s.city, s.city)) / (float(c.width) / 2.0f);
+   52,192 ( 0.00%)  }
+        .           
+        .           void sample_decision(const Config& c, const IdSpace& ids, const Snapshot& s, int b,
+        .                                uint32_t gtick, const Rng& rng, const float* type_p, const float* target_p,
+   19,860 ( 0.00%)                       const float* signal_p, uint8_t* tgt_bits, uint8_t* sig_bits, Decision& d) {
+        .               const uint32_t e = uint32_t(b);
+    2,648 ( 0.00%)      const int T = ids.id_bits, B = c.message_bits;
+    2,648 ( 0.00%)      if (c.sample_actions) {
+        .                   double p[ACTION_TYPES];
+    5,296 ( 0.00%)          for (int a = 0; a < ACTION_TYPES; ++a) p[a] = double(type_p[a]);
+   17,212 ( 0.00%)          d.type = uint8_t(rng.categorical(p, ACTION_TYPES, e, gtick, ACTION_TYPE, 0));
+  238,068 ( 0.00%)  => $HOME/bean-talk/src/core/rng.cpp:bt::Rng::categorical(double const*, int, unsigned int, unsigned int, unsigned int, unsigned int) const (1,324x)
+   70,172 ( 0.00%)          for (int k = 0; k < T; ++k)
+   47,664 ( 0.00%)              tgt_bits[k] = rng.bernoulli(double(target_p[k]), e, gtick, TARGET_BITS, uint32_t(k));
+   58,256 ( 0.00%)          for (int k = 0; k < B; ++k)
+   68,848 ( 0.00%)              sig_bits[k] = rng.bernoulli(double(signal_p[k]), e, gtick, SIGNAL_BITS, uint32_t(k));
+        .               } else {
+        .                   int best = 0;  // arg-max, lowest index on ties
+        .                   for (int a = 1; a < ACTION_TYPES; ++a)
+    2,648 ( 0.00%)              if (type_p[a] > type_p[best]) best = a;
+        .                   d.type = uint8_t(best);
+        .                   for (int k = 0; k < T; ++k) tgt_bits[k] = target_p[k] >= 0.5f;
+    1,324 ( 0.00%)          for (int k = 0; k < B; ++k) sig_bits[k] = signal_p[k] >= 0.5f;
+        .               }
+        .           
+    2,648 ( 0.00%)      d.target_id = read_bits(tgt_bits, T);
+    1,324 ( 0.00%)      d.target_kind = -1;
+        .               d.target_index = -1;
+    1,324 ( 0.00%)      d.target_valid = false;
+    5,296 ( 0.00%)      if (d.type != GO_TO) return;
+        .               IdKind kind;
+        .               int index;
+        .               ids.decode(d.target_id, kind, index);
+    1,936 ( 0.00%)      if (kind == IdKind::Tree) {
+        .                   // A tree that emptied today is still a valid target.
+    6,646 ( 0.00%)          d.target_valid = index < c.tree_count;
+        .               } else {
+      312 ( 0.00%)          d.target_valid = index < c.max_beans && s.alive[size_t(index)] && index != b;
+        .               }
+    1,936 ( 0.00%)      if (d.target_valid) {
+      878 ( 0.00%)          d.target_kind = kind == IdKind::Tree ? 0 : 1;
+      878 ( 0.00%)          d.target_index = index;
+        .               }
+   11,560 ( 0.00%)  }
+        .           
+    6,524 ( 0.00%)  void move_bean(const Config& c, const Snapshot& s, int b, const Decision& d, int& nx, int& ny) {
+   19,572 ( 0.00%)      nx = s.bx[size_t(b)];
+   13,048 ( 0.00%)      ny = s.by[size_t(b)];
+   48,514 ( 0.00%)      if (d.type == STAY || (d.type == GO_TO && !d.target_valid)) return;  // invalid = stay
+        .               int tx, ty;
+        .               bool tree = false;
+    3,638 ( 0.00%)      if (d.type == GO_HOME) {
+    3,638 ( 0.00%)          tx = ty = s.city;
+   13,821 ( 0.00%)      } else if (d.target_kind == 0) {
+   13,783 ( 0.00%)          tx = s.tx[size_t(d.target_index)];
+    9,176 ( 0.00%)          ty = s.ty[size_t(d.target_index)];
+        .                   tree = true;
+        .               } else {
+       19 ( 0.00%)          tx = s.bx[size_t(d.target_index)];  // the followed bean's S_t cell
+       19 ( 0.00%)          ty = s.by[size_t(d.target_index)];
+        .               }
+   93,712 ( 0.00%)      for (int step = 0; step < c.bean_max_move; ++step) {
+   81,425 ( 0.00%)          if (tree ? cheb(nx, ny, tx, ty) <= c.pick_radius : (nx == tx && ny == ty)) break;
+        .                   king_step(nx, ny, tx, ty);
+        .               }
+   13,048 ( 0.00%)  }
+        .           
+        .           }  // namespace bt
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: src/world/cells.hpp
+--------------------------------------------------------------------------------
+Ir                  
+
+-- line 7 ----------------------------------------
+         .           // lottery draws.
+         .           #pragma once
+         .           #include <algorithm>
+         .           #include <cstdint>
+         .           #include <vector>
+         .           
+         .           namespace bt {
+         .           
+         6 ( 0.00%)  struct CellIndex {
+         .               int W = 0;
+         .               std::vector<int> start;  // [W * W + 1] offsets into items
+         .               std::vector<int> items;  // item indices, sorted by (cell, index)
+         .           
+         .               // Items 0 .. n-1 at (x[i], y[i]); those with alive[i] == 0 are left out (alive may be
+         .               // null: everything counts).
+     6,552 ( 0.00%)      void build(int width, int n, const int32_t* x, const int32_t* y, const uint8_t* alive) {
+       546 ( 0.00%)          W = width;
+     1,092 ( 0.00%)          const size_t cells = size_t(W) * size_t(W);
+     2,184 ( 0.00%)          start.assign(cells + 1, 0);
+   185,172 ( 0.00%)          for (int i = 0; i < n; ++i)
+   201,216 ( 0.00%)              if (!alive || alive[i]) ++start[size_t(y[i]) * size_t(W) + size_t(x[i]) + 1];
+11,185,356 ( 0.02%)          for (size_t k = 0; k < cells; ++k) start[k + 1] += start[k];
+       551 ( 0.00%)          items.resize(size_t(start[cells]));
+         .                   std::vector<int> fill(start.begin(), start.end() - 1);
+   184,106 ( 0.00%)          for (int i = 0; i < n; ++i)
+   120,120 ( 0.00%)              if (!alive || alive[i])
+   134,692 ( 0.00%)                  items[size_t(fill[size_t(y[i]) * size_t(W) + size_t(x[i])]++)] = i;
+     3,822 ( 0.00%)      }
+         .           
+         .               const int* begin(int x, int y) const {
+ 9,866,781 ( 0.02%)          return items.data() + start[size_t(y) * size_t(W) + size_t(x)];
+         .               }
+         .               const int* end(int x, int y) const {
+ 4,645,532 ( 0.01%)          return items.data() + start[size_t(y) * size_t(W) + size_t(x) + 1];
+         .               }
+         .               int count(int x, int y) const {
+ 1,912,072 ( 0.00%)          const size_t k = size_t(y) * size_t(W) + size_t(x);
+ 2,269,415 ( 0.00%)          return start[k + 1] - start[k];
+         .               }
+         .           };
+         .           
+         .           // What grid sensing reads, rebuilt from S_t every tick (trees once: they never move).
+         .           struct SenseGrid {
+         .               CellIndex beans, predators;
+         .               std::vector<int> tree_at;  // [W * W]: the tree on that cell, or -1
+         .           };
+-- line 52 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/stl_construct.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 111 ----------------------------------------
+        .           #if __cplusplus >= 202002L
+        .                 if (std::__is_constant_evaluated())
+        .           	{
+        .           	  // Allow std::_Construct to be used in constant expressions.
+        .           	  std::construct_at(__p, std::forward<_Args>(__args)...);
+        .           	  return;
+        .           	}
+        .           #endif
+    1,396 ( 0.00%)        ::new((void*)__p) _Tp(std::forward<_Args>(__args)...);
+        .               }
+        .           #else
+        .             template<typename _T1, typename _T2>
+        .               inline void
+        .               _Construct(_T1* __p, const _T2& __value)
+        .               {
+        .                 // _GLIBCXX_RESOLVE_LIB_DEFECTS
+        .                 // 402. wrong new expression in [some_]allocator::construct
+-- line 127 ----------------------------------------
+-- line 152 ----------------------------------------
+        .           #endif
+        .               }
+        .           
+        .             template<bool>
+        .               struct _Destroy_aux
+        .               {
+        .                 template<typename _ForwardIterator>
+        .           	static _GLIBCXX20_CONSTEXPR void
+        1 ( 0.00%)  	__destroy(_ForwardIterator __first, _ForwardIterator __last)
+        .           	{
+4,228,820 ( 0.01%)  	  for (; __first != __last; ++__first)
+        .           	    std::_Destroy(std::__addressof(*__first));
+        .           	}
+        .               };
+        .           
+        .             template<>
+        .               struct _Destroy_aux<true>
+        .               {
+        .                 template<typename _ForwardIterator>
+-- line 170 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/shared_ptr_base.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 167 ----------------------------------------
+        .                 void
+        .                 _M_release() noexcept;
+        .           
+        .                 // Called by _M_release() when the use count reaches zero.
+        .                 void
+        .                 _M_release_last_use() noexcept
+        .                 {
+        .           	_GLIBCXX_SYNCHRONIZATION_HAPPENS_AFTER(&_M_use_count);
+      244 ( 0.00%)  	_M_dispose();
+7,502,963 ( 0.01%)  => ???:std::_Sp_counted_ptr_inplace<torch::autograd::GraphTask, std::allocator<torch::autograd::GraphTask>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (48x)
+    7,868 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::TupleType*, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (12x)
+    7,850 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::VarType*, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (50x)
+    2,064 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::ListType*, (__gnu_cxx::_Lock_policy)2>::_M_dispose()'2 (12x)
+        .           	// There must be a memory barrier between dispose() and destroy()
+        .           	// to ensure that the effects of dispose() are observed in the
+        .           	// thread that runs destroy().
+        .           	// See http://gcc.gnu.org/ml/libstdc++/2005-11/msg00136.html
+        .           	if (_Mutex_base<_Lp>::_S_need_barriers)
+        .           	  {
+        .           	    __atomic_thread_fence (__ATOMIC_ACQ_REL);
+        .           	  }
+        .           
+        .           	// Be race-detector-friendly.  For more info see bits/c++config.
+        .           	_GLIBCXX_SYNCHRONIZATION_HAPPENS_BEFORE(&_M_weak_count);
+      244 ( 0.00%)  	if (__gnu_cxx::__exchange_and_add_dispatch(&_M_weak_count,
+        .           						   -1) == 1)
+        .           	  {
+        .           	    _GLIBCXX_SYNCHRONIZATION_HAPPENS_AFTER(&_M_weak_count);
+      488 ( 0.00%)  	    _M_destroy();
+    7,398 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<torch::autograd::GraphTask, std::allocator<torch::autograd::GraphTask>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (48x)
+    6,450 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::VarType*, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (50x)
+    1,548 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::TupleType*, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (12x)
+    1,517 ( 0.00%)  => ???:std::_Sp_counted_ptr<c10::ListType*, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (12x)
+        .           	  }
+        .                 }
+        .           
+        .                 // As above, but 'noinline' to reduce code size on the cold path.
+        .                 __attribute__((__noinline__))
+        .                 void
+      244 ( 0.00%)        _M_release_last_use_cold() noexcept
+      122 ( 0.00%)        { _M_release_last_use(); }
+        .           
+        .                 // Increment the weak count.
+        .                 void
+        .                 _M_weak_add_ref() noexcept
+        .                 { __gnu_cxx::__atomic_add_dispatch(&_M_weak_count, 1); }
+        .           
+        .                 // Decrement the weak count.
+        .                 void
+-- line 207 ----------------------------------------
+-- line 310 ----------------------------------------
+        .           	{
+        .           	  _M_release_last_use();
+        .           	}
+        .               }
+        .           
+        .             template<>
+        .               inline void
+        .               _Sp_counted_base<_S_atomic>::_M_release() noexcept
+   22,328 ( 0.00%)      {
+        .                 _GLIBCXX_SYNCHRONIZATION_HAPPENS_BEFORE(&_M_use_count);
+        .           #if ! _GLIBCXX_TSAN
+        .                 constexpr bool __lock_free
+        .           	= __atomic_always_lock_free(sizeof(long long), 0)
+        .           	&& __atomic_always_lock_free(sizeof(_Atomic_word), 0);
+        .                 constexpr bool __double_word
+        .           	= sizeof(long long) == 2 * sizeof(_Atomic_word);
+        .                 // The ref-count members follow the vptr, so are aligned to
+-- line 326 ----------------------------------------
+-- line 329 ----------------------------------------
+        .                 if _GLIBCXX17_CONSTEXPR (__lock_free && __double_word && __aligned)
+        .           	{
+        .           	  constexpr int __wordbits = __CHAR_BIT__ * sizeof(_Atomic_word);
+        .           	  constexpr int __shiftbits = __double_word ? __wordbits : 0;
+        .           	  constexpr long long __unique_ref = 1LL + (1LL << __shiftbits);
+        .           	  auto __both_counts = reinterpret_cast<long long*>(&_M_use_count);
+        .           
+        .           	  _GLIBCXX_SYNCHRONIZATION_HAPPENS_BEFORE(&_M_weak_count);
+6,336,768 ( 0.01%)  	  if (__atomic_load_n(__both_counts, __ATOMIC_ACQUIRE) == __unique_ref)
+        .           	    {
+        .           	      // Both counts are 1, so there are no weak references and
+        .           	      // we are releasing the last strong reference. No other
+        .           	      // threads can observe the effects of this _M_release()
+        .           	      // call (e.g. calling use_count()) without a data race.
+   22,328 ( 0.00%)  	      _M_weak_count = _M_use_count = 0;
+        .           	      _GLIBCXX_SYNCHRONIZATION_HAPPENS_AFTER(&_M_use_count);
+        .           	      _GLIBCXX_SYNCHRONIZATION_HAPPENS_AFTER(&_M_weak_count);
+   66,984 ( 0.00%)  	      _M_dispose();
+6,159,272 ( 0.01%)  => ???:std::_Sp_counted_ptr_inplace<torch::jit::Source, std::allocator<torch::jit::Source>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (19,668x)
+   47,754 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<std::pair<unsigned long, std::shared_ptr<std::pair<dnnl::impl::graph::utils::pm::pb_node_t*, unsigned long> > >, std::allocator<std::pair<unsigned long, std::shared_ptr<std::pair<dnnl::impl::graph::utils::pm::pb_node_t*, unsigned long> > > >, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (2,653x)
+    1,987 ( 0.00%)  => ???:std::_Sp_counted_deleter<dnnl_post_ops*, dnnl_status_t (*)(dnnl_post_ops*), std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (4x)
+    1,649 ( 0.00%)  => ???:std::_Sp_counted_deleter<dnnl_engine*, dnnl_status_t (*)(dnnl_engine*), std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (1x)
+      410 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<torch::autograd::Engine::ThreadPoolShared, std::allocator<torch::autograd::Engine::ThreadPoolShared>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (1x)
+      325 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<dnnl::impl::graph::utils::pm::pb_graph_t, std::allocator<dnnl::impl::graph::utils::pm::pb_graph_t>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() (1x)
+   89,312 ( 0.00%)  	      _M_destroy();
+1,848,792 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<torch::jit::Source, std::allocator<torch::jit::Source>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (19,668x)
+  249,404 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<std::pair<unsigned long, std::shared_ptr<std::pair<dnnl::impl::graph::utils::pm::pb_node_t*, unsigned long> > >, std::allocator<std::pair<unsigned long, std::shared_ptr<std::pair<dnnl::impl::graph::utils::pm::pb_node_t*, unsigned long> > > >, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (2,653x)
+      376 ( 0.00%)  => ???:std::_Sp_counted_deleter<dnnl_post_ops*, dnnl_status_t (*)(dnnl_post_ops*), std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (4x)
+      214 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<torch::autograd::Engine::ThreadPoolShared, std::allocator<torch::autograd::Engine::ThreadPoolShared>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (1x)
+      125 ( 0.00%)  => ???:std::_Sp_counted_deleter<dnnl_engine*, dnnl_status_t (*)(dnnl_engine*), std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (1x)
+       94 ( 0.00%)  => ???:std::_Sp_counted_ptr_inplace<dnnl::impl::graph::utils::pm::pb_graph_t, std::allocator<dnnl::impl::graph::utils::pm::pb_graph_t>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() (1x)
+        .           	      return;
+        .           	    }
+5,999,367 ( 0.01%)  	  if (__gnu_cxx::__exchange_and_add_dispatch(&_M_use_count, -1) == 1)
+        .           	    [[__unlikely__]]
+        .           	    {
+      122 ( 0.00%)  	      _M_release_last_use_cold();
+7,539,610 ( 0.01%)  => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/include/c++/13.2.0/bits/shared_ptr_base.h:std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release_last_use_cold() (122x)
+        .           	      return;
+        .           	    }
+        .           	}
+        .                 else
+        .           #endif
+        .                 if (__gnu_cxx::__exchange_and_add_dispatch(&_M_use_count, -1) == 1)
+        .           	{
+        .           	  _M_release_last_use();
+        .           	}
+   22,328 ( 0.00%)      }
+        .           
+        .             template<>
+        .               inline void
+        .               _Sp_counted_base<_S_single>::_M_weak_add_ref() noexcept
+        .               { ++_M_weak_count; }
+        .           
+        .             template<>
+        .               inline void
+-- line 371 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: src/comm/hearing.cpp
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 40 ----------------------------------------
+        .               for (int i = 0; i < places; ++i) out[k + i] = tied[size_t(i)];
+        .               return N;
+        .           }
+        .           
+        .           namespace {
+        .           
+        .           // The cells at Chebyshev distance exactly d from (x, y), clipped to the map.
+        .           void ring_spans(const CellIndex& g, int x, int y, int d,
+  346,800 ( 0.00%)                  std::vector<std::pair<const int*, const int*>>& spans) {
+        .               spans.clear();
+   34,680 ( 0.00%)      const int W = g.W;
+        .               auto add = [&](int cx, int cy) {
+5,619,435 ( 0.01%)          if (cx < 0 || cy < 0 || cx >= W || cy >= W) return;
+1,843,590 ( 0.00%)          if (g.count(cx, cy) > 0) spans.emplace_back(g.begin(cx, cy), g.end(cx, cy));
+        .               };
+   69,360 ( 0.00%)      if (d == 0) {
+        .                   add(x, y);
+      169 ( 0.00%)          return;
+        .               }
+  986,788 ( 0.00%)      for (int cx = x - d; cx <= x + d; ++cx) {
+        .                   add(cx, y - d);
+  234,171 ( 0.00%)          add(cx, y + d);
+        .               }
+  795,860 ( 0.00%)      for (int cy = y - d + 1; cy <= y + d - 1; ++cy) {
+        .                   add(x - d, cy);
+        .                   add(x + d, cy);
+        .               }
+  277,440 ( 0.00%)  }
+        .           
+        .           // Every bean in the spans except the listener, sorted by index, appended to v.
+        .           void gather_sorted(const std::vector<std::pair<const int*, const int*>>& spans, int listener,
+   73,444 ( 0.00%)                     std::vector<int>& v) {
+        .               const size_t from = v.size();
+  103,476 ( 0.00%)      for (const auto& sp : spans)
+  337,146 ( 0.00%)          for (const int* p = sp.first; p != sp.second; ++p)
+  268,581 ( 0.00%)              if (*p != listener) v.push_back(*p);
+        .               std::sort(v.begin() + long(from), v.end());
+   83,936 ( 0.00%)  }
+        .           
+        .           }  // namespace
+        .           
+        .           int hear_grid(const Snapshot& s, const Config& c, const CellIndex& cells, int listener,
+   84,812 ( 0.00%)                uint32_t gtick, const Rng& rng, int* out, HearScratch& hs) {
+   13,048 ( 0.00%)      const int N = c.heard_beans, R = c.talk_range;
+   13,048 ( 0.00%)      if (N <= 0) return 0;
+   45,668 ( 0.00%)      const int lx = s.bx[size_t(listener)], ly = s.by[size_t(listener)];
+        .           
+        .               // Beans at each distance, nearest ring first, until N are reached.
+   26,096 ( 0.00%)      hs.ring.assign(size_t(R + 1), 0);
+   45,668 ( 0.00%)      int cum = 0, cutoff = -1;
+   73,410 ( 0.00%)      for (int d = 0; d <= R; ++d) {
+  169,316 ( 0.00%)          ring_spans(cells, lx, ly, d, hs.spans);
+11,285,433 ( 0.02%)  => src/comm/hearing.cpp:bt::(anonymous namespace)::ring_spans(bt::CellIndex const&, int, int, int, std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > >&) (24,188x)
+   24,188 ( 0.00%)          int n = 0;
+  171,296 ( 0.00%)          for (const auto& sp : hs.spans) n += int(sp.second - sp.first);
+   48,376 ( 0.00%)          if (d == 0) n -= 1;  // the listener itself
+   24,188 ( 0.00%)          hs.ring[size_t(d)] = n;
+   24,188 ( 0.00%)          cum += n;
+   48,376 ( 0.00%)          if (cum >= N) {
+        .                       cutoff = d;
+        .                       break;
+        .                   }
+        .               }
+        .           
+        .               // Everything nearer than the cut-off (fewer than N beans), by distance then index.
+   31,915 ( 0.00%)      const int last = cutoff < 0 ? R : cutoff - 1;
+    6,524 ( 0.00%)      int k = 0;
+   74,902 ( 0.00%)      for (int d = 0; d <= last; ++d) {
+   53,415 ( 0.00%)          if (hs.ring[size_t(d)] == 0) continue;
+   24,654 ( 0.00%)          ring_spans(cells, lx, ly, d, hs.spans);
+1,662,592 ( 0.00%)  => src/comm/hearing.cpp:bt::(anonymous namespace)::ring_spans(bt::CellIndex const&, int, int, int, std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > >&) (4,109x)
+        .                   hs.near.clear();
+   34,521 ( 0.00%)          gather_sorted(hs.spans, listener, hs.near);
+  371,827 ( 0.00%)  => src/comm/hearing.cpp:bt::(anonymous namespace)::gather_sorted(std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > > const&, int, std::vector<int, std::allocator<int> >&) (4,109x)
+   78,482 ( 0.00%)          for (int b : hs.near) out[k++] = b;
+        .               }
+   10,851 ( 0.00%)      if (cutoff < 0) return k;  // n <= N: everyone in range
+        .           
+        .               // The cut-off ring: all of it if it fits, else Pick m over it in index order.
+   17,380 ( 0.00%)      const int places = N - k, n_t = hs.ring[size_t(cutoff)];
+   38,298 ( 0.00%)      ring_spans(cells, lx, ly, cutoff, hs.spans);
+2,756,861 ( 0.00%)  => src/comm/hearing.cpp:bt::(anonymous namespace)::ring_spans(bt::CellIndex const&, int, int, int, std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > >&) (6,383x)
+   38,298 ( 0.00%)      if (n_t <= places || n_t <= 4096) {
+        .                   hs.tied.clear();
+   31,915 ( 0.00%)          gather_sorted(hs.spans, listener, hs.tied);
+3,603,792 ( 0.01%)  => src/comm/hearing.cpp:bt::(anonymous namespace)::gather_sorted(std::vector<std::pair<int const*, int const*>, std::allocator<std::pair<int const*, int const*> > > const&, int, std::vector<int, std::allocator<int> >&) (6,383x)
+   51,139 ( 0.00%)          if (n_t > places) rng.pick_m(hs.tied, places, uint32_t(listener), gtick, LISTEN_DRAW);
+1,561,129 ( 0.00%)  => $HOME/bean-talk/src/core/rng.cpp:bt::Rng::pick_m(std::vector<int, std::allocator<int> >&, int, unsigned int, unsigned int, unsigned int) const (4,570x)
+        .                   const int take = std::min(places, n_t);
+  103,450 ( 0.00%)          for (int i = 0; i < take; ++i) out[k + i] = hs.tied[size_t(i)];
+    1,813 ( 0.00%)          return k + take;
+        .               }
+        .           
+        .               // A crowd: the position-th smallest index in the ring (listener excluded), found by a
+        .               // binary search on the index over the ring's sorted cell lists.
+        .               auto select = [&](int position) {
+        .                   int lo = 0, hi = c.max_beans - 1;
+        .                   while (lo < hi) {
+        .                       const int mid = lo + (hi - lo) / 2;
+-- line 132 ----------------------------------------
+-- line 156 ----------------------------------------
+        .               for (int i = 0; i < places; ++i) {
+        .                   const double u = rng.uniform(uint32_t(listener), gtick, LISTEN_DRAW, uint32_t(i));
+        .                   const int j = i + static_cast<int>(u * double(n_t - i));
+        .                   const int vi = get(i), vj = get(j);
+        .                   set(i, vj);
+        .                   set(j, vi);
+        .               }
+        .               for (int i = 0; i < places; ++i) out[k + i] = get(i);
+   12,766 ( 0.00%)      return N;
+   58,716 ( 0.00%)  }
+        .           
+        .           }  // namespace bt
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: src/core/rng.cpp
+--------------------------------------------------------------------------------
+Ir                  
+
+-- line 2 ----------------------------------------
+         .           
+         .           #include <utility>
+         .           
+         .           #include "random123/Random123/philox.h"
+         .           
+         .           namespace bt {
+         .           
+         .           void Rng::raw(uint32_t entity, uint32_t gtick, uint32_t purpose, uint32_t draw,
+10,755,603 ( 0.02%)                uint32_t out[4]) const {
+         .               r123::Philox4x32_R<10> gen;
+         .               r123::Philox4x32_R<10>::ctr_type ctr = {{entity, gtick, purpose, draw}};
+ 7,192,694 ( 0.01%)      r123::Philox4x32_R<10>::key_type key = {{key_lo_, key_hi_}};
+         .               r123::Philox4x32_R<10>::ctr_type r = gen(ctr, key);
+25,096,407 ( 0.04%)      for (int i = 0; i < 4; ++i) out[i] = r[i];
+10,755,603 ( 0.02%)  }
+         .           
+ 3,583,877 ( 0.01%)  double Rng::uniform(uint32_t entity, uint32_t gtick, uint32_t purpose, uint32_t draw) const {
+         .               uint32_t w[4];
+ 7,171,726 ( 0.01%)      raw(entity, gtick, purpose, draw, w);
+   184,036 ( 0.00%)  => src/core/rng.cpp:bt::Rng::raw(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int*) const (1,324x)
+17,981,735 ( 0.03%)      const uint64_t bits = ((uint64_t(w[0]) << 32) | uint64_t(w[1])) >> 11;
+10,789,041 ( 0.02%)      return double(bits) * (1.0 / 9007199254740992.0);  // 2^-53
+ 7,167,754 ( 0.01%)  }
+         .           
+         .           int Rng::categorical(const double* p, int k, uint32_t entity, uint32_t gtick,
+    10,592 ( 0.00%)                       uint32_t purpose, uint32_t draw) const {
+         .               const double u = uniform(entity, gtick, purpose, draw);
+     2,648 ( 0.00%)      double cum = 0.0;
+    11,128 ( 0.00%)      for (int i = 0; i < k; ++i) {
+     3,268 ( 0.00%)          cum += p[i];
+     6,536 ( 0.00%)          if (u < cum) return i;
+         .               }
+         .               return k - 1;
+     5,296 ( 0.00%)  }
+         .           
+         .           void Rng::pick_m(std::vector<int>& items, int m, uint32_t entity, uint32_t gtick,
+    28,176 ( 0.00%)                   uint32_t purpose) const {
+         .               const int n = static_cast<int>(items.size());
+     9,392 ( 0.00%)      if (m > n) m = n;
+    58,408 ( 0.00%)      for (int i = 0; i < m; ++i) {
+         .                   const double u = uniform(entity, gtick, purpose, uint32_t(i));
+    77,560 ( 0.00%)          const int j = i + static_cast<int>(u * double(n - i));
+    11,080 ( 0.00%)          std::swap(items[i], items[j]);
+         .               }
+    32,872 ( 0.00%)  }
+         .           
+         .           void Rng::shuffle(std::vector<int>& items, uint32_t entity, uint32_t gtick,
+        24 ( 0.00%)                    uint32_t purpose) const {
+       210 ( 0.00%)      for (int i = static_cast<int>(items.size()) - 1; i >= 1; --i) {
+         .                   const double u = uniform(entity, gtick, purpose, uint32_t(i));
+       330 ( 0.00%)          const int j = static_cast<int>(u * double(i + 1));
+        66 ( 0.00%)          std::swap(items[i], items[j]);
+         .               }
+        28 ( 0.00%)  }
+         .           
+         .           }  // namespace bt
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: src/nn/net.cpp
+--------------------------------------------------------------------------------
+Ir                   
+
+          .           #include "nn/net.hpp"
+          .           
+          .           #include <cmath>
+          .           #include <stdexcept>
+          .           
+          .           namespace bt {
+          .           
+          2 ( 0.00%)  NetShape NetShape::make(int inputs, int hidden, int memory, int target_bits, int signal_bits) {
+          4 ( 0.00%)      NetShape s;
+         16 ( 0.00%)      s.I = inputs;
+          .               s.H = hidden;
+          .               s.M = memory;
+          .               s.T = target_bits;
+          2 ( 0.00%)      s.B = signal_bits;
+          6 ( 0.00%)      const size_t I = size_t(inputs), H = size_t(hidden), M = size_t(memory);
+          4 ( 0.00%)      const size_t T = size_t(target_bits), B = size_t(signal_bits), A = ACTION_TYPES;
+          .               size_t o = 0;
+          2 ( 0.00%)      s.W_enc = o; o += H * I;
+          4 ( 0.00%)      s.b_enc = o; o += H;
+          8 ( 0.00%)      s.W_ih = o;  o += 3 * M * H;
+         10 ( 0.00%)      s.W_hh = o;  o += 3 * M * M;
+          4 ( 0.00%)      s.b_ih = o;  o += 3 * M;
+          4 ( 0.00%)      s.b_hh = o;  o += 3 * M;
+          4 ( 0.00%)      s.W_type = o; o += A * M;
+          4 ( 0.00%)      s.b_type = o; o += A;
+          8 ( 0.00%)      s.W_tgt = o; o += T * M;
+          4 ( 0.00%)      s.b_tgt = o; o += T;
+          8 ( 0.00%)      s.W_sig = o; o += B * M;
+          4 ( 0.00%)      s.b_sig = o; o += B;
+          4 ( 0.00%)      s.W_val = o; o += M;
+          6 ( 0.00%)      s.b_val = o; o += 1;
+          .               s.total = o;
+          .               return s;
+          2 ( 0.00%)  }
+          .           
+          .           int NetShape::fan_in(size_t i) const {
+          .               // The encoder sees the input; the GRU uses M for every tensor, as PyTorch does;
+          .               // every head reads h' (size M).
+ 13,328,800 ( 0.02%)      return i < W_ih ? I : M;
+          .           }
+          .           
+      1,000 ( 0.00%)  void init_weights(const NetShape& s, float* w, int bean, const Rng& rng) {
+ 10,664,100 ( 0.02%)      for (size_t i = 0; i < s.total; ++i) {
+ 31,991,400 ( 0.06%)          const double bound = 1.0 / std::sqrt(double(s.fan_in(i)));
+ 21,327,600 ( 0.04%)          const double u = rng.uniform(uint32_t(bean), 0, INIT_WEIGHTS, uint32_t(i));
+540,299,200 ( 0.93%)  => $HOME/bean-talk/src/core/rng.cpp:bt::Rng::uniform(unsigned int, unsigned int, unsigned int, unsigned int) const (3,554,600x)
+ 17,773,000 ( 0.03%)          w[i] = float((2.0 * u - 1.0) * bound);
+          .               }
+        700 ( 0.00%)  }
+          .           
+          .           namespace {
+          .           
+          .           // y[o] = b[o] + sum_j W[o, j] x[j], with the sum in index order.
+          .           inline void affine(const float* W, const float* b, const float* x, int out, int in, float* y) {
+  2,622,844 ( 0.00%)      for (int o = 0; o < out; ++o) {
+     56,932 ( 0.00%)          const float* row = W + size_t(o) * size_t(in);
+  1,259,124 ( 0.00%)          float acc = 0.0f;
+180,074,592 ( 0.31%)          for (int j = 0; j < in; ++j) acc += row[j] * x[j];
+  1,527,896 ( 0.00%)          y[o] = acc + b[o];
+          .               }
+          .           }
+          .           
+  1,162,472 ( 0.00%)  inline float sigmoidf(float v) { return 1.0f / (1.0f + std::exp(-v)); }
+          .           
+          .           }  // namespace
+          .           
+          .           void forward(const NetShape& s, const float* w, const float* x, const float* h, float* h_new,
+          .                        float* type_p, float* target_p, float* signal_p, float* value,
+     18,536 ( 0.00%)               ForwardScratch& scratch) {
+      1,324 ( 0.00%)      const int M = s.M;
+          .               float* e = scratch.e.data();
+          .               float* gi = scratch.gi.data();
+          .               float* gh = scratch.gh.data();
+          .           
+      7,944 ( 0.00%)      affine(w + s.W_enc, w + s.b_enc, x, s.H, s.I, e);
+    341,592 ( 0.00%)      for (int k = 0; k < s.H; ++k) e[k] = std::tanh(e[k]);
+          .           
+      7,944 ( 0.00%)      affine(w + s.W_ih, w + s.b_ih, e, 3 * M, s.H, gi);  // rows r, z, n
+     21,184 ( 0.00%)      affine(w + s.W_hh, w + s.b_hh, h, 3 * M, M, gh);
+    513,712 ( 0.00%)      for (int k = 0; k < M; ++k) {
+    254,208 ( 0.00%)          const float r = sigmoidf(gi[k] + gh[k]);
+    169,472 ( 0.00%)          const float z = sigmoidf(gi[M + k] + gh[M + k]);
+    177,416 ( 0.00%)          const float n = std::tanh(gi[2 * M + k] + r * gh[2 * M + k]);
+    762,624 ( 0.00%)          h_new[k] = (1.0f - z) * n + z * h[k];
+          .               }
+          .           
+          .               float logits[ACTION_TYPES];
+     11,916 ( 0.00%)      affine(w + s.W_type, w + s.b_type, h_new, ACTION_TYPES, M, logits);
+          .               float mx = logits[0];
+      6,620 ( 0.00%)      for (int a = 1; a < ACTION_TYPES; ++a) mx = logits[a] > mx ? logits[a] : mx;
+      7,944 ( 0.00%)      float sum = 0.0f;
+     11,916 ( 0.00%)      for (int a = 0; a < ACTION_TYPES; ++a) {
+     19,860 ( 0.00%)          type_p[a] = std::exp(logits[a] - mx);
+      7,944 ( 0.00%)          sum += type_p[a];
+          .               }
+     15,888 ( 0.00%)      for (int a = 0; a < ACTION_TYPES; ++a) type_p[a] /= sum;
+          .           
+      5,296 ( 0.00%)      affine(w + s.W_tgt, w + s.b_tgt, h_new, s.T, M, target_p);
+     52,960 ( 0.00%)      for (int k = 0; k < s.T; ++k) target_p[k] = sigmoidf(target_p[k]);
+      5,296 ( 0.00%)      affine(w + s.W_sig, w + s.b_sig, h_new, s.B, M, signal_p);
+     72,820 ( 0.00%)      for (int k = 0; k < s.B; ++k) signal_p[k] = sigmoidf(signal_p[k]);
+      3,972 ( 0.00%)      affine(w + s.W_val, w + s.b_val, h_new, 1, M, value);
+     10,592 ( 0.00%)  }
+          .           
+          .           float sampled_logp(const NetShape& s, bool beans_talk, uint8_t type,
+          .                              const uint8_t* tgt, const uint8_t* sig, const float* type_p,
+          .                              const float* tgt_p, const float* sig_p) {
+          .               auto bit_logp = [](int count, const uint8_t* bits, const float* probabilities) {
+          .                   double lp = 0;
+          .                   for (int j = 0; j < count; ++j) {
+          .                       const double p = probabilities[j];
+-- line 110 ----------------------------------------
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/include/bits/streambuf.tcc
+  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/del_op.cc
+  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/hash_bytes.cc
+  /tmp/bot/easybuild/build/GCCcore/13.2.0/system-system/gcc-13.2.0/stage3_obj/x86_64-pc-linux-gnu/libstdc++-v3/libsupc++/../../../../libstdc++-v3/libsupc++/new_op.cc
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+959,975,666 ( 1.66%)  events annotated
+

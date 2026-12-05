@@ -1,0 +1,62 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+hosts fortran haskell , job 42610, commit 1ab04f0
+binary bt-old/bean_talk, 1 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r1-s1-630af77-42610
+rank peak 18219248 KB
+binary bt-old/bean_talk, 2 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r2-s1-630af77-42610
+rank peak 18227672 KB
+rank peak 18207104 KB
+binary bt-old/bean_talk, 4 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r4-s1-630af77-42610
+rank peak 18227536 KB
+rank peak 18223456 KB
+rank peak 18223468 KB
+rank peak 18215168 KB
+binary bt-old/bean_talk, 8 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r8-s1-630af77-42610
+rank peak 18219368 KB
+rank peak 18219320 KB
+rank peak 18219460 KB
+rank peak 18231664 KB
+rank peak 18215312 KB
+rank peak 18219352 KB
+rank peak 18231600 KB
+rank peak 18170288 KB
+binary build-mpi/bean_talk, 1 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r1-s1-1ab04f0-42610
+rank peak 18223492 KB
+binary build-mpi/bean_talk, 2 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r2-s1-1ab04f0-42610
+rank peak 9949580 KB
+rank peak 9929040 KB
+binary build-mpi/bean_talk, 4 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r4-s1-1ab04f0-42610
+rank peak 5783996 KB
+rank peak 5808596 KB
+rank peak 5800420 KB
+rank peak 5792180 KB
+binary build-mpi/bean_talk, 8 ranks
+bean_talk: 1 days, 10 beans alive, weights hash ce9e58e36d38cca9 -> results/runs/memory-r8-s1-1ab04f0-42610
+rank peak 3735984 KB
+rank peak 3731740 KB
+rank peak 3740104 KB
+rank peak 3731820 KB
+rank peak 3727784 KB
+rank peak 3744316 KB
+rank peak 3727652 KB
+rank peak 3723616 KB

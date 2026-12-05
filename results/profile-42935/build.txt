@@ -1,0 +1,19 @@
+[  6%] Recording the git commit
+[  6%] Built target bt_git_info
+[ 12%] Building CXX object CMakeFiles/bt_core.dir/src/core/config.cpp.o
+[ 25%] Building CXX object CMakeFiles/bt_core.dir/src/core/rng.cpp.o
+[ 25%] Building CXX object CMakeFiles/bt_core.dir/src/core/util.cpp.o
+[ 31%] Building CXX object CMakeFiles/bt_core.dir/src/world/setup.cpp.o
+[ 43%] Building CXX object CMakeFiles/bt_core.dir/src/world/sim.cpp.o
+[ 43%] Building CXX object CMakeFiles/bt_core.dir/src/agents/beans.cpp.o
+[ 56%] Building CXX object CMakeFiles/bt_core.dir/src/agents/predators.cpp.o
+[ 56%] Building CXX object CMakeFiles/bt_core.dir/src/comm/hearing.cpp.o
+[ 62%] Building CXX object CMakeFiles/bt_core.dir/src/nn/net.cpp.o
+[ 68%] Building CXX object CMakeFiles/bt_core.dir/src/io/output.cpp.o
+[ 75%] Building CXX object CMakeFiles/bt_core.dir/src/mpi/comm.cpp.o
+[ 81%] Building CXX object CMakeFiles/bt_core.dir/src/nn/train_torch.cpp.o
+[ 87%] Linking CXX static library libbt_core.a
+[ 87%] Built target bt_core
+[ 93%] Building CXX object CMakeFiles/bean_talk.dir/src/main.cpp.o
+[100%] Linking CXX executable bean_talk
+[100%] Built target bean_talk

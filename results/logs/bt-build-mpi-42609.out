@@ -1,0 +1,143 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host julia, job 42609, commit 1ab04f0
+-- Configuring done (1.8s)
+-- Generating done (0.7s)
+-- Build files have been written to: $HOME/bean-talk/build-mpi
+[  2%] Recording the git commit
+[  2%] Built target bt_git_info
+gmake[2]: Warning: File 'CMakeFiles/bt_core.dir/compiler_depend.make' has modification time 0.0025 s in the future
+[  4%] Building CXX object CMakeFiles/bt_core.dir/src/world/sim.cpp.o
+[  7%] Building CXX object CMakeFiles/bt_core.dir/src/io/output.cpp.o
+[  9%] Building CXX object CMakeFiles/bt_core.dir/src/nn/train_torch.cpp.o
+[ 11%] Linking CXX static library libbt_core.a
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 33%] Built target bt_core
+gmake[2]: Warning: File 'CMakeFiles/natural_study.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_instinct.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/bench_train.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_midday_trainer.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_chunk.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/info_value.dir/compiler_depend.make' has modification time 0.013 s in the future
+[ 38%] Building CXX object CMakeFiles/bench_train.dir/tests/bench_train.cpp.o
+[ 38%] Building CXX object CMakeFiles/natural_study.dir/analysis/natural_study.cpp.o
+[ 42%] Building CXX object CMakeFiles/test_midday_trainer.dir/tests/test_midday_trainer.cpp.o
+[ 42%] Building CXX object CMakeFiles/test_instinct.dir/tests/test_instinct.cpp.o
+[ 45%] Building CXX object CMakeFiles/test_chunk.dir/tests/test_chunk.cpp.o
+[ 47%] Building CXX object CMakeFiles/info_value.dir/analysis/info_value.cpp.o
+gmake[2]: Warning: File 'CMakeFiles/first_night.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_world.dir/compiler_depend.make' has modification time 0.014 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_core.dir/compiler_depend.make' has modification time 0.013 s in the future
+gmake[2]: Warning: File 'CMakeFiles/bean_talk.dir/compiler_depend.make' has modification time 0.012 s in the future
+gmake[2]: Warning: File 'CMakeFiles/test_forward.dir/compiler_depend.make' has modification time 0.011 s in the future
+[ 54%] Linking CXX executable test_core
+[ 54%] Building CXX object CMakeFiles/bean_talk.dir/src/main.cpp.o
+[ 54%] Building CXX object CMakeFiles/test_world.dir/tests/test_world.cpp.o
+[ 59%] Linking CXX executable test_forward
+[ 59%] Building CXX object CMakeFiles/first_night.dir/analysis/first_night.cpp.o
+[ 61%] Building CXX object CMakeFiles/test_multi.dir/tests/test_multi.cpp.o
+[ 64%] Building CXX object CMakeFiles/test_train.dir/tests/test_train.cpp.o
+[ 66%] Building CXX object CMakeFiles/communication_trial.dir/analysis/communication_trial.cpp.o
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 69%] Built target test_core
+[ 71%] Built target test_forward
+[ 73%] Linking CXX executable test_instinct
+[ 76%] Linking CXX executable test_chunk
+[ 78%] Linking CXX executable bean_talk
+[ 80%] Linking CXX executable info_value
+[ 83%] Linking CXX executable test_multi
+[ 85%] Linking CXX executable bench_train
+[ 88%] Linking CXX executable communication_trial
+[ 90%] Linking CXX executable first_night
+[ 92%] Linking CXX executable test_midday_trainer
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 92%] Built target test_chunk
+[ 92%] Built target info_value
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 92%] Built target test_instinct
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 92%] Built target bean_talk
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 92%] Built target bench_train
+[ 92%] Built target test_multi
+[ 92%] Built target communication_trial
+[ 95%] Linking CXX executable test_train
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 95%] Built target test_midday_trainer
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 95%] Built target first_night
+[ 95%] Built target test_train
+[ 97%] Linking CXX executable test_world
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 97%] Built target test_world
+[100%] Linking CXX executable natural_study
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[100%] Built target natural_study
+Internal ctest changing into directory: $HOME/bean-talk/build-mpi
+Test project $HOME/bean-talk/build-mpi
+      Start  9: T8_instinct
+      Start 15: repeatable
+      Start  3: world
+      Start  5: multi_rollout
+      Start 14: science_jobs
+      Start  6: communication_trial
+      Start  7: T6_training
+      Start  8: T5_chunks
+ 1/15 Test  #7: T6_training ......................   Passed    2.95 sec
+      Start 11: config_parsing
+ 2/15 Test  #8: T5_chunks ........................   Passed    4.42 sec
+      Start 10: T1_config
+ 3/15 Test #11: config_parsing ...................   Passed    2.48 sec
+      Start  4: midday_trainer
+ 4/15 Test  #4: midday_trainer ...................   Passed    0.50 sec
+      Start 13: paired_outcomes
+ 5/15 Test #10: T1_config ........................   Passed    1.73 sec
+      Start  2: T4_forward
+ 6/15 Test #13: paired_outcomes ..................   Passed    0.66 sec
+      Start  1: core
+ 7/15 Test  #2: T4_forward .......................   Passed    0.48 sec
+      Start 12: T7_balance
+ 8/15 Test  #6: communication_trial ..............   Passed    6.64 sec
+ 9/15 Test #12: T7_balance .......................   Passed    0.18 sec
+10/15 Test  #1: core .............................   Passed    0.39 sec
+11/15 Test #14: science_jobs .....................   Passed   10.71 sec
+12/15 Test  #5: multi_rollout ....................   Passed   32.72 sec
+13/15 Test  #3: world ............................   Passed   35.33 sec
+14/15 Test #15: repeatable .......................   Passed   40.28 sec
+15/15 Test  #9: T8_instinct ......................   Passed  367.96 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) = 367.97 sec
+bean_talk: instinct: 4 practice days, 200 imitation steps, 55.0 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 26.4 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 37.2 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 38.4 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 32.9 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 27.8 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 53.5 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 78.2 s
+bean_talk: instinct: 4 practice days, 200 imitation steps, 53.8 s
+reference: f302aa18fdf27a2c, 10 days, 147 births, 121 caught
+same:      T2a 1 rank x 4 threads
+same:      T2c 2 ranks x 2 threads
+same:      T2d 4 ranks x 1 thread
+same:      T3 grid, 4 ranks x 1 thread
+same:      T3 grid, 2 ranks x 2 threads
+same:      maps: map 0 of 2 == seed 1 alone
+same:      maps: map 1 of 2 == seed 2 alone

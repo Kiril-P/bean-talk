@@ -6,13 +6,13 @@ An HPC agent simulation for the High Performance Computing course (IE University
 
 ## Documents
 
-**Where things stand (5 Dec):** [docs/STATUS.md](docs/STATUS.md) covers what is done, what is still running on SciTech and what is left. The report draft is [docs/report/REPORT.md](docs/report/REPORT.md).
+**Where things stand (5 Dec):** [docs/STATUS.md](docs/STATUS.md) covers what is done, what is still running on SciTech and what is left. The report is [docs/report/REPORT.md](docs/report/REPORT.md); job logs are in `results/logs/`.
 
 | Read | For |
 |---|---|
 | [docs/STATUS.md](docs/STATUS.md) | **Start here:** current state, running jobs, remaining work |
-| [docs/report/REPORT.md](docs/report/REPORT.md) | Final report (draft): model, parallel design, scaling, science |
-| [docs/eurohpc/EUROHPC_PLAN.md](docs/eurohpc/EUROHPC_PLAN.md) | EuroHPC scale-up plan (draft) |
+| [docs/report/REPORT.md](docs/report/REPORT.md) | Final report: problem, architecture, HPC implementation, methodology, results, bottlenecks, optimisation, technology exploration, conclusions |
+| [docs/eurohpc/EUROHPC_PLAN.md](docs/eurohpc/EUROHPC_PLAN.md) | EuroHPC scale-up plan |
 | [docs/WHAT_CAN_CHANGE.md](docs/WHAT_CAN_CHANGE.md) | What is locked, pinned, tunable or open, and how to change it |
 | [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | **The build contract:** exact rules, tests, milestones |
 | [docs/BALANCING.md](docs/BALANCING.md) | How world sizes are derived, and the balance checks |
@@ -47,7 +47,7 @@ An HPC agent simulation for the High Performance Computing course (IE University
 | M4 MPI | 8 Dec | By-bean decomposition, bit-identical with ranks (T2c/d); 1 vs 2 nodes; profiling |
 | CUDA | 10 Dec | Forward kernel vs a full OpenMP node |
 | Science | 12 Dec | Experiments as job arrays; metrics and plots |
-| Final | 15 Dec | Report, EuroHPC plan, slides, `REPRODUCE.md`, video |
+| Final | 15 Dec | Report and EuroHPC plan in one PDF, slides for a 5-minute presentation, `REPRODUCE.md` |
 | Phase 2 | after | Map strips; fully hand-written C++ training |
 
 ## Quick start

@@ -1,0 +1,69 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+== interfaces
+haskell: lo 127.0.0.1/8 vmbr0 <netA>.23/24 vmbr1 <netB>.30/24
+fortran: lo 127.0.0.1/8 vmbr0 <netB>.32/24 vmbr0.10 <netA>.26/24
+OMPI_MCA_btl=self,vader,tcp
+OMPI_MCA_pml=ob1
+OMPI_MCA_mtl=^psm3,ofi
+OMPI_MCA_plm_slurm_args=--external-launcher
+== default (modules.sh)
+rank 0 on fortran
+rank 1 on haskell
+bytes 8: 9.996 ms per (Allgather + Allgatherv)
+bytes 28000: 10.002 ms per (Allgather + Allgatherv)
+bytes 351064: 9.676 ms per (Allgather + Allgatherv)
+== btl_tcp_if_include=vmbr0
+rank 0 on fortran
+rank 1 on haskell
+bytes 8: 9.996 ms per (Allgather + Allgatherv)
+bytes 28000: 9.996 ms per (Allgather + Allgatherv)
+bytes 351064: 30.488 ms per (Allgather + Allgatherv)
+== btl_tcp_if_include=vmbr0.10
+--------------------------------------------------------------------------
+WARNING: An invalid value was given for btl_tcp_if_include.  This
+value will be ignored.
+
+  Local host: haskell
+  Value:      vmbr0.10
+  Message:    Unknown interface name
+--------------------------------------------------------------------------
+rank 0 on fortran
+rank 1 on haskell
+--------------------------------------------------------------------------
+At least one pair of MPI processes are unable to reach each other for
+MPI communications.  This means that no Open MPI device has indicated
+that it can be used to communicate between these processes.  This is
+an error; Open MPI requires that all MPI processes be able to reach
+each other.  This error can sometimes be the result of forgetting to
+specify the "self" BTL.
+
+  Process 1 ([[13905,13479],1]) is on host: haskell
+  Process 2 ([[13905,13479],0]) is on host: fortran
+  BTLs attempted: self
+
+Your MPI job is now going to abort; sorry.
+--------------------------------------------------------------------------
+[haskell:1312711] *** An error occurred in MPI_Barrier
+[haskell:1312711] *** reported by process [911291559,1]
+[haskell:1312711] *** on communicator MPI_COMM_WORLD
+[haskell:1312711] *** MPI_ERR_INTERN: internal error
+[haskell:1312711] *** MPI_ERRORS_ARE_FATAL (processes in this communicator will now abort,
+[haskell:1312711] ***    and potentially your MPI job)
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-fortran: error: *** STEP 42826.3 ON fortran CANCELLED AT 2026-12-05T13:33:37 ***
+srun: error: haskell: task 1: Exited with exit code 17
+srun: error: fortran: task 0: Killed

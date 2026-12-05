@@ -1,8 +1,8 @@
 # Source on SciTech before building or running:  source env/modules.sh
 #
 # Verified at M0 (29 Nov 2026, env probe job 40295): EESSI 2023.06 provides both modules
-# below; they are the same toolchain as our Practice 2. EESSI has no CUDA module (the GPU
-# build uses the system CUDA: see env/README.md).
+# below; they are the same toolchain as our Practice 2. EESSI has no CUDA module and the GPU
+# nodes have no nvcc (see env/README.md).
 #
 # EESSI's init script reads unset variables, so a job script running with `set -u` exits
 # while sourcing it (that is why job 36633 recorded nothing after `module avail`). Turn

@@ -12,6 +12,7 @@ The MPI scaling job 42611 spent 69 s of a 74 s day in the all-gather on 2 nodes.
 | `mpi_event_tick_rate=1` + the direct network only | 0.07 ms | 0.15 ms | 0.29 ms | 42839 |
 | `modules.sh` after the fix | **0.05 ms** | **0.07 ms** | **0.26 ms** | 42846 |
 | UCX over TCP | failed to start | | | 42839 |
+| `slurm/61_netprobe.sbatch`, rerun from the committed script | 0.08 ms | 0.08 ms | 0.20 ms | 42946 |
 
 - Ping between the nodes takes 0.065 ms on the direct network and 0.6 ms on the default-route network. So a flat 10 ms for any size is not the wire. It is Open MPI's event loop, which progresses TCP every 10 ms unless told otherwise (`mpi_event_tick_rate`, default -1).
 - The fix in `env/modules.sh` applies only when the job has more than one node. It sets the tick to 1 µs and excludes loopback and the network of the node's default route (worked out with `ip route` at run time, so no address is written in the repo).

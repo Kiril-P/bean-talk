@@ -14,3 +14,4 @@ CLAUDE.md
 
 # presentation exports (regenerate with presentation/capture.py)
 presentation/out/
+!results/logs/*.out

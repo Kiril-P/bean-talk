@@ -1,0 +1,89 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host julia, job 40302, commit 6547a1c
+-- The CXX compiler identification is GNU 13.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Torch: $HOME/libtorch/lib/libtorch.so  
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- Found Python3: $HOME/miniforge3/bin/python3.13 (found version "3.13.13") found components: Interpreter 
+-- Configuring done (0.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: $HOME/bean-talk/build
+[  3%] Recording the git commit
+[  3%] Built target bt_git_info
+[ 14%] Building CXX object CMakeFiles/bt_core.dir/src/core/config.cpp.o
+[ 14%] Building CXX object CMakeFiles/bt_core.dir/src/core/rng.cpp.o
+[ 14%] Building CXX object CMakeFiles/bt_core.dir/src/core/util.cpp.o
+[ 18%] Building CXX object CMakeFiles/bt_core.dir/src/world/setup.cpp.o
+[ 29%] Building CXX object CMakeFiles/bt_core.dir/src/world/sim.cpp.o
+[ 29%] Building CXX object CMakeFiles/bt_core.dir/src/agents/beans.cpp.o
+[ 33%] Building CXX object CMakeFiles/bt_core.dir/src/comm/hearing.cpp.o
+[ 33%] Building CXX object CMakeFiles/bt_core.dir/src/agents/predators.cpp.o
+[ 37%] Building CXX object CMakeFiles/bt_core.dir/src/nn/net.cpp.o
+[ 40%] Building CXX object CMakeFiles/bt_core.dir/src/io/output.cpp.o
+[ 44%] Building CXX object CMakeFiles/bt_core.dir/src/nn/train_torch.cpp.o
+[ 48%] Linking CXX static library libbt_core.a
+[ 48%] Built target bt_core
+[ 66%] Building CXX object CMakeFiles/test_core.dir/tests/test_core.cpp.o
+[ 66%] Building CXX object CMakeFiles/bench_train.dir/tests/bench_train.cpp.o
+[ 70%] Building CXX object CMakeFiles/bean_talk.dir/src/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/test_world.dir/tests/test_world.cpp.o
+[ 66%] Building CXX object CMakeFiles/test_forward.dir/tests/test_forward.cpp.o
+[ 74%] Building CXX object CMakeFiles/test_train.dir/tests/test_train.cpp.o
+[ 74%] Building CXX object CMakeFiles/test_chunk.dir/tests/test_chunk.cpp.o
+[ 77%] Linking CXX executable bench_train
+[ 81%] Linking CXX executable test_chunk
+[ 85%] Linking CXX executable test_core
+[ 88%] Linking CXX executable bean_talk
+[ 88%] Built target test_core
+[ 88%] Built target bench_train
+[ 96%] Linking CXX executable test_train
+[ 96%] Linking CXX executable test_world
+[100%] Linking CXX executable test_forward
+[100%] Built target bean_talk
+[100%] Built target test_chunk
+[100%] Built target test_world
+[100%] Built target test_forward
+[100%] Built target test_train
+Internal ctest changing into directory: $HOME/bean-talk/build
+Test project $HOME/bean-talk/build
+    Start 1: core
+1/9 Test #1: core .............................   Passed    0.23 sec
+    Start 2: T4_forward
+2/9 Test #2: T4_forward .......................   Passed    0.24 sec
+    Start 3: world
+3/9 Test #3: world ............................   Passed    1.05 sec
+    Start 4: T6_training
+4/9 Test #4: T6_training ......................   Passed    1.23 sec
+    Start 5: T5_chunks
+5/9 Test #5: T5_chunks ........................   Passed    2.08 sec
+    Start 6: T1_config
+6/9 Test #6: T1_config ........................   Passed    0.74 sec
+    Start 7: config_parsing
+7/9 Test #7: config_parsing ...................   Passed    1.11 sec
+    Start 8: T7_balance
+8/9 Test #8: T7_balance .......................   Passed    0.09 sec
+    Start 9: repeatable
+9/9 Test #9: repeatable .......................   Passed    2.61 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   9.39 sec

@@ -1,0 +1,48 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+== OMPI_MCA_mpi_event_tick_rate=0
+slurmstepd-fortran: error: *** STEP 42839.0 ON fortran CANCELLED AT 2026-12-05T13:37:49 ***
+srun: error: fortran: task 0: Killed
+srun: error: haskell: task 1: Killed
+== OMPI_MCA_mpi_event_tick_rate=1
+bytes 8: 0.629 ms per (Allgather + Allgatherv)
+bytes 28000: 1.792 ms per (Allgather + Allgatherv)
+bytes 351064: 9.763 ms per (Allgather + Allgatherv)
+== OMPI_MCA_mpi_event_tick_rate=10
+bytes 8: 0.628 ms per (Allgather + Allgatherv)
+bytes 28000: 1.522 ms per (Allgather + Allgatherv)
+bytes 351064: 9.771 ms per (Allgather + Allgatherv)
+== OMPI_MCA_btl_tcp_if_include=<netB>.0/24 OMPI_MCA_mpi_event_tick_rate=1
+bytes 8: 0.071 ms per (Allgather + Allgatherv)
+bytes 28000: 0.151 ms per (Allgather + Allgatherv)
+bytes 351064: 0.293 ms per (Allgather + Allgatherv)
+== OMPI_MCA_pml=ucx OMPI_MCA_btl=^tcp UCX_TLS=tcp,self,sm
+slurmstepd-fortran: error: *** STEP 42839.4 ON fortran CANCELLED AT 2026-12-05T13:37:57 ***
+srun: error: fortran: task 0: Exited with exit code 1
+srun: error: haskell: task 1: Killed
+== OMPI_MCA_pml=ucx OMPI_MCA_btl=^tcp UCX_TLS=tcp,self,sm UCX_NET_DEVICES=vmbr0
+slurmstepd-fortran: error: *** STEP 42839.5 ON fortran CANCELLED AT 2026-12-05T13:37:58 ***
+srun: error: fortran: task 0: Exited with exit code 1
+srun: error: haskell: task 1: Killed
+            MCA mpi base: parameter "mpi_event_tick_rate" (current value: "-1", data source: default, level: 9 dev/all, type: int)
+                          How often to progress TCP communications (0 = never, otherwise specified in microseconds)
+  Configure command line: '--prefix=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/OpenMPI/4.1.6-GCC-13.2.0' '--build=x86_64-pc-linux-gnu' '--host=x86_64-pc-linux-gnu' '--with-cuda=internal' '--enable-mpirun-prefix-by-default' '--enable-shared' '--with-hwloc=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/hwloc/2.9.2-GCCcore-13.2.0' '--with-libevent=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libevent/2.1.12-GCCcore-13.2.0' '--with-ofi=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libfabric/1.19.0-GCCcore-13.2.0' '--with-pmix=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/PMIx/4.2.6-GCCcore-13.2.0' '--with-ucx=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0' '--with-ucc=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCC/1.2.0-GCCcore-13.2.0' '--without-verbs' 'build_alias=x86_64-pc-linux-gnu' 'host_alias=x86_64-pc-linux-gnu' 'CC=gcc' 'CFLAGS=-O2 -ftree-vectorize -march=native -fno-math-errno' 'LDFLAGS=-L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCC/1.2.0-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCC/1.2.0-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/PMIx/4.2.6-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/PMIx/4.2.6-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libfabric/1.19.0-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libfabric/1.19.0-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libevent/2.1.12-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libevent/2.1.12-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/hwloc/2.9.2-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/hwloc/2.9.2-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Perl/5.38.0-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Perl/5.38.0-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/pkgconf/2.0.3-GCCcore-13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/pkgconf/2.0.3-GCCcore-13.2.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib64 -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib' 'LIBS=-lm -lpthread' 'CPPFLAGS=-I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCC/1.2.0-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/PMIx/4.2.6-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libfabric/1.19.0-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libevent/2.1.12-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/hwloc/2.9.2-GCCcore-13.2.0/include -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/pkgconf/2.0.3-GCCcore-13.2.0/include' 'CXX=g++' 'CXXFLAGS=-O2 -ftree-vectorize -march=native -fno-math-errno' 'FC=gfortran' 'FCFLAGS=-O2 -ftree-vectorize -march=native -fno-math-errno' 'PKG_CONFIG_PATH=/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/PMIx/4.2.6-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libfabric/1.19.0-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libevent/2.1.12-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/OpenSSL/1.1/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/hwloc/2.9.2-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libpciaccess/0.17-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/libxml2/2.11.5-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/numactl/2.0.16-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/pkgconf/2.0.3-GCCcore-13.2.0/lib/pkgconfig:/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/pkgconfig' '--no-create' '--no-recursion'
+                 MCA osc: ucx (MCA v2.1.0, API v3.0.0, Component v4.1.6)
+                 MCA pml: v (MCA v2.1.0, API v2.0.0, Component v4.1.6)
+                 MCA pml: ucx (MCA v2.1.0, API v2.0.0, Component v4.1.6)
+                 MCA pml: monitoring (MCA v2.1.0, API v2.0.0, Component v4.1.6)
+                 MCA pml: ob1 (MCA v2.1.0, API v2.0.0, Component v4.1.6)
+                 MCA pml: cm (MCA v2.1.0, API v2.0.0, Component v4.1.6)
