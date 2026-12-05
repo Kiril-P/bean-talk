@@ -387,6 +387,7 @@ Everything above in one process. `parallel.sensing = naive` is the baseline that
 
 - **Ownership:** bean index i belongs to rank i mod P (cyclic, so reused low indices spread evenly).
 - **Replicated on every rank:** the whole snapshot (all beans' public state: alive, x, y, in_city, carrying, message), trees, predators, the colony store and the ranking. Every rank computes these identically.
+- **Owned only (5 Dec):** a rank stores the weights, the Adam state and step counts, and the big day logs (inputs, target bits, signal bits, also for the instinct's practice days) only for its own beans: bean b at slot b ÷ P on rank b mod P. So these shrink as 1/P; with one rank the slot is the bean and nothing changes. Rewards, action types, log lengths and memory stay per bean on every rank (small, and the rewards feed `days.csv`). The study modes copy by bean index and refuse more than one rank per map.
 - **Each tick:**
   1. Each rank senses, decides and moves **its own** beans from the replicated S_t.
   2. **MPI_Allgatherv** of one fixed-size record per own bean: index, new x, new y, action type, decoded target, signal bits. Every rank then has every bean's decision.
