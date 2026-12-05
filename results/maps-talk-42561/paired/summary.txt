@@ -1,0 +1,8 @@
+control: notalk   treatment: talk
+pairs: 30   seeds: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+days: 100
+commit(s): 630af77
+config difference (declared experiment setting), control -> treatment:
+  comm.beans_talk: false -> true
+final-day survival: notalk 0.467, talk 0.600
+mean fruit_diff (talk - notalk) over the last 10 day(s) with both alive: 0.0063  (pairs per day: 10 to 10)
