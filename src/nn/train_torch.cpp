@@ -125,7 +125,7 @@ void logp_entropy(const DayOut& o, const Tensor& act_type, const Tensor& tgt_bit
 // Recompute the log probability of the recorded decision with the daytime CPU forward
 // pass. Replaying each bean's input sequence preserves the recurrent state.
 void check_daytime_logp(const NetShape& s, const DayLogView& logs, bool beans_talk,
-                        int bean, const float* weights, const Tensor& night_logp,
+                        int bean, int slot, const float* weights, const Tensor& night_logp,
                         TrainingProbe& probe) {
     std::vector<float> memory(size_t(s.M)), next_memory(size_t(s.M));
     float action[ACTION_TYPES], value;
@@ -142,13 +142,14 @@ void check_daytime_logp(const NetShape& s, const DayLogView& logs, bool beans_ta
         if (logs.episode_ticks && t % logs.episode_ticks == 0)
             std::fill(memory.begin(), memory.end(), 0.0f);
         const size_t entry = size_t(bean) * size_t(logs.D) + size_t(t);
-        forward(s, weights, logs.x + entry * size_t(logs.I), memory.data(),
+        const size_t own = size_t(slot) * size_t(logs.D) + size_t(t);
+        forward(s, weights, logs.x + own * size_t(logs.I), memory.data(),
                 next_memory.data(), action, target.data(), signal.data(), &value, scratch);
         memory.swap(next_memory);
         const uint8_t type = logs.type[entry];
         double day_logp = std::log(double(action[type]));
-        if (type == GO_TO) day_logp += bit_logp(target, logs.tgt + entry * size_t(logs.T));
-        if (beans_talk) day_logp += bit_logp(signal, logs.sig + entry * size_t(logs.B));
+        if (type == GO_TO) day_logp += bit_logp(target, logs.tgt + own * size_t(logs.T));
+        if (beans_talk) day_logp += bit_logp(signal, logs.sig + own * size_t(logs.B));
         const double error = std::abs(day_logp - logp[t]);
         const double checked_error =
             std::isfinite(error) ? error : std::numeric_limits<double>::infinity();
@@ -158,12 +159,14 @@ void check_daytime_logp(const NetShape& s, const DayLogView& logs, bool beans_ta
 
 class TorchTrainer : public Trainer {
 public:
-    TorchTrainer(const Config& c, const NetShape& s)
+    TorchTrainer(const Config& c, const NetShape& s, int slot_div)
         : c_(c),
           s_(s),
-          m_(size_t(c.max_beans) * s.total, 0.0f),
-          v_(size_t(c.max_beans) * s.total, 0.0f),
-          steps_(size_t(c.max_beans), 0) {
+          div_(slot_div),
+          m_(size_t(slot_count(c.max_beans, slot_div)) * s.total, 0.0f),
+          v_(size_t(slot_count(c.max_beans, slot_div)) * s.total, 0.0f),
+          steps_(size_t(slot_count(c.max_beans, slot_div)), 0) {
+        if (slot_div < 1) throw std::invalid_argument("slot_div must be >= 1");
         torch::set_num_threads(1);
         if (c.train_chunk < 1) throw std::runtime_error("ppo.train_chunk must be >= 1");
     }
@@ -176,10 +179,10 @@ public:
     bool trains() const override { return true; }
 
     void reset_optimizer(int bean) override {
-        const size_t o = size_t(bean) * s_.total;
+        const size_t o = slot(bean) * s_.total;
         std::fill(m_.begin() + long(o), m_.begin() + long(o + s_.total), 0.0f);
         std::fill(v_.begin() + long(o), v_.begin() + long(o + s_.total), 0.0f);
-        steps_[size_t(bean)] = 0;
+        steps_[slot(bean)] = 0;
     }
 
     void train(const std::vector<int>& fed, std::vector<float>& weights,
@@ -238,6 +241,8 @@ public:
     }
 
 private:
+    size_t slot(int bean) const { return size_t(bean / div_); }
+
     void train_chunk(const std::vector<int>& beans, std::vector<float>& weights,
                      const DayLogView& L, int64_t C) {
         torch::NoGradGuard outer_no_grad;  // grads are switched on only where needed
@@ -268,19 +273,20 @@ private:
         int64_t* pa = act.data_ptr<int64_t>();
         for (int64_t k = 0; k < C; ++k) {
             const int b = beans[size_t(k < n ? k : 0)];
-            const size_t wo = size_t(b) * s_.total;
+            const size_t wo = slot(b) * s_.total;
             std::copy(&weights[wo], &weights[wo] + s_.total, pf + k * P);
             if (k >= n) continue;  // a dummy: zero Adam state, zero log, mask 0
             std::copy(&m_[wo], &m_[wo] + s_.total, pm + k * P);
             std::copy(&v_[wo], &v_[wo] + s_.total, pv + k * P);
             mask.data_ptr<float>()[k] = 1.0f;
-            steps.data_ptr<double>()[k] = double(steps_[size_t(b)]);
+            steps.data_ptr<double>()[k] = double(steps_[slot(b)]);
             if (L.bootstrap) {
                 if (!std::isfinite(L.bootstrap[b])) throw std::runtime_error("nonfinite bootstrap value");
                 bootstrap.data_ptr<float>()[k] = L.bootstrap[b];
             }
             for (int64_t t = 0; t < D; ++t) {
                 const size_t e = size_t(b) * size_t(L.D) + size_t(t);
+                const size_t es = slot(b) * size_t(L.D) + size_t(t);  // x, tgt, sig
                 if (L.behavior_logp) {
                     if (!std::isfinite(L.behavior_logp[e]) || L.behavior_logp[e] > 0 ||
                         !std::isfinite(L.behavior_value[e]) || !std::isfinite(L.r[e]))
@@ -292,9 +298,9 @@ private:
                     if (!L.valid[e]) continue;
                     validity[k * D + t] = 1;
                 }
-                std::copy(L.x + e * size_t(L.I), L.x + (e + 1) * size_t(L.I), px + (k * D + t) * L.I);
-                for (int j = 0; j < L.T; ++j) pt[(k * D + t) * L.T + j] = L.tgt[e * size_t(L.T) + size_t(j)];
-                for (int j = 0; j < L.B; ++j) ps[(k * D + t) * L.B + j] = L.sig[e * size_t(L.B) + size_t(j)];
+                std::copy(L.x + es * size_t(L.I), L.x + (es + 1) * size_t(L.I), px + (k * D + t) * L.I);
+                for (int j = 0; j < L.T; ++j) pt[(k * D + t) * L.T + j] = L.tgt[es * size_t(L.T) + size_t(j)];
+                for (int j = 0; j < L.B; ++j) ps[(k * D + t) * L.B + j] = L.sig[es * size_t(L.B) + size_t(j)];
                 pr[k * D + t] = float(L.r[e]);
                 pa[k * D + t] = L.type[e];
             }
@@ -320,7 +326,7 @@ private:
         if (L.probe) {
             for (int64_t k = 0; k < n; ++k) {
                 const int b = beans[size_t(k)];
-                check_daytime_logp(s_, L, c_.beans_talk, b, &weights[size_t(b) * s_.total],
+                check_daytime_logp(s_, L, c_.beans_talk, b, int(slot(b)), &weights[slot(b) * s_.total],
                                    old_lp[k], *L.probe);
             }
         }
@@ -364,11 +370,11 @@ private:
         pv = v.data_ptr<float>();
         for (int64_t k = 0; k < n; ++k) {
             const int b = beans[size_t(k)];
-            const size_t wo = size_t(b) * s_.total;
+            const size_t wo = slot(b) * s_.total;
             std::copy(pf + k * P, pf + (k + 1) * P, &weights[wo]);
             std::copy(pm + k * P, pm + (k + 1) * P, &m_[wo]);
             std::copy(pv + k * P, pv + (k + 1) * P, &v_[wo]);
-            steps_[size_t(b)] += epochs;
+            steps_[slot(b)] += epochs;
         }
     }
 
@@ -406,7 +412,7 @@ private:
                steps = torch::zeros({C, 1}, torch::kFloat64);
         float* pf = flat.data_ptr<float>();
         for (int64_t k = 0; k < C; ++k) {
-            const size_t wo = size_t(beans[size_t(k < n ? k : 0)]) * s_.total;
+            const size_t wo = slot(beans[size_t(k < n ? k : 0)]) * s_.total;
             std::copy(&weights[wo], &weights[wo] + s_.total, pf + k * P);
             if (k < n) mask.data_ptr<float>()[k] = 1.0f;
         }
@@ -424,8 +430,9 @@ private:
                 const int b = beans[size_t(k)];
                 for (int64_t t = 0; t < D; ++t) {
                     const size_t e = size_t(b) * size_t(D) + size_t(t);
-                    std::copy(L.x + e * size_t(I), L.x + (e + 1) * size_t(I), px + (k * D + t) * I);
-                    for (int64_t j = 0; j < T; ++j) pt[(k * D + t) * T + j] = L.tgt[e * size_t(T) + size_t(j)];
+                    const size_t es = slot(b) * size_t(D) + size_t(t);  // x, tgt
+                    std::copy(L.x + es * size_t(I), L.x + (es + 1) * size_t(I), px + (k * D + t) * I);
+                    for (int64_t j = 0; j < T; ++j) pt[(k * D + t) * T + j] = L.tgt[es * size_t(T) + size_t(j)];
                     pa[k * D + t] = L.type[e];
                 }
                 if (c_.instinct_train_value) {  // discounted returns, in double, last tick first
@@ -461,7 +468,7 @@ private:
         flat = flat.contiguous();
         pf = flat.data_ptr<float>();
         for (int64_t k = 0; k < n; ++k) {
-            const size_t wo = size_t(beans[size_t(k)]) * s_.total;
+            const size_t wo = slot(beans[size_t(k)]) * s_.total;
             std::copy(pf + k * P, pf + (k + 1) * P, &weights[wo]);
         }
     }
@@ -501,6 +508,7 @@ private:
 
     const Config c_;
     const NetShape s_;
+    const int div_;  // slot of bean b = b / div_ (section 20.4)
     std::vector<float> m_, v_;
     std::vector<int64_t> steps_;
 };
@@ -514,7 +522,7 @@ private:
 // cost ~20% against AVX2 chunks, where the fallback ppo.train_chunk = 1 costs ~4.7x.
 // ATen reads ATEN_CPU_CAPABILITY when the library loads, before main(), so it can't be set
 // from here: the trainer refuses to start without it. The Slurm scripts and ctest set it.
-std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape) {
+std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape, int slot_div) {
     (void)omp_threads();  // read the thread count before LibTorch is set to one thread
     const char* cap = std::getenv("ATEN_CPU_CAPABILITY");
     if (!cap || std::string(cap) != "default")
@@ -522,7 +530,7 @@ std::unique_ptr<Trainer> make_trainer(const Config& c, const NetShape& shape) {
             "set ATEN_CPU_CAPABILITY=default before starting (LibTorch's SIMD kernels make a "
             "bean's training depend on its chunk, which breaks test T5; see "
             "docs/IMPLEMENTATION.md section 18)");
-    return std::unique_ptr<Trainer>(new TorchTrainer(c, shape));
+    return std::unique_ptr<Trainer>(new TorchTrainer(c, shape, slot_div));
 }
 
 }  // namespace bt

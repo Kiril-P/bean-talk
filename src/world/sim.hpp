@@ -147,6 +147,7 @@ public:
 
     // Read access for tests.
     const Snapshot& snapshot() const { return S_; }
+    // This rank's weights, [slots][P] (with one rank: [max_beans][P], bean b at row b).
     const std::vector<float>& weights() const { return weights_; }
 
 private:
@@ -186,14 +187,18 @@ private:
                      int workers, MultiDayStats& multi);
     void write_comm_rows(int t);
 
+    // Section 20.4: a rank stores the weights and the big logs only for the beans it owns;
+    // bean b (owned when b mod ranks = rank) is at slot b / ranks. One rank: slot = bean.
+    size_t slot(int b) const { return size_t(b / comm_.size); }
+    void one_rank_only() const;
     float* log_x(int b, int t) {
-        return &log_x_[(size_t(b) * size_t(D_) + size_t(t)) * size_t(c_.input_size)];
+        return &log_x_[(slot(b) * size_t(D_) + size_t(t)) * size_t(c_.input_size)];
     }
     uint8_t* log_tgt(int b, int t) {
-        return &log_tgt_[(size_t(b) * size_t(D_) + size_t(t)) * size_t(c_.id_bits)];
+        return &log_tgt_[(slot(b) * size_t(D_) + size_t(t)) * size_t(c_.id_bits)];
     }
     uint8_t* log_sig(int b, int t) {
-        return &log_sig_[(size_t(b) * size_t(D_) + size_t(t)) * size_t(c_.message_bits)];
+        return &log_sig_[(slot(b) * size_t(D_) + size_t(t)) * size_t(c_.message_bits)];
     }
     size_t entry(int b, int t) const { return size_t(b) * size_t(D_) + size_t(t); }
 
@@ -208,13 +213,14 @@ private:
     int day_ = 0;
 
     // Private per-bean state (not part of the snapshot).
-    std::vector<float> weights_;   // [max_beans][P]
+    std::vector<float> weights_;   // [slots][P]: this rank's beans, bean b at slot(b)
     std::vector<float> h_;         // [max_beans][M] memory
     std::vector<uint64_t> birth_;  // birth numbers
     uint64_t next_birth_ = 0;
     std::vector<int> deliveries_today_, talk_ticks_today_;
 
-    // Day logs.
+    // Day logs. log_x_, log_tgt_ and log_sig_ are [slots][D][...] (this rank's beans);
+    // log_type_, log_r_ and log_len_ are [max_beans][...], computed on every rank.
     std::vector<float> log_x_;
     std::vector<uint8_t> log_type_, log_tgt_, log_sig_;
     std::vector<double> log_r_;

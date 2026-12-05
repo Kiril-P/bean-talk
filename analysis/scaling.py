@@ -123,7 +123,7 @@ def main():
     ax[0].set_xscale("log", base=2)
     ax[0].set_yscale("log", base=2)
     ax[0].set_xlabel("CPUs (hardware threads)")
-    ax[0].set_ylabel(f"speedup x {base['cores']} (vs {base['cores']} core{'s' if base['cores'] > 1 else ''})")
+    ax[0].set_ylabel(f"speedup x {base['cores']} (time on {base['cores']} CPU{'s' if base['cores'] > 1 else ''} / time)")
     ax[0].legend(fontsize=8)
     ax[0].set_title(a.title)
     ax[1].plot(cores, [base["total"] / r["total"] / x for r, x in zip(runs, rel)], marker="o")

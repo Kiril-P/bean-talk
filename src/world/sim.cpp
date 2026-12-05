@@ -37,7 +37,7 @@ Sim::Sim(const Config& c, bool practice, bool daylight_only)
       shape_(NetShape::make(c.input_size, c.hidden_units, c.memory_units, c.id_bits,
                             c.message_bits)),
       D_(c.ticks_per_day),
-      trainer_(practice || daylight_only ? nullptr : make_trainer(c, shape_)),
+      trainer_(practice || daylight_only ? nullptr : make_trainer(c, shape_, group_comm().size)),
       auxiliary_day_(daylight_only),
       practice_(practice),
       gtick_base_(practice ? PRACTICE_TICK0 : 0) {
@@ -47,18 +47,19 @@ Sim::Sim(const Config& c, bool practice, bool daylight_only)
     comm_.pending.clear();
 #endif
     use_grid_ = c.sensing == "grid";
+    const size_t ns = size_t(slot_count(c.max_beans, comm_.size));  // this rank's beans
     sig_now_.assign(nb * size_t(c.message_bits), 0);
     S_.allocate(c);
     N_.allocate(c);
-    weights_.assign(nb * shape_.total, 0.0f);
+    weights_.assign(ns * shape_.total, 0.0f);
     h_.assign(nb * size_t(c.memory_units), 0.0f);
     birth_.assign(nb, 0);
     deliveries_today_.assign(nb, 0);
     talk_ticks_today_.assign(nb, 0);
-    log_x_.assign(nb * D * size_t(c.input_size), 0.0f);
+    log_x_.assign(ns * D * size_t(c.input_size), 0.0f);
     log_type_.assign(nb * D, 0);
-    log_tgt_.assign(nb * D * size_t(c.id_bits), 0);
-    log_sig_.assign(nb * D * size_t(c.message_bits), 0);
+    log_tgt_.assign(ns * D * size_t(c.id_bits), 0);
+    log_sig_.assign(ns * D * size_t(c.message_bits), 0);
     log_r_.assign(nb * D, 0.0);
     log_len_.assign(nb, 0);
     dec_.assign(nb, Decision());
@@ -80,7 +81,7 @@ void Sim::setup() {
         S_.bx[size_t(b)] = S_.city;
         S_.by[size_t(b)] = S_.city;
         S_.carrying[size_t(b)] = 0;
-        if (comm_.owns(b)) init_weights(shape_, &weights_[size_t(b) * shape_.total], b, rng_);
+        if (comm_.owns(b)) init_weights(shape_, &weights_[slot(b) * shape_.total], b, rng_);
         birth_[size_t(b)] = next_birth_++;
     }
     std::fill(S_.msg.begin(), S_.msg.end(), 0);
@@ -203,6 +204,12 @@ void Sim::teacher_decision(int b, int t) {
     log_type_[entry(b, t)] = d.type;
 }
 
+// The study modes copy weights and logs by bean index, so they run with one rank per map
+// (where a bean's slot is its index).
+void Sim::one_rank_only() const {
+    if (comm_.size > 1) throw std::logic_error("the study modes need one rank per map");
+}
+
 int Sim::alive_count() const {
     int n = 0;
     for (int b = 0; b < c_.max_beans; ++b) n += S_.alive[size_t(b)];
@@ -215,7 +222,7 @@ uint64_t Sim::weights_hash() const {
     std::vector<uint64_t> per_bean(size_t(c_.max_beans), 0);
     for (int b = 0; b < c_.max_beans; ++b)
         if (S_.alive[size_t(b)] && comm_.owns(b))
-            per_bean[size_t(b)] = bean_hash(&weights_[size_t(b) * shape_.total], shape_.total);
+            per_bean[size_t(b)] = bean_hash(&weights_[slot(b) * shape_.total], shape_.total);
     comm_.sum_u64(per_bean);
     uint64_t h = FNV_OFFSET;
     for (int b = 0; b < c_.max_beans; ++b) {
@@ -242,6 +249,7 @@ void Sim::copy_morning_to(Sim& target) const {
 }
 
 std::unique_ptr<Sim> Sim::fork_initial() const {
+    one_rank_only();
     if (day_ != 0 || practice_ || auxiliary_day_) throw std::logic_error("expected a training colony at day zero");
     auto target = std::make_unique<Sim>(c_);
     copy_morning_to(*target);
@@ -249,6 +257,7 @@ std::unique_ptr<Sim> Sim::fork_initial() const {
 }
 
 std::unique_ptr<Sim> Sim::fork_daylight(const Config& cfg) const {
+    one_rank_only();
     if (cfg.max_beans != c_.max_beans || cfg.tree_count != c_.tree_count ||
         cfg.pred_start_count != c_.pred_start_count || cfg.ticks_per_day != D_ ||
         cfg.input_size != c_.input_size || cfg.hidden_units != c_.hidden_units ||
@@ -260,6 +269,7 @@ std::unique_ptr<Sim> Sim::fork_daylight(const Config& cfg) const {
 }
 
 DayStats Sim::run_multi_day(int copies, int workers, Timers& timers, MultiDayStats& multi) {
+    one_rank_only();
     if (copies < 1 || copies > 16 || workers < 1 || !trainer_ || !trainer_->trains() ||
         c_.ppo_epochs < 1)
         throw std::invalid_argument("multi-day training needs 1..16 copies and a live PPO trainer");
@@ -291,6 +301,7 @@ DayStats Sim::run_multi_day(int copies, int workers, Timers& timers, MultiDaySta
 }
 
 DayStats Sim::run_midday(Timers& timers, MultiDayStats& multi, MiddayStats& updates) {
+    one_rank_only();
     if (practice_ || auxiliary_day_ || !trainer_ || !trainer_->trains() ||
         c_.ppo_epochs != 4 || D_ < 2 || D_ % 2)
         throw std::invalid_argument("midday study requires an even real day and a four-epoch PPO control");
@@ -328,7 +339,7 @@ void Sim::prefix_update(MiddayLog& log) {
     for (int b = 0; b < c_.max_beans; ++b) {
         if (!S_.alive[b]) continue;
         sense_bean(S_, c_, ids_, b, next_tick, rng_, x.data(), info, sense_scratch);
-        forward(shape_, &weights_[size_t(b) * shape_.total], x.data(), &h_[size_t(b) * shape_.M],
+        forward(shape_, &weights_[slot(b) * shape_.total], x.data(), &h_[size_t(b) * shape_.M],
                 next_memory.data(), action.data(), target.data(), signal.data(), &bootstrap[b], neural_scratch);
         if (!std::isfinite(bootstrap[b])) throw std::runtime_error("nonfinite prefix bootstrap");
         if (living.empty()) log.updates.bootstrap_min = log.updates.bootstrap_max = bootstrap[b];
@@ -360,7 +371,7 @@ void Sim::update_policy(const std::vector<int>& beans, MiddayLog& log, int ticks
     counts.presentations = counts.samples * epochs;
     counts.adam_steps = uint64_t(beans.size()) * epochs;
     for (int b : beans) {
-        const auto first = weights_.begin() + size_t(b) * shape_.total;
+        const auto first = weights_.begin() + long(slot(b) * shape_.total);
         if (!std::all_of(first, first + shape_.total, [](float v) { return std::isfinite(v); }))
             throw std::runtime_error("nonfinite midday study weights");
     }
@@ -410,13 +421,14 @@ void Sim::train_multi(const std::vector<int>& fed, const std::vector<std::unique
         trainer_->train(fed, weights_, batch);
     }
     for (int b : fed) {
-        const auto begin = weights_.begin() + size_t(b) * shape_.total;
+        const auto begin = weights_.begin() + long(slot(b) * shape_.total);
         if (!std::all_of(begin, begin + shape_.total, [](float w) { return std::isfinite(w); }))
             throw std::runtime_error("nonfinite trained weights");
     }
 }
 
 FirstNightResult Sim::probe_first_night(const std::vector<uint64_t>& seeds) {
+    one_rank_only();
     if (practice_ || day_ != 0 || c_.pred_start_count != 0 || c_.beans_talk ||
         alive_count() != c_.bean_start_count || c_.bean_start_count <= 0 ||
         !trainer_->trains() || c_.ppo_epochs <= 0 || seeds.empty())
@@ -452,6 +464,7 @@ ForagingTrial Sim::evaluate_morning(const Snapshot& morning, const std::vector<f
 }
 
 std::vector<RolloutBatchTrial> Sim::probe_rollout_batches(const std::vector<uint64_t>& seeds) {
+    one_rank_only();
     const int beans = c_.bean_start_count;
     if (practice_ || day_ != 0 || c_.pred_start_count != 0 || c_.beans_talk ||
         alive_count() != beans || beans <= 0 || !trainer_->trains() || c_.ppo_epochs <= 0 ||
@@ -626,7 +639,7 @@ void Sim::tick(int t, DayStats& stats, Timers& timers, MiddayLog* log) {
             }
             float* h = &h_[bi * size_t(M)];
             float* hn = &h_new_[bi * size_t(M)];
-            forward(shape_, &weights_[bi * shape_.total], log_x(b, t), h, hn,
+            forward(shape_, &weights_[slot(b) * shape_.total], log_x(b, t), h, hn,
                     &type_p_[bi * ACTION_TYPES], &tgt_p_[bi * size_t(T)],
                     &sig_p_[bi * size_t(B)], &value_[bi], scratch);
             std::copy(hn, hn + M, h);
@@ -957,17 +970,16 @@ void Sim::night(DayStats& stats, Timers& timers, TrainingProbe* probe,
             const int kid = free_ids[next_free++];
             // The kid's owner needs the parent's just-trained weights (section 20.4):
             // a copy on one rank, else a point-to-point message posted in birth order.
+            // Weights live only on their owner, at the bean's slot.
             const int from = comm_.owner(parent), to = comm_.owner(kid);
-            const float* src = &weights_[size_t(parent) * shape_.total];
-            float* dst = &weights_[size_t(kid) * shape_.total];
-            if (from == to) {
-                if (comm_.rank == from) std::copy(src, src + shape_.total, dst);
-            } else if (comm_.rank == from) {
-                comm_.send_floats(src, shape_.total, to);
-            } else if (comm_.rank == to) {
-                comm_.recv_floats(dst, shape_.total, from);
+            if (comm_.rank == from || comm_.rank == to) {
+                const float* src = &weights_[slot(parent) * shape_.total];
+                float* dst = &weights_[slot(kid) * shape_.total];
+                if (from == to) std::copy(src, src + shape_.total, dst);
+                else if (comm_.rank == from) comm_.send_floats(src, shape_.total, to);
+                else comm_.recv_floats(dst, shape_.total, from);
             }
-            trainer_->reset_optimizer(kid);
+            if (comm_.owns(kid)) trainer_->reset_optimizer(kid);  // its Adam state is there too
             birth_[size_t(kid)] = next_birth_++;
             S_.alive[size_t(kid)] = 1;
             if (training_trace_) training_trace_->record_birth(*this, parent, kid);
