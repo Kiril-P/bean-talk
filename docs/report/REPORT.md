@@ -1,6 +1,6 @@
 # Bean Talk: can neural-network agents learn to cooperate by talking, and what does it take to run them at scale?
 
-**Short answer.** The beans' networks *can* learn a code: in a controlled two-choice game they reach 99.4% with real messages against chance when the channel is muted or shuffled. In the full colony they never did. In every colony test (30 paired maps, up to 2,000 nights, with and without predators) real messages delivered the same fruit as silence or shuffled messages, or less. A scripted test explains a large part of this: in the predator-free world, telling every bean where the nearest fruit is adds nothing (−0.2%), and with predators the most any tree message could add is about 17%. On the HPC side, one C++ code runs every bean's recurrent network and its PPO training in parallel. It uses OpenMP threads, MPI ranks (by bean, across nodes) and a many-maps MPI layer, and it gives **bit-identical results on any thread and rank count**. A cell-grid optimisation makes sensing 35× and predator work up to 300× faster at the largest world.
+**Short answer.** The beans' networks *can* learn a code: in a controlled two-choice game they reach 99.4% with real messages against chance when the channel is muted or shuffled. In the full colony they never did. Our colony tests include 30 paired maps over up to 2,000 nights with and without predators, and a final run of 480 colonies with predators (talk vs silence × individual vs colony-weighted reward, 120 maps each). Real messages delivered the same fruit as silence or shuffled messages, or less, and never improved survival. A scripted test explains a large part of this: in the predator-free world, telling every bean where the nearest fruit is adds nothing (−0.2%), and with predators the most any tree message could add is about 17%. On the HPC side, one C++ code runs every bean's recurrent network and its PPO training in parallel. It uses OpenMP threads, MPI ranks (by bean, across nodes) and a many-maps MPI layer, and it gives **bit-identical results on any thread and rank count**. A cell-grid optimisation makes sensing 35× and predator work up to 300× faster at the largest world.
 
 **Scaling in one paragraph** (section 5). On one SciTech node, OpenMP makes training, the expensive part, **20.8× faster on 32 hardware threads and 23.2× on 64**, once the training chunks are small enough (8 beans) to keep every thread busy. Day phases at the largest world (12,538 beans) get 8.7× faster on 32 threads and then stop, because the forward pass reads every bean's weights every tick. MPI by bean makes training 2.4× faster going from 1 to 2 ranks on one node. After we changed each rank to store only its own beans, **memory per rank falls as 1/P** (17.4 → 3.6 GiB on 8 ranks), so a world can outgrow one node. Across two nodes, the per-tick exchange of decisions was slowed by the cluster's network set-up (section 5.3). Every run in every sweep ends with the same weights hash.
 
@@ -182,6 +182,7 @@ Two-choice game (one bean sees which of two choices pays, the other chooses from
 | Predator-free, 2,000 nights | real −1.60 fruit/day vs silence, +0.45 vs shuffle (10 survivors) |
 | Automatic return, 2,000 nights (27/30 alive in both arms) | real 18.115, muted 18.104, shuffled 18.067 fruit/day: **no difference** |
 | Training on the last 5 days (2 seeds, no predators) | stops PPO from eroding the instinct (117 vs 101 beans; frozen 124) and halves fruit lost at day end, but no talk benefit |
+| Predators, 120 maps, teamwork 0.5 and 0.9 (this work, below) | survival −1.4 and −5.7 nights (not significant); lifetime fruit −293 [−558, −24] at 0.5 |
 
 **New run with the HPC code: 30 maps in one MPI job** ([results/maps-talk-42561](../../results/maps-talk-42561/README.md)). We used `parallel.maps = 30`: 30 ranks × 4 threads on one node, one map per rank group. Default world, 3 predators, 100 days, training on. The same 30 maps were then trained silent from day 0. Each arm took 4 min 49 s of wall time (`sacct`), about 10 CPU-hours of work.
 
@@ -191,7 +192,17 @@ Two-choice game (one bean sees which of two choices pays, the other chooses from
 | Fruit per bean-day | 0.984 | 0.985 | −0.001 [−0.006, +0.004] |
 | Caught per 100 bean-days | 20.45 | 18.81 | +1.64 [−0.55, +3.95] |
 
-<!-- TALK-TEAMWORK -->
+The +7.8 nights looked like a possible survival benefit, and the value-of-information test (6.3) says information is worth something only with predators. So we tested it properly. **Talk × teamwork, 120 maps per cell** ([results/talk-teamwork-42823](../../results/talk-teamwork-42823/README.md)): the same world, talk vs no talk, with `reward.teamwork_weight` at the default 0.5 and at 0.9, so a bean's reward is mostly the colony's. That is 480 colonies, run as 16 job steps of 30 maps each, in 1 h 12 min on 120 CPUs. Seeds 1–30 at 0.5 reproduce the run above exactly.
+
+| Paired by map (95% bootstrap) | Teamwork 0.5: talk − no talk | Teamwork 0.9: talk − no talk |
+|---|---:|---:|
+| Nights survived | −1.4 [−9.1, +6.1] | −5.7 [−12.9, +1.5] |
+| Alive at day 100 | 61 vs 66 of 120 | 54 vs 61 of 120 |
+| Lifetime fruit delivered | **−293 [−558, −24]** | −187 [−462, +82] |
+| Fruit per bean-day | −0.002 [−0.005, +0.000] | −0.002 [−0.005, +0.001] |
+| Caught per 100 bean-days | +0.4 [−0.9, +1.7] | −0.9 [−2.1, +0.2] |
+
+With 4× the maps the survival hint disappears (+7.8 → −1.4 nights). The only interval that excludes zero goes against talking: at 0.5, talking colonies stay slightly smaller and deliver less fruit over their lives, while foraging per bean stays the same. Rewarding the colony more doesn't change this (no interaction interval excludes zero). It doesn't make the messages more informative either: about the City, 0.036 bits at 0.5 and 0.033 at 0.9 by day 90.
 
 We also measured how much the messages say about the sender (mutual information, most informative bit). It rose with training: being in the City 0.017 → 0.036 bits, carrying 0.002 → 0.013 bits. So training does reach the message head. But the signals stay at hundredths of a bit and listeners don't turn them into fruit or safety.
 
@@ -210,7 +221,7 @@ We ran the scripted forager on 30 fresh maps × 5 days, with sight only and agai
 
 ### 6.4 What we would change
 
-Make information valuable before asking agents to learn to share it: patchy, short-lived fruit beyond sight, or predators that only some beans can see. Then reward the colony rather than the individual, and keep the multi-day training data (section 6.2 last row), because one day of experience per update is too noisy for PPO.
+Make information valuable before asking agents to learn to share it: patchy, short-lived fruit beyond sight, or predators that only some beans can see. Rewarding the colony more did not help on its own (teamwork 0.9, section 6.2), so the information has to be worth having first. Keep the multi-day training data (section 6.2), because one day of experience per update is too noisy for PPO.
 
 ## 7. Technology matrix
 

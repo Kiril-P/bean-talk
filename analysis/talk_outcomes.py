@@ -76,6 +76,8 @@ def main():
         talk, silent = arm(a.root, p, "talk"), arm(a.root, p, "notalk")
         seeds = sorted(set(talk) & set(silent))
         print(f"\n## {p}: {len(seeds)} paired maps (talk {len(talk)}, no talk {len(silent)})")
+        if not seeds:
+            raise SystemExit(f"error: no paired runs for {p} under {a.root}")
         print("| Outcome | Talk | No talk | Talk - no talk [95% map bootstrap] |")
         print("|---|---:|---:|---:|")
         for name, f in METRICS:
