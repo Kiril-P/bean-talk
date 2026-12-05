@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/Kiril-P/bean-talk (tag `final-report`). How to rerun everything: [REPRODUCE.md](../../REPRODUCE.md); job logs: `results/logs/`.
 
-**Summary.** Every bean (agent) is driven by its own recurrent network and trains with PPO. The networks *can* learn a code: in a two-choice game they reach 99.4% with real messages, against chance when the messages are muted or shuffled. In the colony they never did. Our last test was 480 colonies with predators, talk vs silence under two reward settings, 120 maps each: talking never improved survival or food, and information turns out to be worth at most 17% in this world. On the HPC side, one C++ code runs every bean's network and training with OpenMP, MPI by bean across nodes and a many-maps MPI layer, with **bit-identical results on any thread, rank and node count**. On one SciTech node training is **23.2× faster on 64 hardware threads**. Memory per rank falls as 1/P (17.4 → 3.6 GiB on 8 ranks). After we found and fixed a 10 ms delay in Open MPI's TCP path, **training on 2 nodes is 5.6× faster than 1 × 16 threads, the fastest layout we measured**. {GPU_SUMMARY}
+**Summary.** Every bean (agent) is driven by its own recurrent network and trains with PPO. The networks *can* learn a code: in a two-choice game they reach 99.4% with real messages, against chance when the messages are muted or shuffled. In the colony they never did. Our last test was 480 colonies with predators, talk vs silence under two reward settings, 120 maps each: talking never improved survival or food, and information turns out to be worth at most 17% in this world. On the HPC side, one C++ code runs every bean's network and training with OpenMP, MPI by bean across nodes and a many-maps MPI layer, with **bit-identical results on any thread, rank and node count**. On one SciTech node training is **23.2× faster on 64 hardware threads**. Memory per rank falls as 1/P (17.4 → 3.6 GiB on 8 ranks). After we found and fixed a 10 ms delay in Open MPI's TCP path, **training on 2 nodes is 5.6× faster than 1 × 16 threads, the fastest layout we measured**. On one GPU the day's forward pass is **about 10× faster** than on 32 CPU threads, but it isn't bit-identical to the CPU and is under 2% of a run, so it stays on the CPU.
 
 ## 1. Problem and motivation
 
@@ -153,7 +153,7 @@ Two more cluster problems were found and fixed the same way: Open MPI's PSM3 pat
 
 ## 8. Technology exploration
 
-{GPU_SECTION}
+**GPU** (job 42932, [gpu-forward-42932](../../results/gpu-forward-42932/README.md)). SciTech's GPU nodes have no `nvcc` and EESSI has no CUDA module (job 42551), so our own CUDA kernel can't be built. We ran the same forward pass with PyTorch's CUDA build on one RTX PRO 6000 Blackwell: all 12,538 beans of scale 256, 2.07 GB of weights per tick. With each tick's inputs copied in and the 42 outputs per bean copied back, a tick takes **2.1 ms**, against 17.0 ms for PyTorch on 32 CPU threads of the same node and 21 ms for our C++ decide phase at 32 threads (section 6): about 10× faster, reading weights at 970 GB/s. `torch.compile` saves only 4%. Outputs are within 2.5 × 10⁻⁷ of the CPU (T4 allows 10⁻⁵) and two GPU runs are bit-identical, but GPU and CPU results are not, so a GPU run wouldn't reproduce a CPU run's hash. With the forward pass at 1.7% of a serial run, we keep it on the CPU.
 
 | Technology | Tested | In the final app | Role and observation |
 |---|---|---|---|
@@ -162,7 +162,7 @@ Two more cluster problems were found and fixed the same way: Open MPI's PSM3 pat
 | MPI (Open MPI 4.1.6) | yes | yes | By bean across nodes (`Allgatherv`, `Allreduce`, `Isend/Irecv`) and many maps (`Comm_split`); 5.6× training on 2 nodes |
 | LibTorch 2.5.1 (CPU) | yes | yes | Gradients for PPO and the instinct, in chunks; our own forward pass by day |
 | Philox4x32-10 RNG | yes | yes | Results independent of thread, rank and node count |
-| CUDA (PyTorch on one GPU) | yes | no | {GPU_MATRIX} |
+| CUDA (PyTorch on one GPU) | yes | no | Forward pass 2.1 ms vs 21 ms per tick at 32 threads, within T4; not bit-identical to the CPU, and 1.7% of a run |
 | Profiling | yes | yes | Per-phase timers in every `timings.csv`, `/usr/bin/time`, Valgrind Callgrind and Cachegrind, an MPI micro-benchmark |
 
 ## 9. Conclusions and lessons learned

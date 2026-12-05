@@ -1,0 +1,82 @@
+{
+ "beans": 12538,
+ "ticks": 410,
+ "weights_per_bean": 41194,
+ "weight_bytes_per_tick": 2065961488,
+ "torch": "2.12.1+cu130",
+ "torch_cuda": "13.0",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "cpu_threads": 32,
+ "host": "fortran"
+}
+{
+ "beans": 12538,
+ "ticks": 410,
+ "weights_per_bean": 41194,
+ "weight_bytes_per_tick": 2065961488,
+ "torch": "2.12.1+cu130",
+ "torch_cuda": "13.0",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "cpu_threads": 32,
+ "host": "fortran",
+ "check_ticks": 26,
+ "gpu_vs_cpu32_max_abs": {
+  "memory": 2.5331974029541016e-07,
+  "outputs": 1.7881393432617188e-07
+ },
+ "gpu_vs_float64_max_abs": {
+  "memory": 1.7881393432617188e-07,
+  "outputs": 1.043081283569336e-07
+ },
+ "cpu32_vs_float64_max_abs": {
+  "memory": 2.086162567138672e-07,
+  "outputs": 1.4901161193847656e-07
+ },
+ "gpu_vs_cpu32_bit_identical": false,
+ "gpu_repeat_bit_identical": true,
+ "t4_pass_1e-5": true
+}
+$HOME/miniforge3/envs/dialect/lib/python3.11/site-packages/torch/_inductor/compile_fx.py:320: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+{
+ "beans": 12538,
+ "ticks": 410,
+ "weights_per_bean": 41194,
+ "weight_bytes_per_tick": 2065961488,
+ "torch": "2.12.1+cu130",
+ "torch_cuda": "13.0",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "cpu_threads": 32,
+ "host": "fortran",
+ "check_ticks": 26,
+ "gpu_vs_cpu32_max_abs": {
+  "memory": 2.5331974029541016e-07,
+  "outputs": 1.7881393432617188e-07
+ },
+ "gpu_vs_float64_max_abs": {
+  "memory": 1.7881393432617188e-07,
+  "outputs": 1.043081283569336e-07
+ },
+ "cpu32_vs_float64_max_abs": {
+  "memory": 2.086162567138672e-07,
+  "outputs": 1.4901161193847656e-07
+ },
+ "gpu_vs_cpu32_bit_identical": false,
+ "gpu_repeat_bit_identical": true,
+ "t4_pass_1e-5": true,
+ "ms_per_tick": {
+  "cpu_torch": 17.02,
+  "gpu_compute_only": 1.676,
+  "gpu_end_to_end": 2.125,
+  "gpu_compiled_compute_only": 1.588,
+  "gpu_compiled_end_to_end": 2.048
+ },
+ "weights_GB_per_s": {
+  "cpu_torch": 121.4,
+  "gpu_compute_only": 1232.7,
+  "gpu_end_to_end": 972.2,
+  "gpu_compiled_compute_only": 1301.3,
+  "gpu_compiled_end_to_end": 1008.8
+ },
+ "gpu_peak_memory_GiB": 4.82
+}
