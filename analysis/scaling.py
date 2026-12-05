@@ -31,6 +31,16 @@ def bean_ticks(folder, info):
     return total
 
 
+def instinct_work(folder, info):
+    """Imitation work: starting beans x imitation steps x ticks per day."""
+    cfg = info.get("config", {})
+    if int(cfg.get("instinct.days", 0)) == 0:
+        return 0
+    with open(os.path.join(folder, "days.csv"), encoding="utf-8") as f:
+        first = next(csv.DictReader(f))
+    return int(first["beans_start"]) * int(cfg.get("instinct.steps", 0)) * int(cfg.get("time.ticks_per_day", 0))
+
+
 def load(folder):
     with open(os.path.join(folder, "run.json"), encoding="utf-8") as f:
         info = json.load(f)
@@ -55,6 +65,7 @@ def load(folder):
         "phases": phases,
         "hash": info.get("final_weights_hash", ""),
         "bean_ticks": bean_ticks(folder, info),
+        "instinct_work": instinct_work(folder, info),
     }
 
 
@@ -105,19 +116,20 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(10, 4))
     for key, label in (("total", "whole run"), ("instinct", "instinct (training)"),
                        ("night", "nights (training)"), ("day", "days (sense, decide, move)")):
-        ax[0].plot(cores, [base[key] / r[key] * base["cores"] if r[key] > 0 else 0 for r in runs],
-                   marker="o", label=label)
+        if base[key] < 1.0:
+            continue
+        ax[0].plot(cores, [base[key] / r[key] * base["cores"] for r in runs], marker="o", label=label)
     ax[0].plot(cores, cores, "k--", lw=0.8, label="ideal")
     ax[0].set_xscale("log", base=2)
     ax[0].set_yscale("log", base=2)
-    ax[0].set_xlabel("cores")
+    ax[0].set_xlabel("CPUs (hardware threads)")
     ax[0].set_ylabel(f"speedup x {base['cores']} (vs {base['cores']} core{'s' if base['cores'] > 1 else ''})")
     ax[0].legend(fontsize=8)
     ax[0].set_title(a.title)
     ax[1].plot(cores, [base["total"] / r["total"] / x for r, x in zip(runs, rel)], marker="o")
     ax[1].set_xscale("log", base=2)
     ax[1].set_ylim(0, 1.1)
-    ax[1].set_xlabel("cores")
+    ax[1].set_xlabel("CPUs (hardware threads)")
     ax[1].set_ylabel("parallel efficiency (whole run)")
     ax[1].set_title("Efficiency")
     fig.tight_layout()
@@ -129,19 +141,25 @@ def weak(a):
     runs = sorted((load(f) for f in a.folders), key=lambda r: r["cores"])
     os.makedirs(a.out, exist_ok=True)
     base = runs[0]
+
+    def day_cost(r):  # CPU-seconds per bean-tick of the day phases
+        return r["day"] * r["cores"] / max(r["bean_ticks"], 1)
+
+    def inst_cost(r):  # CPU-seconds per bean x imitation step x tick of the instinct
+        return r["instinct"] * r["cores"] / max(r["instinct_work"], 1)
+
     rows = []
-    print(f"{'run':24s} {'cores':>5s} {'nodes':>5s} {'bean-ticks':>11s} {'day+night s':>11s} "
-          f"{'us/bean-tick/core':>18s} {'weak eff':>9s}")
-    def cost(r):  # core-seconds per bean-tick for the days and nights (the instinct is fixed work per bean)
-        return (r["day"] + r["night"]) * r["cores"] / max(r["bean_ticks"], 1)
+    print(f"{'run':24s} {'CPUs':>5s} {'nodes':>5s} {'instinct s':>10s} {'day s':>8s} "
+          f"{'inst us/unit':>12s} {'eff':>5s} {'day us/bean-tick':>16s} {'eff':>5s}")
     for r in runs:
-        eff = cost(base) / cost(r)
-        rows.append(dict(run=r["run"], cores=r["cores"], ranks=r["ranks"], threads=r["threads"],
-                         nodes=r["hosts"], bean_ticks=r["bean_ticks"], instinct_s=round(r["instinct"], 2),
-                         day_s=round(r["day"], 2), night_s=round(r["night"], 2),
-                         core_us_per_bean_tick=round(cost(r) * 1e6, 2), weak_efficiency=round(eff, 3)))
-        print(f"{r['run'][:24]:24s} {r['cores']:5d} {r['hosts']:5d} {r['bean_ticks']:11d} "
-              f"{r['day'] + r['night']:11.1f} {cost(r) * 1e6:18.1f} {eff:9.2f}")
+        ei, ed = inst_cost(base) / inst_cost(r), day_cost(base) / day_cost(r)
+        rows.append(dict(run=r["run"], cpus=r["cores"], ranks=r["ranks"], threads=r["threads"],
+                         nodes=r["hosts"], bean_ticks=r["bean_ticks"], instinct_work=r["instinct_work"],
+                         instinct_s=round(r["instinct"], 2), day_s=round(r["day"], 3),
+                         instinct_cpu_us_per_unit=round(inst_cost(r) * 1e6, 3), instinct_weak_eff=round(ei, 3),
+                         day_cpu_us_per_bean_tick=round(day_cost(r) * 1e6, 2), day_weak_eff=round(ed, 3)))
+        print(f"{r['run'][:24]:24s} {r['cores']:5d} {r['hosts']:5d} {r['instinct']:10.1f} {r['day']:8.2f} "
+              f"{inst_cost(r) * 1e6:12.2f} {ei:5.2f} {day_cost(r) * 1e6:16.1f} {ed:5.2f}")
     with open(os.path.join(a.out, "weak_scaling.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
@@ -153,12 +171,15 @@ def weak(a):
     except ImportError:
         return 0
     fig, ax = plt.subplots(figsize=(5, 4))
-    ax.plot([r["cores"] for r in runs], [cost(base) / cost(r) for r in runs], marker="o")
+    xs = [r["cores"] for r in runs]
+    ax.plot(xs, [inst_cost(base) / inst_cost(r) for r in runs], marker="o", label="instinct (training)")
+    ax.plot(xs, [day_cost(base) / day_cost(r) for r in runs], marker="s", label="day phases")
     ax.axhline(1.0, color="k", ls="--", lw=0.8)
     ax.set_xscale("log", base=2)
     ax.set_ylim(0, 1.2)
-    ax.set_xlabel("cores (= world.scale)")
-    ax.set_ylabel("weak efficiency (core-time per bean-tick)")
+    ax.set_xlabel("CPUs (= world.scale)")
+    ax.set_ylabel("weak efficiency (CPU-time per unit of work)")
+    ax.legend(fontsize=8)
     ax.set_title(a.title)
     fig.tight_layout()
     fig.savefig(os.path.join(a.out, "weak_scaling.png"), dpi=130)

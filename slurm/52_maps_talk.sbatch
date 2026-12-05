@@ -17,7 +17,7 @@
 #   sbatch slurm/52_maps_talk.sbatch
 set -eu
 source env/modules.sh
-export ATEN_CPU_CAPABILITY=default OMP_NUM_THREADS=4 OMP_PROC_BIND=close OMP_PLACES=cores
+export ATEN_CPU_CAPABILITY=default OMP_NUM_THREADS=4
 echo "host $(hostname), job ${SLURM_JOB_ID:-local}, commit $(git rev-parse --short HEAD)"
 ARGS=(--set run.days=100 --set balance.trees_per_predator=12 --set output.comm_log_every=1
       --set parallel.maps=30 --set parallel.sensing=grid)
