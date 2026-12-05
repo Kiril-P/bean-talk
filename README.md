@@ -6,8 +6,13 @@ An HPC agent simulation for the High Performance Computing course (IE University
 
 ## Documents
 
+**Where things stand (5 Dec):** [docs/STATUS.md](docs/STATUS.md) covers what is done, what is still running on SciTech and what is left. The report draft is [docs/report/REPORT.md](docs/report/REPORT.md).
+
 | Read | For |
 |---|---|
+| [docs/STATUS.md](docs/STATUS.md) | **Start here:** current state, running jobs, remaining work |
+| [docs/report/REPORT.md](docs/report/REPORT.md) | Final report (draft): model, parallel design, scaling, science |
+| [docs/eurohpc/EUROHPC_PLAN.md](docs/eurohpc/EUROHPC_PLAN.md) | EuroHPC scale-up plan (draft) |
 | [docs/WHAT_CAN_CHANGE.md](docs/WHAT_CAN_CHANGE.md) | What is locked, pinned, tunable or open, and how to change it |
 | [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | **The build contract:** exact rules, tests, milestones |
 | [docs/BALANCING.md](docs/BALANCING.md) | How world sizes are derived, and the balance checks |
