@@ -37,7 +37,7 @@ There is no video: the brief asks for a 5-minute live presentation with about 5 
 
 1. **Slides**: the draft `docs/slides/bean-talk-final.pptx` follows the brief's 5 slides (problem; architecture and technologies; scaling; bottleneck and optimisation; lessons and EuroHPC). The team finishes it from the report.
 2. **Repository access**: the repository is private; its owner must give the instructor access.
-3. **Submission PDF**: `GroupXX_Part2_Final_Report.pdf` = the report + the EuroHPC plan, with the repository link (built from `docs/report/REPORT.md` and `docs/eurohpc/EUROHPC_PLAN.md`).
+3. **Submission PDF**: `Group01_Part2_Final_Report.pdf` (the file name the brief asks for) = the report + the EuroHPC plan, with the repository link (built from `docs/report/REPORT.md` and `docs/eurohpc/EUROHPC_PLAN.md`).
 4. **Merge `hpc` into `main`** with a merge commit (so tag `final-report` stays on `main`'s history), then push the tag.
 
 ## Branch notes
