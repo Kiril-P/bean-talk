@@ -4,6 +4,7 @@
 #SBATCH --ntasks-per-node=4
 #SBATCH --cpus-per-task=16
 #SBATCH --time=01:30:00
+#SBATCH --mem-per-cpu=2G
 #SBATCH --partition=cpu
 #SBATCH --output=results/runs/%x-%j.out
 #
@@ -14,13 +15,17 @@
 #   day    world scale 256: one day of the day phases, with the per-tick MPI_Allgatherv.
 # ranks x threads: 1x16, 2x16, 4x16 (1 node), 8x16 (2 nodes); and 1x64 against 4x16 on one
 # node (threads against ranks at the same CPU count). Same weights hash on every layout.
+# ppo.train_chunk = 8: the fastest chunk at these thread counts (slurm/54), same results (T5).
+# 2 GB per CPU: every rank keeps the weights and day logs of all max_beans beans (about
+# 18 GB at scale 64 whatever the rank count; job 42586 ran out of memory at 900 MB per CPU).
 #   sbatch slurm/51_mpi_scaling.sbatch
 set -eu
 source env/modules.sh
 export ATEN_CPU_CAPABILITY=default
 echo "hosts $(scontrol show hostnames "$SLURM_JOB_NODELIST" | tr '\n' ' '), job ${SLURM_JOB_ID:-local}, commit $(git rev-parse --short HEAD)"
 COMMON=(--config data/default.ini --set parallel.sensing=grid --set run.days=1
-        --set output.comm_log_every=0 --set run.allow_unbalanced=true)
+        --set output.comm_log_every=0 --set run.allow_unbalanced=true
+        --set ppo.train_chunk=8)
 TRAIN=(--set world.scale=64 --set instinct.steps=10)
 DAY=(--set world.scale=256 --set instinct.days=0)
 run() {  # name ranks threads nodes workload...
