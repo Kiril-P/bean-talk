@@ -14,7 +14,7 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 | Many-maps layer | `parallel.maps = G` splits one MPI job into G independent maps (`MPI_Comm_split`) | 30 maps per job step, 480 maps in job 42823 |
 | Owned-only memory | A rank stores weights, Adam state and the big day logs only for its own beans | Scale 64: 17.4 GiB per rank → 9.5 / 5.5 / 3.6 GiB on 2 / 4 / 8 ranks, same hash (job 42610) |
 | Chunk size | `ppo.train_chunk` 32 → 8 gives more parallel chunks; results identical (test T5) | Training at 64 threads 7.9× → 21.7× |
-| Multi-node network fix | Open MPI's 10 ms TCP event tick and a routed default network made every collective across nodes cost 10 ms | 351 kB all-gather on 2 nodes: 9.7 → 0.26 ms; real code all-gather 2.13 → 0.37 s per day (`results/scaling/netprobe-42846`) |
+| Multi-node network fix | Open MPI's 10 ms TCP event tick and a routed default network made every collective across nodes cost 10 ms | 351 kB all-gather on 2 nodes: 9.7 → 0.26 ms. Training on 8 ranks over 2 nodes: 161.4 → 21.5 s, 5.6× faster than 1 × 16 and the fastest layout (`results/scaling/netprobe-42846`, `mpi-fix-42883`) |
 | Determinism | Same `days.csv` and weights hash on 1×1, 1×4, 2×2, 4×1 ranks×threads, grid sensing, and two maps in one job, over a 10-day colony with 147 births and 121 catches | `tests/t2_determinism.sh`, jobs 42585 and 42609; also every scaling sweep |
 | CUDA | Not built: the GPU node has no `nvcc` and EESSI has no CUDA module | probe job 42551 |
 
@@ -32,9 +32,8 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 
 ## What is left
 
-1. **Optional: re-measure the 2-node MPI points with the network fix.** That is the 8 × 16 rows of `slurm/51_mpi_scaling.sbatch`, 128 CPUs for about 10 minutes. The report's MPI table still shows the before-fix 2-node numbers, next to the measured fix.
-2. **Slides (5) and video**, from the report.
-3. **Merge `hpc` into `main`** once the team has reviewed it (open a PR).
+1. **Slides (5) and video**, from the report.
+2. **Merge `hpc` into `main`** once the team has reviewed it (open a PR).
 
 ## Branch notes
 

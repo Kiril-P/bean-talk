@@ -1,0 +1,5 @@
+run,ranks,threads,cores,nodes,instinct_s,day_s,night_s,total_s,speedup_instinct,speedup_day,speedup_night,speedup_total,efficiency,allgather_s,hash
+mpi-train-r1-t16-s1-1ab04f0-42611,1,16,16,1,120.23,1.82,1.91,123.96,1.0,1.0,1.0,1.0,1.0,0.012,50c0ec5a93444df1
+mpi-train-r8-t16-s1-1ab04f0-42611,8,16,128,2,161.35,30.85,1.22,193.42,0.75,0.06,1.56,0.64,0.08,30.367,50c0ec5a93444df1
+fix-train-r8-t16-s1-1ab04f0-42883,8,16,128,2,21.53,0.58,1.12,23.22,5.59,3.16,1.7,5.34,0.667,0.185,50c0ec5a93444df1
+fix-train-r2-t64-s1-1ab04f0-42883,2,64,128,2,31.11,10.45,1.06,42.62,3.87,0.17,1.8,2.91,0.364,4.701,50c0ec5a93444df1

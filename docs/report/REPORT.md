@@ -2,7 +2,7 @@
 
 **Short answer.** The beans' networks *can* learn a code: in a controlled two-choice game they reach 99.4% with real messages against chance when the channel is muted or shuffled. In the full colony they never did. Our colony tests include 30 paired maps over up to 2,000 nights with and without predators, and a final run of 480 colonies with predators (talk vs silence × individual vs colony-weighted reward, 120 maps each). Real messages delivered the same fruit as silence or shuffled messages, or less, and never improved survival. A scripted test explains a large part of this: in the predator-free world, telling every bean where the nearest fruit is adds nothing (−0.2%), and with predators the most any tree message could add is about 17%. On the HPC side, one C++ code runs every bean's recurrent network and its PPO training in parallel. It uses OpenMP threads, MPI ranks (by bean, across nodes) and a many-maps MPI layer, and it gives **bit-identical results on any thread and rank count**. A cell-grid optimisation makes sensing 35× and predator work up to 300× faster at the largest world.
 
-**Scaling in one paragraph** (section 5). On one SciTech node, OpenMP makes training, the expensive part, **20.8× faster on 32 hardware threads and 23.2× on 64**, once the training chunks are small enough (8 beans) to keep every thread busy. Day phases at the largest world (12,538 beans) get 8.7× faster on 32 threads and then stop, because the forward pass reads every bean's weights every tick. MPI by bean makes training 2.4× faster going from 1 to 2 ranks on one node. After we changed each rank to store only its own beans, **memory per rank falls as 1/P** (17.4 → 3.6 GiB on 8 ranks), so a world can outgrow one node. Across two nodes, the per-tick exchange of decisions was slowed by the cluster's network set-up (section 5.3). Every run in every sweep ends with the same weights hash.
+**Scaling in one paragraph** (section 5). On one SciTech node, OpenMP makes training, the expensive part, **20.8× faster on 32 hardware threads and 23.2× on 64**, once the training chunks are small enough (8 beans) to keep every thread busy. Day phases at the largest world (12,538 beans) get 8.7× faster on 32 threads and then stop, because the forward pass reads every bean's weights every tick. MPI by bean makes training 2.4× faster going from 1 to 2 ranks on one node. After we changed each rank to store only its own beans, **memory per rank falls as 1/P** (17.4 → 3.6 GiB on 8 ranks), so a world can outgrow one node. Across two nodes, the per-tick exchange first cost 10 ms per call because of two Open MPI settings. With those fixed, **training on 8 ranks over 2 nodes is 5.6× faster than 1 × 16 and the fastest layout we measured** (section 5.3). Every run in every sweep ends with the same weights hash.
 
 ## 1. The model in one page
 
@@ -132,11 +132,13 @@ Training at scale 64 (3,135 starting beans, 10 imitation steps, chunk 8) and day
 | 2 × 16 | 32 | 1 | 49.9 s | 2.41 | 15.6 s | 0.99 | 0.9 s |
 | 4 × 16 | 64 | 1 | 39.0 s | 3.09 | 13.0 s | 1.18 | 1.8 s |
 | 1 × 64 (OpenMP only) | 64 | 1 | 40.1 s | 3.00 | 10.0 s | 1.54 | 0.2 s |
-| 8 × 16 | 128 | 2 | 161.4 s | 0.75 | 73.9 s | 0.21 | **69.1 s** |
+| 8 × 16, before the network fix | 128 | 2 | 161.4 s | 0.75 | 73.9 s | 0.21 | 69.1 s |
+| **8 × 16, after the fix** (job 42883) | 128 | 2 | **21.5 s** | **5.59** | 33.6 s | 0.46 | 15.3 s |
+| 2 × 64, after the fix (job 42883) | 128 | 2 | 31.1 s | 3.87 | 30.9 s | 0.50 | 13.8 s |
 
 - **Training on one node scales with ranks.** Going from 1 to 2 ranks is 2.4× faster, better than linear, because each rank now trains half the beans with half the weights and logs, so more of them stay in cache. 4 ranks × 16 threads match 1 rank × 64 threads.
 - **Day phases barely gain from ranks on one node.** The forward pass is the bulk of the day, and ranks on one node share the same memory system. Meanwhile the all-gather grows (0.1 → 1.8 s), and the resolution after it runs on every rank.
-- **Two nodes are slower, because of the network.** On 8 ranks over 2 nodes the forward pass itself gets much faster (decide 12.6 s on 1 × 16, 2.4 s on 8 × 16, since the second node brings its own memory), but the all-gather takes 69 s. That is 169 ms per tick for about 350 kB of decisions, about 2 MB/s. The same exchange takes 4 ms per tick on one node. The training sweep shows the same thing: the practice days inside the 2-node instinct spent 30 s in the all-gather.
+- **Before the fix, two nodes were slower, because of the network.** On 8 ranks over 2 nodes the forward pass itself gets much faster (decide 12.6 s on 1 × 16, 2.4 s on 8 × 16, since the second node brings its own memory), but the all-gather takes 69 s. That is 169 ms per tick for about 350 kB of decisions, about 2 MB/s. The same exchange takes 4 ms per tick on one node. The training sweep shows the same thing: the practice days inside the 2-node instinct spent 30 s in the all-gather.
 
 **Why, and the fix.** The nodes ping each other in 0.065 ms, so the network itself isn't slow. A 2-rank MPI benchmark across the two nodes (`MPI_Allgather` + `MPI_Allgatherv`, as in one tick) found two problems in how Open MPI used it:
 
@@ -150,7 +152,9 @@ Training at scale 64 (3,135 starting beans, 10 imitation steps, chunk 8) and day
 | Event tick 1 µs + direct network (job 42839) | 0.07 ms | 0.15 ms | 0.29 ms |
 | The same through `env/modules.sh` (job 42846) | 0.05 ms | 0.07 ms | 0.26 ms |
 
-On the real code (job 42841: scale 64, one day, 1 rank × 4 threads per node, same hash in every run), the all-gather fell from 2.13 s to 0.37 s, and the 2-node day from 7.0 s to 5.3 s, against 8.0 s for 1 rank on one node. `env/modules.sh` now sets both in every multi-node job, working out the default-route network on the node rather than naming any address. The 8 × 16 points in the table above were measured before this fix.
+On the real code (job 42841: scale 64, one day, 1 rank × 4 threads per node, same hash in every run), the all-gather fell from 2.13 s to 0.37 s, and the 2-node day from 7.0 s to 5.3 s, against 8.0 s for 1 rank on one node. `env/modules.sh` now sets both in every multi-node job, working out the default-route network on the node rather than naming any address. **After the fix (job 42883, the same binary, worlds and hashes as 42611):**
+- **Training now scales across nodes.** On 8 ranks × 16 threads over 2 nodes the instinct takes 21.5 s, against 161.4 s before the fix. That is 5.6× faster than 1 × 16, and 1.8× faster than the best one-node layout (4 × 16, 39.0 s). It is the fastest layout we measured. Over the whole run (instinct, day and night) it is 5.3× faster on 8× the CPUs, an efficiency of 0.67.
+- **Day phases at scale 256 still don't gain from a second node.** The all-gather fell from 69.1 s to 15.3 s, and the day from 73.9 s to 33.6 s. But that is still slower than one node (10.0 s on 1 × 64). The all-gather still averages 37 ms per tick, far above the 0.3 ms the benchmark needs for the same bytes. Since it is timed as the slowest rank's, it includes the wait for the slowest rank. Sensing, moves, predators and resolution also took several times longer than in 42611, on nodes shared with other users' jobs. We did not isolate this further. A day is only a few percent of a normal run, while training is about 97% (section 2), so the layout that matters is the one that trains fastest.
 
 ### 5.4 Weak scaling (job 42612)
 
@@ -164,7 +168,7 @@ The world grows with the CPUs: world scale = CPUs (1, 4, 16, 64, then 100 on 2 n
 | 64 | 4 × 16 | 3,135 | 26.9 s | 0.78 | 0.74 s | 0.18 |
 | 100 | 5 × 20, 2 nodes | 4,898 | 195.3 s | 0.13 | 39.4 s | 0.00 |
 
-On one node, training keeps 0.56 to 0.89 of perfect efficiency, and better with 4 ranks than with 16 threads in one rank (0.78 at 64 CPUs against 0.56 at 16). The day phases lose efficiency faster (measured per bean-tick, since a bigger map also has longer days: 26 ticks at scale 1, 205 at scale 64). The forward pass is limited by memory (5.1), so more threads on one node share the same memory bandwidth. The 2-node point is again the network (5.3).
+On one node, training keeps 0.56 to 0.89 of perfect efficiency, and better with 4 ranks than with 16 threads in one rank (0.78 at 64 CPUs against 0.56 at 16). The day phases lose efficiency faster (measured per bean-tick, since a bigger map also has longer days: 26 ticks at scale 1, 205 at scale 64). The forward pass is limited by memory (5.1), so more threads on one node share the same memory bandwidth. The 2-node point was measured before the network fix and is dominated by it (5.3). It was not re-run.
 
 ## 6. The research question
 
