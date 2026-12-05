@@ -1,6 +1,6 @@
 # 30 maps, talk vs no talk, in one MPI job (SciTech job 42561, commit 630af77)
 
-`slurm/52_maps_talk.sbatch`: `parallel.maps = 30` splits 30 MPI ranks (4 OpenMP threads each, 120 CPUs on one node) into 30 groups. Map g uses seed g + 1. Default world (scale 1), 3 predators (`balance.trees_per_predator = 12`), 100 days, training on, grid sensing, `comm.csv` every tick. Then the same 30 maps with `comm.beans_talk = false` (`data/exp/a_no_comm.ini`), trained silent from the start. Each arm took about 7 minutes of wall time, including a 1,000-step instinct per map (172 s).
+`slurm/52_maps_talk.sbatch`: `parallel.maps = 30` splits 30 MPI ranks (4 OpenMP threads each, 120 CPUs on one node) into 30 groups. Map g uses seed g + 1. Default world (scale 1), 3 predators (`balance.trees_per_predator = 12`), 100 days, training on, grid sensing, `comm.csv` every tick. Then the same 30 maps with `comm.beans_talk = false` (`data/exp/a_no_comm.ini`), trained silent from the start. Each arm took 4 min 49 s of wall time (`sacct`), including a 1,000-step instinct per map (172 s).
 
 ## Outcomes (paired by map, 95% map bootstrap)
 
