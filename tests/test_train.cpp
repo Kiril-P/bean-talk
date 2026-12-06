@@ -14,6 +14,19 @@
 #include "nn/net.hpp"
 #include "nn/train.hpp"
 
+template <typename T>
+std::vector<T> repeat_days(const std::vector<T>& values, int beans) {
+    const size_t day = values.size() / size_t(beans);
+    std::vector<T> repeated;
+    repeated.reserve(2 * values.size());
+    for (int b = 0; b < beans; ++b) {
+        const auto begin = values.begin() + b * day;
+        repeated.insert(repeated.end(), begin, begin + day);
+        repeated.insert(repeated.end(), begin, begin + day);
+    }
+    return repeated;
+}
+
 int main(int argc, char** argv) {
     if (argc < 2) {
         std::fprintf(stderr, "usage: test_train tests/vectors/ppo_night.txt\n");
@@ -89,5 +102,26 @@ int main(int argc, char** argv) {
     std::printf("T6: %s, %d beans x %d ticks, %d epochs: PyTorch moved weights up to %.3g; "
                 "max abs difference %.3g -> %s\n",
                 trainer->name().c_str(), N, D, c.ppo_epochs, moved, worst, ok ? "ok" : "FAIL");
-    return ok ? 0 : 1;
+    // Duplicating an episode should leave the mean-loss update unchanged. A missing
+    // recurrent or GAE reset leaks information across episodes and breaks this check.
+    const auto twice_x = repeat_days(x, N);
+    const auto twice_type = repeat_days(type, N);
+    const auto twice_tgt = repeat_days(tgt, N);
+    const auto twice_sig = repeat_days(sig, N);
+    const auto twice_r = repeat_days(r, N);
+    for (int b : fed) {
+        len[size_t(b)] = 2 * D;
+        trainer->reset_optimizer(b);
+    }
+    std::vector<float> twice_weights(size_t(c.max_beans) * s.total, 0.0f);
+    std::copy(before.begin(), before.end(), twice_weights.begin());
+    const bt::DayLogView twice{2 * D, I, T, B, twice_x.data(), twice_type.data(),
+                               twice_tgt.data(), twice_sig.data(), twice_r.data(), len.data(),
+                               nullptr, D};
+    trainer->train(fed, twice_weights, twice);
+    double repeat_error = 0.0;
+    for (size_t i = 0; i < want.size(); ++i)
+        repeat_error = std::max(repeat_error, std::fabs(double(twice_weights[i]) - weights[i]));
+    std::printf("T6: repeated independent episodes: max abs difference %.3g\n", repeat_error);
+    return ok && repeat_error <= 1e-5 ? 0 : 1;
 }

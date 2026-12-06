@@ -1,0 +1,34 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host fortran, job 42936, commit 1ab04f0
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 204.7 s
+bean_talk: 20 days, 35 beans alive, weights hash 8724468e845973b1 -> results/runs/serial-profile-s1-1ab04f0-42936
+	Command being timed: "srun -n 1 -c 1 build-mpi/bean_talk --config data/default.ini --set run.days=20 --set output.comm_log_every=0 --set run.name=serial-profile"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:43.12
+	Maximum resident set size (kbytes): 4156
+instinct 204.7 s
+20 days: 17.4 s
+train         17.06 s   98.1%
+decide         0.29 s    1.7%
+sense          0.03 s    0.2%
+births         0.01 s    0.0%
+predators      0.01 s    0.0%
+resolve        0.00 s    0.0%
+move           0.00 s    0.0%
+allgather      0.00 s    0.0%
+rank_feed      0.00 s    0.0%
+io             0.00 s    0.0%
+fed beans over the run 767, night training 22.2 ms per fed bean

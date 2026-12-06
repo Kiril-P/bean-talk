@@ -1,0 +1,21 @@
+Baseline seed 1: first day 94, days 80–99 121.15 frozen vs 97.25 PPO
+Baseline seed 2: first day 99, days 80–99 126.10 frozen vs 103.25 PPO
+Baseline late means: 123.625 -> 100.250
+First-night mean change -0.380, 95% map-bootstrap interval [-1.010, 0.120]
+Map-level means: 4 improved, 6 worsened
+before: 92.675 deliveries, 109.510 pickups, 0.097% invalid targets, 84.627% of pickups delivered
+after: 92.295 deliveries, 109.435 pickups, 0.098% invalid targets, 84.338% of pickups delivered
+After 1 updates: frozen 92.675, one day 92.405, five days 92.260
+one_day vs frozen: -0.270 [-0.700, +0.210]
+five_days vs frozen: -0.415 [-1.025, +0.170]
+five_days vs one_day: -0.145 [-0.605, +0.355]
+frozen: 109.510 pickups, 0.097% invalid targets, 84.627% of pickups delivered
+one_day: 109.770 pickups, 0.094% invalid targets, 84.181% of pickups delivered
+five_days: 109.170 pickups, 0.096% invalid targets, 84.510% of pickups delivered
+After 10 updates: frozen 92.675, one day 86.800, five days 89.390
+one_day vs frozen: -5.875 [-7.760, -4.110]
+five_days vs frozen: -3.285 [-4.940, -1.575]
+five_days vs one_day: +2.590 [+1.465, +3.710]
+frozen: 109.510 pickups, 0.097% invalid targets, 84.627% of pickups delivered
+one_day: 104.025 pickups, 0.144% invalid targets, 83.441% of pickups delivered
+five_days: 106.160 pickups, 0.157% invalid targets, 84.203% of pickups delivered

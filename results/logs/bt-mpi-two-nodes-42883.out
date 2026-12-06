@@ -1,0 +1,30 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+hosts fortran haskell , job 42883, commit 1ab04f0
+OMPI_MCA_mpi_event_tick_rate=1
+OMPI_MCA_btl_tcp_if_exclude=127.0.0.0/8,<netA>.0/24
+run fix-train-r8-t16: 8 ranks x 16 threads on 2 node(s)
+bean_talk: instinct: 4 practice days, 10 imitation steps, 21.5 s
+bean_talk: 1 days, 45 beans alive, weights hash 50c0ec5a93444df1 -> results/runs/fix-train-r8-t16-s1-1ab04f0-42883
+run fix-train-r2-t64: 2 ranks x 64 threads on 2 node(s)
+srun: Job step's --cpus-per-task value exceeds that of job (64 > 16). Job step may never run.
+bean_talk: instinct: 4 practice days, 10 imitation steps, 31.1 s
+bean_talk: 1 days, 45 beans alive, weights hash 50c0ec5a93444df1 -> results/runs/fix-train-r2-t64-s1-1ab04f0-42883
+run fix-day-r8-t16: 8 ranks x 16 threads on 2 node(s)
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/fix-day-r8-t16-s1-1ab04f0-42883
+run fix-day-r2-t64: 2 ranks x 64 threads on 2 node(s)
+srun: Job step's --cpus-per-task value exceeds that of job (64 > 16). Job step may never run.
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/fix-day-r2-t64-s1-1ab04f0-42883

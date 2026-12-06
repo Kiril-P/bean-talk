@@ -1,0 +1,25 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+== default routes
+fortran: default via <netA>.1 dev vmbr0.10 proto kernel onlink
+haskell: default via <netA>.1 dev vmbr0 proto kernel onlink
+batch node default dev vmbr0.10 cidr <netA>.26/24
+bean_talk: 1 days, 8 beans alive, weights hash 3af37e491da78f4a -> results/runs/netfix-2n-default-s1-1ab04f0-42841
+bean_talk: 1 days, 8 beans alive, weights hash 3af37e491da78f4a -> results/runs/netfix-2n-fixed-s1-1ab04f0-42841
+bean_talk: 1 days, 8 beans alive, weights hash 3af37e491da78f4a -> results/runs/netfix-1n-r1-s1-1ab04f0-42841
+results/runs/netfix-1n-r1-s1-1ab04f0-42841: 0,allgather,0.009020571 | day 7.99412 s
+results/runs/netfix-2n-default-s1-1ab04f0-42841: 0,allgather,2.133718223 | day 6.95533 s
+results/runs/netfix-2n-fixed-s1-1ab04f0-42841: 0,allgather,0.371236552 | day 5.32947 s

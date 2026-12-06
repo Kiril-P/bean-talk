@@ -51,7 +51,7 @@ Every rule in Bean Talk has one of four labels. Check the label before changing 
 - Carry capacity 1. A bean outside at day end is teleported home and its fruit is lost.
 
 ### Learning and reward
-- Training happens only at night, in the City.
+- Training happens only at night, in the City. The optional [midday timing experiment](MIDDAY_STUDY.md) varies this rule in its own training entry point.
 - Night order: **feed → train → births**.
 - PPO with a recurrent actor-critic. Each bean trains only on its own day.
 - Kids are an **exact copy** of the parent's just-trained network.
@@ -128,8 +128,8 @@ Every number in `data/default.ini` not marked LOCKED or PINNED there. The main o
 | PPO | `ppo.*`: epochs, clip, learning rate, Adam settings, discount, GAE λ, coefficients, grad norm, chunk size |
 | Reward | `reward.teamwork_weight` (the experiment sweeps it) |
 | Starting instinct | `instinct.days` (0 = off), `instinct.steps`, `instinct.learning_rate`, `instinct.train_value` |
-| Experiment switches | `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
-| Run and output | `run.*`, `output.*`, `parallel.sensing`, `brain.forward`, `brain.sample_actions` (false is for evaluation only) |
+| Experiment switches | `world.fruit_distribution` (uniform or uneven), `comm.beans_talk`, `comm.ablation`, `ablation_from_day`, `comm.message_bits`, `ids.type_bit`, `ids.extra_bits`, `ranking.method` |
+| Run and output | `run.*`, `output.*`, `parallel.sensing`, `parallel.maps` (independent maps per MPI job, added 4 Dec), `brain.forward`, `brain.sample_actions` (false is for evaluation only) |
 
 These are **starting values, to be tuned as we test** (team decision, 25 Nov). Record the values used in each experiment; `run.json` does this automatically.
 
@@ -148,3 +148,7 @@ These are **starting values, to be tuned as we test** (team decision, 25 Nov). R
 | Strips design beyond IMPLEMENTATION.md section 20.5 | The phase-2 owner decides, within 20.1 and 20.5 |
 | CUDA kernel design | The owner decides, within section 20.6 |
 | The fully hand-written C++ training version | Phase 2, after the LibTorch version works |
+
+### Experimental nightly experience scaling (30 Nov 2026)
+
+The separately invoked [natural communication study](NATURAL_COMMUNICATION.md) compares one ordinary day with four or sixteen copies per nightly update. Only the designated day's ecology continues. The ordinary simulator retains its one-day rule. This experiment was authorized for a CPU cluster study with naturally chosen signals and ordinary rewards.

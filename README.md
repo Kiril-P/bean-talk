@@ -2,18 +2,24 @@
 
 An HPC agent simulation for the High Performance Computing course (IE University).
 
-**Can agents learn to cooperate via communication?** Beans gather fruit from a few trees and bring it to a shared City, while scripted predators hunt them. Every bean is driven by its own recurrent neural network. Each tick it picks one action (go home, stay, or go to a tree or bean by ID) and one signal for a shared communication array. Every bean trains nightly with PPO, and kids are copies of their parent. We use HPC (our own OpenMP, MPI across nodes and CUDA, run through Slurm on the SciTech cluster) to run as many neural-network agents as the cluster allows.
+**Can agents learn to cooperate via communication?** Beans gather fruit from a few trees and bring it to a shared City, while scripted predators hunt them. Every bean is driven by its own recurrent neural network. Each tick it picks one action (go home, stay, or go to a tree or bean by ID) and one signal for a shared communication array. Fed beans train nightly with PPO, and kids inherit their parent's weights. We use HPC (our own OpenMP, MPI across nodes and CUDA, run through Slurm on the SciTech cluster) to run as many neural-network agents as the cluster allows.
 
 ## Documents
 
+**Where things stand (5 Dec):** [docs/STATUS.md](docs/STATUS.md) covers what is done, what is still running on SciTech and what is left. The report is [docs/report/REPORT.md](docs/report/REPORT.md); job logs are in `results/logs/`.
+
 | Read | For |
 |---|---|
+| [docs/STATUS.md](docs/STATUS.md) | **Start here:** current state, running jobs, remaining work |
+| [docs/report/REPORT.md](docs/report/REPORT.md) | Final report: problem, architecture, HPC implementation, methodology, results, bottlenecks, optimisation, technology exploration, conclusions |
+| [docs/eurohpc/EUROHPC_PLAN.md](docs/eurohpc/EUROHPC_PLAN.md) | EuroHPC scale-up plan |
 | [docs/WHAT_CAN_CHANGE.md](docs/WHAT_CAN_CHANGE.md) | What is locked, pinned, tunable or open, and how to change it |
 | [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | **The build contract:** exact rules, tests, milestones |
 | [docs/BALANCING.md](docs/BALANCING.md) | How world sizes are derived, and the balance checks |
 | [docs/PROJECT.md](docs/PROJECT.md) | The question, the model in plain words, the decision log, the plan |
 | [AGENTS.md](AGENTS.md) | Working rules for people and AI agents in this repo |
-| [REPRODUCE.md](REPRODUCE.md) | How to reproduce every result |
+| [Experiment findings](docs/EXPERIMENT_FINDINGS.md) | Results on communication, foraging, survival and the controls behind them |
+| [REPRODUCE.md](REPRODUCE.md) | How to replay checkpoints and run your own experiments |
 
 ## Repo layout
 
@@ -41,7 +47,7 @@ An HPC agent simulation for the High Performance Computing course (IE University
 | M4 MPI | 8 Dec | By-bean decomposition, bit-identical with ranks (T2c/d); 1 vs 2 nodes; profiling |
 | CUDA | 10 Dec | Forward kernel vs a full OpenMP node |
 | Science | 12 Dec | Experiments as job arrays; metrics and plots |
-| Final | 15 Dec | Report, EuroHPC plan, slides, `REPRODUCE.md`, video |
+| Final | 15 Dec | Report and EuroHPC plan in one PDF, slides for a 5-minute presentation, `REPRODUCE.md` |
 | Phase 2 | after | Map strips; fully hand-written C++ training |
 
 ## Quick start

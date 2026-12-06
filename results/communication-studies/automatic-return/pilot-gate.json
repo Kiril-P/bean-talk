@@ -1,0 +1,17 @@
+{
+  "advance": true,
+  "survivors": {
+    "intact": 7,
+    "intact-home": 8,
+    "muted": 5,
+    "muted-home": 8
+  },
+  "paired_survivors": 8,
+  "muted_median_stock_fraction": 0.562890625,
+  "muted_maps_with_food_opportunities": 8,
+  "conversion_gains": {
+    "intact-home": 0.09694444512428581,
+    "muted-home": 0.12261192947194394
+  },
+  "projected_storage_with_margin": 57115842000
+}

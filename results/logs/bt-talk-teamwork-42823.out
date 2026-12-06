@@ -1,0 +1,1223 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host fortran, job 42823, commit 1ab04f0
+== seeds 1-30, teamwork 0.5, 13:30:48
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 117.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 148.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 162.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 162.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.6 s
+bean_talk: extinction on day 19 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.4 s
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: extinction on day 45 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.0 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: extinction on day 30 (no bean was fed)
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 56 (no bean was fed)
+bean_talk: extinction on day 87 (no bean was fed)
+bean_talk: extinction on day 99 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 213.8 s
+bean_talk: extinction on day 88 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 218.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 226.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 232.8 s
+bean_talk: extinction on day 82 (no bean was fed)
+bean_talk: 100 days, 5 beans alive, weights hash 5e2f5d87197e598e -> results/runs/tw05-talk-s30-1ab04f0-42823
+bean_talk: 100 days, 19 beans alive, weights hash 20464f668ab6eea8 -> results/runs/tw05-talk-s12-1ab04f0-42823
+bean_talk: 100 days, 38 beans alive, weights hash c3b0fe5662cd0e9f -> results/runs/tw05-talk-s27-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s26-1ab04f0-42823
+bean_talk: 100 days, 26 beans alive, weights hash 7984595a19781b64 -> results/runs/tw05-talk-s10-1ab04f0-42823
+bean_talk: 100 days, 18 beans alive, weights hash 978e00444136316e -> results/runs/tw05-talk-s24-1ab04f0-42823
+bean_talk: 83 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s5-1ab04f0-42823
+bean_talk: 20 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s23-1ab04f0-42823
+bean_talk: 100 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s3-1ab04f0-42823
+bean_talk: 100 days, 36 beans alive, weights hash 6e551ff8ceade16b -> results/runs/tw05-talk-s18-1ab04f0-42823
+bean_talk: 100 days, 34 beans alive, weights hash 9eea749ce1536388 -> results/runs/tw05-talk-s21-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash d75d7eb5c677aed3 -> results/runs/tw05-talk-s15-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash c4b055c20da1c0b6 -> results/runs/tw05-talk-s28-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 0c8119a45478bdbb -> results/runs/tw05-talk-s11-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash 58294aee2d0f214c -> results/runs/tw05-talk-s22-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 8ef40dcb71ba0c6b -> results/runs/tw05-talk-s6-1ab04f0-42823
+bean_talk: 31 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s13-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 71a308c57ccbb45a -> results/runs/tw05-talk-s14-1ab04f0-42823
+bean_talk: 57 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s29-1ab04f0-42823
+bean_talk: 46 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s4-1ab04f0-42823
+bean_talk: 100 days, 18 beans alive, weights hash 999d780a085c868b -> results/runs/tw05-talk-s19-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s20-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash b6fe33b77d7d4312 -> results/runs/tw05-talk-s1-1ab04f0-42823
+bean_talk: 88 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s2-1ab04f0-42823
+bean_talk: 89 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s7-1ab04f0-42823
+bean_talk: 100 days, 54 beans alive, weights hash 3b3302a36495bf89 -> results/runs/tw05-talk-s16-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash d10543959c786b88 -> results/runs/tw05-talk-s9-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s8-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s25-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash fce46fa9ba88ff3c -> results/runs/tw05-talk-s17-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 119.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 133.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 143.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 143.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 152.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.3 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.1 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.8 s
+bean_talk: extinction on day 67 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.2 s
+bean_talk: extinction on day 53 (no bean was fed)
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 194.1 s
+bean_talk: extinction on day 66 (no bean was fed)
+bean_talk: extinction on day 70 (no bean was fed)
+bean_talk: extinction on day 84 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 212.1 s
+bean_talk: extinction on day 82 (no bean was fed)
+bean_talk: extinction on day 65 (no bean was fed)
+bean_talk: extinction on day 47 (no bean was fed)
+bean_talk: extinction on day 60 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 227.4 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 239.5 s
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: 66 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s1-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 03ddc0a1d82c0c38 -> results/runs/tw05-notalk-s30-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash d5468d4d3a3ee242 -> results/runs/tw05-notalk-s12-1ab04f0-42823
+bean_talk: 54 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s18-1ab04f0-42823
+bean_talk: 61 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s11-1ab04f0-42823
+bean_talk: 100 days, 43 beans alive, weights hash c24efbc5d4c41ff0 -> results/runs/tw05-notalk-s14-1ab04f0-42823
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s16-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash bbe2b842a3b0c6c1 -> results/runs/tw05-notalk-s26-1ab04f0-42823
+bean_talk: 85 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s2-1ab04f0-42823
+bean_talk: 67 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s15-1ab04f0-42823
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s24-1ab04f0-42823
+bean_talk: 100 days, 43 beans alive, weights hash 19ba395d2074ce44 -> results/runs/tw05-notalk-s20-1ab04f0-42823
+bean_talk: 100 days, 7 beans alive, weights hash 0e1250dbffd76349 -> results/runs/tw05-notalk-s21-1ab04f0-42823
+bean_talk: 100 days, 19 beans alive, weights hash f134510adcefd20c -> results/runs/tw05-notalk-s6-1ab04f0-42823
+bean_talk: 48 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s10-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s4-1ab04f0-42823
+bean_talk: 100 days, 12 beans alive, weights hash 017af3a247f6d2a9 -> results/runs/tw05-notalk-s28-1ab04f0-42823
+bean_talk: 83 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s3-1ab04f0-42823
+bean_talk: 71 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s8-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s25-1ab04f0-42823
+bean_talk: 100 days, 37 beans alive, weights hash f01879b055f5a5a8 -> results/runs/tw05-notalk-s27-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash 28a7d7f64f5ae1c1 -> results/runs/tw05-notalk-s7-1ab04f0-42823
+bean_talk: 100 days, 40 beans alive, weights hash d9ff40edab00f43d -> results/runs/tw05-notalk-s22-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash b98044863f0a7ad5 -> results/runs/tw05-notalk-s29-1ab04f0-42823
+bean_talk: 68 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s23-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s5-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash a7b25788311f630e -> results/runs/tw05-notalk-s9-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash 6d948564583c6847 -> results/runs/tw05-notalk-s19-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s17-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s13-1ab04f0-42823
+== seeds 1-30, teamwork 0.9, 13:40:14
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 120.1 s
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 147.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.6 s
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.8 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.7 s
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 54 (no bean was fed)
+bean_talk: extinction on day 59 (no bean was fed)
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 57 (no bean was fed)
+bean_talk: extinction on day 68 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 51 (no bean was fed)
+bean_talk: extinction on day 47 (no bean was fed)
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s30-1ab04f0-42823
+bean_talk: 100 days, 27 beans alive, weights hash 524d53f80a833ac0 -> results/runs/tw09-talk-s15-1ab04f0-42823
+bean_talk: 100 days, 43 beans alive, weights hash fea52903f5955385 -> results/runs/tw09-talk-s3-1ab04f0-42823
+bean_talk: 100 days, 34 beans alive, weights hash c6fd514b5e581349 -> results/runs/tw09-talk-s1-1ab04f0-42823
+bean_talk: 48 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s14-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 063a18752a8e683f -> results/runs/tw09-talk-s23-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s17-1ab04f0-42823
+bean_talk: 100 days, 38 beans alive, weights hash 086bcdea8370e836 -> results/runs/tw09-talk-s22-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s28-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s10-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 5fc2a9c3ba146b9d -> results/runs/tw09-talk-s21-1ab04f0-42823
+bean_talk: 100 days, 9 beans alive, weights hash dfc2795904106313 -> results/runs/tw09-talk-s4-1ab04f0-42823
+bean_talk: 100 days, 47 beans alive, weights hash bcf4ef863f5739e5 -> results/runs/tw09-talk-s29-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 350c4ddedf7c8280 -> results/runs/tw09-talk-s12-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s11-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash fc4dbd23ffeba806 -> results/runs/tw09-talk-s9-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s20-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s5-1ab04f0-42823
+bean_talk: 58 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s7-1ab04f0-42823
+bean_talk: 100 days, 40 beans alive, weights hash 1d3909ed6aa91f13 -> results/runs/tw09-talk-s18-1ab04f0-42823
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s26-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s8-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash 7a3bc4cca7aa8596 -> results/runs/tw09-talk-s16-1ab04f0-42823
+bean_talk: 52 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s24-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 632789a8376e647c -> results/runs/tw09-talk-s25-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s13-1ab04f0-42823
+bean_talk: 69 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s6-1ab04f0-42823
+bean_talk: 55 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s27-1ab04f0-42823
+bean_talk: 60 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s2-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 0050a327e2f6660c -> results/runs/tw09-talk-s19-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 106.9 s
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 162.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 163.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.3 s
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: extinction on day 37 (no bean was fed)
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 34 (no bean was fed)
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 195.7 s
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: extinction on day 55 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 202.2 s
+bean_talk: extinction on day 47 (no bean was fed)
+bean_talk: extinction on day 47 (no bean was fed)
+bean_talk: extinction on day 54 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 221.1 s
+bean_talk: extinction on day 71 (no bean was fed)
+bean_talk: 38 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s1-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s30-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s28-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 41957eea3a3900b5 -> results/runs/tw09-notalk-s6-1ab04f0-42823
+bean_talk: 100 days, 60 beans alive, weights hash c549a485c8ec34f4 -> results/runs/tw09-notalk-s3-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s8-1ab04f0-42823
+bean_talk: 100 days, 34 beans alive, weights hash ca014b71031027cb -> results/runs/tw09-notalk-s23-1ab04f0-42823
+bean_talk: 100 days, 33 beans alive, weights hash a1fa81908c787513 -> results/runs/tw09-notalk-s7-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s20-1ab04f0-42823
+bean_talk: 100 days, 33 beans alive, weights hash d988b6573d4cbf71 -> results/runs/tw09-notalk-s27-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 90de85c704ad9dd6 -> results/runs/tw09-notalk-s22-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash b1634b8378b816b1 -> results/runs/tw09-notalk-s26-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash afbba26dc9db1b6d -> results/runs/tw09-notalk-s11-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash e9b7af52f1627457 -> results/runs/tw09-notalk-s9-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 1e97b71707ebf028 -> results/runs/tw09-notalk-s12-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s14-1ab04f0-42823
+bean_talk: 56 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s16-1ab04f0-42823
+bean_talk: 100 days, 56 beans alive, weights hash 7c83778ea53b63ad -> results/runs/tw09-notalk-s18-1ab04f0-42823
+bean_talk: 48 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s19-1ab04f0-42823
+bean_talk: 55 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s21-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s25-1ab04f0-42823
+bean_talk: 35 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s2-1ab04f0-42823
+bean_talk: 100 days, 40 beans alive, weights hash b5da3af1d783ca6f -> results/runs/tw09-notalk-s4-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash ccd94de1f9fa42a5 -> results/runs/tw09-notalk-s5-1ab04f0-42823
+bean_talk: 100 days, 76 beans alive, weights hash 925b7ef3f0258b98 -> results/runs/tw09-notalk-s10-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash 7a2222a114b232d8 -> results/runs/tw09-notalk-s13-1ab04f0-42823
+bean_talk: 48 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s15-1ab04f0-42823
+bean_talk: 72 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s17-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash 196411d5f689836d -> results/runs/tw09-notalk-s24-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash 66ac0d89182f5555 -> results/runs/tw09-notalk-s29-1ab04f0-42823
+== seeds 31-60, teamwork 0.5, 13:49:07
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 114.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 138.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 139.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 148.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.3 s
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 163.4 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.5 s
+bean_talk: extinction on day 15 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.9 s
+bean_talk: extinction on day 18 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.8 s
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.6 s
+bean_talk: extinction on day 34 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 42 (no bean was fed)
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 36 (no bean was fed)
+bean_talk: extinction on day 38 (no bean was fed)
+bean_talk: extinction on day 86 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 206.5 s
+bean_talk: extinction on day 74 (no bean was fed)
+bean_talk: extinction on day 52 (no bean was fed)
+bean_talk: extinction on day 78 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 223.5 s
+bean_talk: extinction on day 94 (no bean was fed)
+bean_talk: extinction on day 91 (no bean was fed)
+bean_talk: 100 days, 16 beans alive, weights hash c1bc435f1244fefc -> results/runs/tw05-talk-s60-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s37-1ab04f0-42823
+bean_talk: 19 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s31-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash 522ae9b4bdc4eeb2 -> results/runs/tw05-talk-s36-1ab04f0-42823
+bean_talk: 95 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s44-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s56-1ab04f0-42823
+bean_talk: 37 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s47-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash f3becb5e6991e4d7 -> results/runs/tw05-talk-s57-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash ca0b9384fad47b0c -> results/runs/tw05-talk-s39-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s40-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash c96e52b55551b17c -> results/runs/tw05-talk-s42-1ab04f0-42823
+bean_talk: 35 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s33-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 565e94e5acc2a147 -> results/runs/tw05-talk-s45-1ab04f0-42823
+bean_talk: 39 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s52-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s58-1ab04f0-42823
+bean_talk: 75 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s41-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 4c2838b149419979 -> results/runs/tw05-talk-s48-1ab04f0-42823
+bean_talk: 100 days, 17 beans alive, weights hash 12e717931905d854 -> results/runs/tw05-talk-s49-1ab04f0-42823
+bean_talk: 43 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s34-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s35-1ab04f0-42823
+bean_talk: 79 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s51-1ab04f0-42823
+bean_talk: 100 days, 45 beans alive, weights hash e668c774ddd11172 -> results/runs/tw05-talk-s54-1ab04f0-42823
+bean_talk: 87 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s32-1ab04f0-42823
+bean_talk: 100 days, 16 beans alive, weights hash d5fe35b720cefbea -> results/runs/tw05-talk-s46-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 231391d7a3b7ca78 -> results/runs/tw05-talk-s38-1ab04f0-42823
+bean_talk: 100 days, 32 beans alive, weights hash cf001dd41e1b660f -> results/runs/tw05-talk-s53-1ab04f0-42823
+bean_talk: 53 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s55-1ab04f0-42823
+bean_talk: 16 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s59-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash 831fd6aac50bb234 -> results/runs/tw05-talk-s50-1ab04f0-42823
+bean_talk: 92 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s43-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 112.6 s
+bean_talk: extinction on day 36 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 152.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.4 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.9 s
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.9 s
+bean_talk: extinction on day 36 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.7 s
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.5 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 187.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 187.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 188.0 s
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: extinction on day 19 (no bean was fed)
+bean_talk: extinction on day 17 (no bean was fed)
+bean_talk: extinction on day 85 (no bean was fed)
+bean_talk: extinction on day 74 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 203.7 s
+bean_talk: extinction on day 39 (no bean was fed)
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: extinction on day 20 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 229.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 230.7 s
+bean_talk: extinction on day 19 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s31-1ab04f0-42823
+bean_talk: 21 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s59-1ab04f0-42823
+bean_talk: 37 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s60-1ab04f0-42823
+bean_talk: 100 days, 19 beans alive, weights hash 2b71acd5e116c9fb -> results/runs/tw05-notalk-s52-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash b00f5210afc85e8a -> results/runs/tw05-notalk-s54-1ab04f0-42823
+bean_talk: 20 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s55-1ab04f0-42823
+bean_talk: 100 days, 8 beans alive, weights hash f4a252a97ec41be3 -> results/runs/tw05-notalk-s53-1ab04f0-42823
+bean_talk: 100 days, 40 beans alive, weights hash a101581af004bdea -> results/runs/tw05-notalk-s42-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash a88d8724d7d892bd -> results/runs/tw05-notalk-s37-1ab04f0-42823
+bean_talk: 100 days, 7 beans alive, weights hash 1813c2dce4e909c2 -> results/runs/tw05-notalk-s33-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s38-1ab04f0-42823
+bean_talk: 100 days, 57 beans alive, weights hash d06a10218abcae3f -> results/runs/tw05-notalk-s44-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash ad27a8bbd3af25df -> results/runs/tw05-notalk-s45-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s48-1ab04f0-42823
+bean_talk: 37 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s58-1ab04f0-42823
+bean_talk: 40 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s49-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s57-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s32-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s35-1ab04f0-42823
+bean_talk: 100 days, 16 beans alive, weights hash 5402d4f8feec6d02 -> results/runs/tw05-notalk-s46-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash eb858f0c3ee09d68 -> results/runs/tw05-notalk-s50-1ab04f0-42823
+bean_talk: 86 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s56-1ab04f0-42823
+bean_talk: 18 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s40-1ab04f0-42823
+bean_talk: 75 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s34-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 15ca8e9bde94c1ea -> results/runs/tw05-notalk-s39-1ab04f0-42823
+bean_talk: 100 days, 38 beans alive, weights hash 88797a73fd48a71e -> results/runs/tw05-notalk-s41-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 2ae793e34d20d92d -> results/runs/tw05-notalk-s43-1ab04f0-42823
+bean_talk: 20 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s47-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s36-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s51-1ab04f0-42823
+== seeds 31-60, teamwork 0.9, 13:57:55
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 121.1 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 162.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.8 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.4 s
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.9 s
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 185.4 s
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 18 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: extinction on day 63 (no bean was fed)
+bean_talk: extinction on day 52 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 206.2 s
+bean_talk: extinction on day 33 (no bean was fed)
+bean_talk: extinction on day 97 (no bean was fed)
+bean_talk: extinction on day 35 (no bean was fed)
+bean_talk: extinction on day 95 (no bean was fed)
+bean_talk: extinction on day 54 (no bean was fed)
+bean_talk: extinction on day 18 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 236.5 s
+bean_talk: 19 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s31-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s56-1ab04f0-42823
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s60-1ab04f0-42823
+bean_talk: 98 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s59-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s47-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s32-1ab04f0-42823
+bean_talk: 64 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s42-1ab04f0-42823
+bean_talk: 19 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s44-1ab04f0-42823
+bean_talk: 100 days, 11 beans alive, weights hash 88bb179e7c8bdf86 -> results/runs/tw09-talk-s46-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s48-1ab04f0-42823
+bean_talk: 100 days, 27 beans alive, weights hash cc3f22b836fc0960 -> results/runs/tw09-talk-s33-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s34-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash b27dc20d4136c252 -> results/runs/tw09-talk-s45-1ab04f0-42823
+bean_talk: 55 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s55-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s58-1ab04f0-42823
+bean_talk: 100 days, 26 beans alive, weights hash c9d1ab50ae64ea09 -> results/runs/tw09-talk-s36-1ab04f0-42823
+bean_talk: 53 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s37-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s38-1ab04f0-42823
+bean_talk: 100 days, 12 beans alive, weights hash d4d26d60556da613 -> results/runs/tw09-talk-s40-1ab04f0-42823
+bean_talk: 34 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s43-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash b55a97db88827020 -> results/runs/tw09-talk-s49-1ab04f0-42823
+bean_talk: 36 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s51-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash 0a6adb05e31a5df3 -> results/runs/tw09-talk-s57-1ab04f0-42823
+bean_talk: 96 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s41-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash f45bfff4c54a665d -> results/runs/tw09-talk-s35-1ab04f0-42823
+bean_talk: 100 days, 7 beans alive, weights hash f80f0f53d8b8a094 -> results/runs/tw09-talk-s52-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash ecbdaeb966b06ea5 -> results/runs/tw09-talk-s54-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash 5d7e13e721e659a8 -> results/runs/tw09-talk-s50-1ab04f0-42823
+bean_talk: 100 days, 27 beans alive, weights hash f27b1153f978f3f4 -> results/runs/tw09-talk-s53-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash bab722b3941bafc2 -> results/runs/tw09-talk-s39-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 117.6 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 137.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 138.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.8 s
+bean_talk: extinction on day 16 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.6 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: extinction on day 39 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 163.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.0 s
+bean_talk: extinction on day 18 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.3 s
+bean_talk: extinction on day 38 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.4 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 189.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 192.4 s
+bean_talk: extinction on day 47 (no bean was fed)
+bean_talk: extinction on day 56 (no bean was fed)
+bean_talk: extinction on day 71 (no bean was fed)
+bean_talk: extinction on day 51 (no bean was fed)
+bean_talk: extinction on day 64 (no bean was fed)
+bean_talk: extinction on day 95 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 222.4 s
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s60-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s31-1ab04f0-42823
+bean_talk: 19 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s32-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 78fe1660a69db024 -> results/runs/tw09-notalk-s46-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash ae44fa19af1ec85a -> results/runs/tw09-notalk-s33-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s55-1ab04f0-42823
+bean_talk: 65 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s43-1ab04f0-42823
+bean_talk: 100 days, 55 beans alive, weights hash 6de8235512b8193d -> results/runs/tw09-notalk-s49-1ab04f0-42823
+bean_talk: 39 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s34-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash 3d67e3bcf712c053 -> results/runs/tw09-notalk-s52-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 17a6b21a7db983b8 -> results/runs/tw09-notalk-s36-1ab04f0-42823
+bean_talk: 48 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s38-1ab04f0-42823
+bean_talk: 52 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s44-1ab04f0-42823
+bean_talk: 40 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s56-1ab04f0-42823
+bean_talk: 57 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s35-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash 5261a8ed8a4c1d67 -> results/runs/tw09-notalk-s37-1ab04f0-42823
+bean_talk: 72 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s40-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 7fcba956aff3b54a -> results/runs/tw09-notalk-s48-1ab04f0-42823
+bean_talk: 96 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s50-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s57-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash 9428738d4527f478 -> results/runs/tw09-notalk-s53-1ab04f0-42823
+bean_talk: 17 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s59-1ab04f0-42823
+bean_talk: 100 days, 11 beans alive, weights hash e18879a53ba990a7 -> results/runs/tw09-notalk-s41-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s42-1ab04f0-42823
+bean_talk: 100 days, 11 beans alive, weights hash 0c5643ce269ed896 -> results/runs/tw09-notalk-s45-1ab04f0-42823
+bean_talk: 100 days, 35 beans alive, weights hash c72b26e26b0a5e44 -> results/runs/tw09-notalk-s47-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 5b7c0b0a9b61305d -> results/runs/tw09-notalk-s54-1ab04f0-42823
+bean_talk: 100 days, 41 beans alive, weights hash ced56801cd741b9d -> results/runs/tw09-notalk-s58-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s39-1ab04f0-42823
+bean_talk: 100 days, 51 beans alive, weights hash 5c8c4684b8c82e0d -> results/runs/tw09-notalk-s51-1ab04f0-42823
+== seeds 61-90, teamwork 0.5, 14:07:07
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 112.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 133.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 136.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 137.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.9 s
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.7 s
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.0 s
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.0 s
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 185.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 187.0 s
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 44 (no bean was fed)
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 198.4 s
+bean_talk: extinction on day 16 (no bean was fed)
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: extinction on day 51 (no bean was fed)
+bean_talk: extinction on day 48 (no bean was fed)
+bean_talk: extinction on day 61 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 239.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 241.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 248.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 253.8 s
+bean_talk: extinction on day 19 (no bean was fed)
+bean_talk: 100 days, 27 beans alive, weights hash 3a2739f6194b71be -> results/runs/tw05-talk-s90-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash 57d78f009691b9f9 -> results/runs/tw05-talk-s67-1ab04f0-42823
+bean_talk: 17 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s70-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 64c11ec641f6fe9c -> results/runs/tw05-talk-s71-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 758623b86a7c47a1 -> results/runs/tw05-talk-s87-1ab04f0-42823
+bean_talk: 52 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s64-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s74-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s68-1ab04f0-42823
+bean_talk: 100 days, 35 beans alive, weights hash c63b2ada67c002b2 -> results/runs/tw05-talk-s69-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s81-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash a02c3a1808de2534 -> results/runs/tw05-talk-s76-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s86-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s83-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash fc9bb2ac8a3f5a85 -> results/runs/tw05-talk-s88-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash f5af6fea32ac854a -> results/runs/tw05-talk-s80-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 8003e1cafeedfd80 -> results/runs/tw05-talk-s61-1ab04f0-42823
+bean_talk: 20 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s65-1ab04f0-42823
+bean_talk: 45 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s85-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash e90cac9cd692f4b4 -> results/runs/tw05-talk-s63-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s66-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s75-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 8b8bf1a6b9f4c151 -> results/runs/tw05-talk-s84-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash eac7bd4604927277 -> results/runs/tw05-talk-s79-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash 4af2e9e03b3327ca -> results/runs/tw05-talk-s89-1ab04f0-42823
+bean_talk: 62 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s72-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s77-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s78-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash dd26f39ffcd9f596 -> results/runs/tw05-talk-s82-1ab04f0-42823
+bean_talk: 49 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s62-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 3cb39bb097a8e550 -> results/runs/tw05-talk-s73-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 120.5 s
+bean_talk: extinction on day 46 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.9 s
+bean_talk: extinction on day 38 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.5 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 184.3 s
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 18 (no bean was fed)
+bean_talk: extinction on day 35 (no bean was fed)
+bean_talk: extinction on day 87 (no bean was fed)
+bean_talk: 47 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s90-1ab04f0-42823
+bean_talk: 36 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s61-1ab04f0-42823
+bean_talk: 100 days, 54 beans alive, weights hash 5710a24c59fd1117 -> results/runs/tw05-notalk-s76-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash b524d181c713b1c4 -> results/runs/tw05-notalk-s72-1ab04f0-42823
+bean_talk: 88 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s80-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash e4d57888383705d5 -> results/runs/tw05-notalk-s68-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 8a08ed53ad6d35e8 -> results/runs/tw05-notalk-s62-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash 237cb06a684e03c3 -> results/runs/tw05-notalk-s75-1ab04f0-42823
+bean_talk: 100 days, 11 beans alive, weights hash 461eceb497afa702 -> results/runs/tw05-notalk-s85-1ab04f0-42823
+bean_talk: 100 days, 16 beans alive, weights hash 5f573971b55a452f -> results/runs/tw05-notalk-s66-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash bc904a98acf33924 -> results/runs/tw05-notalk-s63-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 5a69ddb73ea72f8e -> results/runs/tw05-notalk-s71-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash ca3966b2e8d7c7de -> results/runs/tw05-notalk-s69-1ab04f0-42823
+bean_talk: 100 days, 43 beans alive, weights hash ded06d1f673777c8 -> results/runs/tw05-notalk-s78-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 3c6fde08de4def86 -> results/runs/tw05-notalk-s88-1ab04f0-42823
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s64-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash c09b1ebd503caacc -> results/runs/tw05-notalk-s74-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash f1686bdc89058893 -> results/runs/tw05-notalk-s79-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s84-1ab04f0-42823
+bean_talk: 100 days, 18 beans alive, weights hash e39501bcdb26de4a -> results/runs/tw05-notalk-s86-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash ceb31577c983ca36 -> results/runs/tw05-notalk-s87-1ab04f0-42823
+bean_talk: 100 days, 27 beans alive, weights hash 8f6f24a20d7f7a0b -> results/runs/tw05-notalk-s89-1ab04f0-42823
+bean_talk: 39 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s67-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash d62acb344d7f6a63 -> results/runs/tw05-notalk-s73-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s82-1ab04f0-42823
+bean_talk: 100 days, 56 beans alive, weights hash b6dc282968ef8367 -> results/runs/tw05-notalk-s83-1ab04f0-42823
+bean_talk: 100 days, 35 beans alive, weights hash e6d2aab93a37b321 -> results/runs/tw05-notalk-s65-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 7360c33e5c7daa0b -> results/runs/tw05-notalk-s77-1ab04f0-42823
+bean_talk: 19 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s70-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash 732ff10bb614c504 -> results/runs/tw05-notalk-s81-1ab04f0-42823
+== seeds 61-90, teamwork 0.9, 14:16:27
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 121.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 160.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.4 s
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: extinction on day 20 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.2 s
+bean_talk: extinction on day 20 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.9 s
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.7 s
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 33 (no bean was fed)
+bean_talk: extinction on day 17 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 188.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 189.6 s
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 45 (no bean was fed)
+bean_talk: extinction on day 21 (no bean was fed)
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: extinction on day 39 (no bean was fed)
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 31 (no bean was fed)
+bean_talk: extinction on day 42 (no bean was fed)
+bean_talk: 100 days, 45 beans alive, weights hash aa32e3bb5e7f3640 -> results/runs/tw09-talk-s90-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash b5999a2e5c9419dd -> results/runs/tw09-talk-s83-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 27ec1a20224d613d -> results/runs/tw09-talk-s67-1ab04f0-42823
+bean_talk: 43 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s73-1ab04f0-42823
+bean_talk: 18 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s82-1ab04f0-42823
+bean_talk: 100 days, 43 beans alive, weights hash 4da9940dbb67400c -> results/runs/tw09-talk-s76-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash 22d27df70d092254 -> results/runs/tw09-talk-s69-1ab04f0-42823
+bean_talk: 46 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s63-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s81-1ab04f0-42823
+bean_talk: 100 days, 33 beans alive, weights hash 19a0a87165a02081 -> results/runs/tw09-talk-s62-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s70-1ab04f0-42823
+bean_talk: 34 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s64-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s61-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 0503c89251f627d1 -> results/runs/tw09-talk-s88-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s78-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash 38e257e603b45be5 -> results/runs/tw09-talk-s65-1ab04f0-42823
+bean_talk: 32 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s77-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s74-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s86-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash d2005eb04544db3e -> results/runs/tw09-talk-s71-1ab04f0-42823
+bean_talk: 21 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s66-1ab04f0-42823
+bean_talk: 21 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s68-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s79-1ab04f0-42823
+bean_talk: 40 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s85-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash d8bc97b2d857cfab -> results/runs/tw09-talk-s87-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s89-1ab04f0-42823
+bean_talk: 100 days, 9 beans alive, weights hash 4de1a218f4962d67 -> results/runs/tw09-talk-s72-1ab04f0-42823
+bean_talk: 22 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s84-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s80-1ab04f0-42823
+bean_talk: 100 days, 81 beans alive, weights hash 11e8cedf22400ab1 -> results/runs/tw09-talk-s75-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 117.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 138.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 139.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 142.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 147.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 150.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.4 s
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.3 s
+bean_talk: extinction on day 27 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.4 s
+bean_talk: extinction on day 30 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 184.0 s
+bean_talk: extinction on day 66 (no bean was fed)
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: extinction on day 98 (no bean was fed)
+bean_talk: extinction on day 16 (no bean was fed)
+bean_talk: extinction on day 75 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 203.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 210.0 s
+bean_talk: extinction on day 95 (no bean was fed)
+bean_talk: 100 days, 37 beans alive, weights hash 75788f1e19a6c18e -> results/runs/tw09-notalk-s90-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash 843b91b7ad021dd5 -> results/runs/tw09-notalk-s66-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash c6abecc64ef294a4 -> results/runs/tw09-notalk-s78-1ab04f0-42823
+bean_talk: 100 days, 7 beans alive, weights hash 24dd918b4d52e737 -> results/runs/tw09-notalk-s79-1ab04f0-42823
+bean_talk: 67 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s88-1ab04f0-42823
+bean_talk: 17 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s61-1ab04f0-42823
+bean_talk: 31 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s64-1ab04f0-42823
+bean_talk: 100 days, 18 beans alive, weights hash a965001e5166faec -> results/runs/tw09-notalk-s89-1ab04f0-42823
+bean_talk: 100 days, 37 beans alive, weights hash b0a56ee030ff2f16 -> results/runs/tw09-notalk-s82-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s70-1ab04f0-42823
+bean_talk: 100 days, 12 beans alive, weights hash 2703eb0d12cfe40d -> results/runs/tw09-notalk-s62-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s80-1ab04f0-42823
+bean_talk: 76 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s63-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash 8423b3e2a02dc541 -> results/runs/tw09-notalk-s81-1ab04f0-42823
+bean_talk: 100 days, 25 beans alive, weights hash 1f082b4c2f4f3786 -> results/runs/tw09-notalk-s84-1ab04f0-42823
+bean_talk: 100 days, 23 beans alive, weights hash ce5070bf321daa3c -> results/runs/tw09-notalk-s71-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash 39d52b9ee4e36d25 -> results/runs/tw09-notalk-s69-1ab04f0-42823
+bean_talk: 99 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s86-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash 11ba390057908fb8 -> results/runs/tw09-notalk-s74-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s68-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 86613f9bbc6537ea -> results/runs/tw09-notalk-s75-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash f3baa1e0b0140d3f -> results/runs/tw09-notalk-s65-1ab04f0-42823
+bean_talk: 28 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s87-1ab04f0-42823
+bean_talk: 96 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s76-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 3e88459bd446f67c -> results/runs/tw09-notalk-s77-1ab04f0-42823
+bean_talk: 100 days, 31 beans alive, weights hash 74e3ef51fb53b3bd -> results/runs/tw09-notalk-s73-1ab04f0-42823
+bean_talk: 100 days, 26 beans alive, weights hash ad4e65b0737d95c8 -> results/runs/tw09-notalk-s67-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 912dc2f2d806b93d -> results/runs/tw09-notalk-s83-1ab04f0-42823
+bean_talk: 100 days, 19 beans alive, weights hash 8ab93c54dc6a3705 -> results/runs/tw09-notalk-s72-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash 8788b9b856b01339 -> results/runs/tw09-notalk-s85-1ab04f0-42823
+== seeds 91-120, teamwork 0.5, 14:25:12
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 116.2 s
+bean_talk: extinction on day 31 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 140.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 145.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 146.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.8 s
+bean_talk: extinction on day 30 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 165.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.8 s
+bean_talk: extinction on day 33 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 185.3 s
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 25 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 45 (no bean was fed)
+bean_talk: extinction on day 96 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 207.1 s
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 84 (no bean was fed)
+bean_talk: extinction on day 73 (no bean was fed)
+bean_talk: extinction on day 50 (no bean was fed)
+bean_talk: extinction on day 72 (no bean was fed)
+bean_talk: 32 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s120-1ab04f0-42823
+bean_talk: 100 days, 24 beans alive, weights hash e23d644be1fbaedd -> results/runs/tw05-talk-s101-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s114-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s102-1ab04f0-42823
+bean_talk: 97 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s118-1ab04f0-42823
+bean_talk: 46 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s108-1ab04f0-42823
+bean_talk: 31 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s117-1ab04f0-42823
+bean_talk: 34 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s96-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 1cd6d9b3de18143d -> results/runs/tw05-talk-s98-1ab04f0-42823
+bean_talk: 100 days, 33 beans alive, weights hash 6a7bcd0ab520f075 -> results/runs/tw05-talk-s111-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 153d3111023becf7 -> results/runs/tw05-talk-s93-1ab04f0-42823
+bean_talk: 100 days, 32 beans alive, weights hash c2059a564c73891d -> results/runs/tw05-talk-s97-1ab04f0-42823
+bean_talk: 51 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s104-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s112-1ab04f0-42823
+bean_talk: 26 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s115-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash dac6bd4c4d609ca6 -> results/runs/tw05-talk-s116-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s91-1ab04f0-42823
+bean_talk: 85 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s95-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash 3e149c1912330903 -> results/runs/tw05-talk-s106-1ab04f0-42823
+bean_talk: 100 days, 57 beans alive, weights hash 56926f00f7f5619a -> results/runs/tw05-talk-s109-1ab04f0-42823
+bean_talk: 73 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s113-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s100-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 4d00d4fb8beedcdd -> results/runs/tw05-talk-s105-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 32c475d50fc4e2c7 -> results/runs/tw05-talk-s103-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 8f6a373f9e8ed7bd -> results/runs/tw05-talk-s110-1ab04f0-42823
+bean_talk: 74 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-talk-s99-1ab04f0-42823
+bean_talk: 100 days, 12 beans alive, weights hash cb285a02c0a6babe -> results/runs/tw05-talk-s119-1ab04f0-42823
+bean_talk: 100 days, 16 beans alive, weights hash c138433d4d3e96d5 -> results/runs/tw05-talk-s92-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 813f490b2a59b525 -> results/runs/tw05-talk-s94-1ab04f0-42823
+bean_talk: 100 days, 76 beans alive, weights hash 5b5db7bc38628901 -> results/runs/tw05-talk-s107-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 114.0 s
+bean_talk: extinction on day 29 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 152.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 152.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 152.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 155.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 156.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 158.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 170.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 180.4 s
+bean_talk: extinction on day 22 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 182.1 s
+bean_talk: extinction on day 35 (no bean was fed)
+bean_talk: extinction on day 49 (no bean was fed)
+bean_talk: extinction on day 20 (no bean was fed)
+bean_talk: extinction on day 38 (no bean was fed)
+bean_talk: extinction on day 61 (no bean was fed)
+bean_talk: extinction on day 26 (no bean was fed)
+bean_talk: extinction on day 66 (no bean was fed)
+bean_talk: extinction on day 83 (no bean was fed)
+bean_talk: extinction on day 57 (no bean was fed)
+bean_talk: extinction on day 59 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 227.6 s
+bean_talk: extinction on day 99 (no bean was fed)
+bean_talk: 30 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s120-1ab04f0-42823
+bean_talk: 100 days, 39 beans alive, weights hash 6eb2308de7f2992c -> results/runs/tw05-notalk-s108-1ab04f0-42823
+bean_talk: 23 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s91-1ab04f0-42823
+bean_talk: 100 days, 38 beans alive, weights hash 2552f0bf728f8436 -> results/runs/tw05-notalk-s111-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash 94a2709a6d1d2436 -> results/runs/tw05-notalk-s98-1ab04f0-42823
+bean_talk: 100 days, 51 beans alive, weights hash 72eb721a10dcfbf5 -> results/runs/tw05-notalk-s109-1ab04f0-42823
+bean_talk: 39 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s97-1ab04f0-42823
+bean_talk: 62 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s92-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash d1432ce3cd550c3b -> results/runs/tw05-notalk-s102-1ab04f0-42823
+bean_talk: 60 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s103-1ab04f0-42823
+bean_talk: 50 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s117-1ab04f0-42823
+bean_talk: 36 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s96-1ab04f0-42823
+bean_talk: 100 days, 15 beans alive, weights hash 9339de92bdd79b06 -> results/runs/tw05-notalk-s106-1ab04f0-42823
+bean_talk: 100 days, 7 beans alive, weights hash 8c82ea14512706a9 -> results/runs/tw05-notalk-s101-1ab04f0-42823
+bean_talk: 21 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s115-1ab04f0-42823
+bean_talk: 100 days, 21 beans alive, weights hash 846d8b6af54ba5c2 -> results/runs/tw05-notalk-s116-1ab04f0-42823
+bean_talk: 67 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s118-1ab04f0-42823
+bean_talk: 100 days, 52 beans alive, weights hash 05b0b895365aa774 -> results/runs/tw05-notalk-s100-1ab04f0-42823
+bean_talk: 84 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s93-1ab04f0-42823
+bean_talk: 100 days, 41 beans alive, weights hash 2c590c1b7ca6be0e -> results/runs/tw05-notalk-s113-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 70f276b467acb5f3 -> results/runs/tw05-notalk-s119-1ab04f0-42823
+bean_talk: 27 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s104-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 0dbb5bc63c452dac -> results/runs/tw05-notalk-s94-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash 65c0529bc42c6748 -> results/runs/tw05-notalk-s95-1ab04f0-42823
+bean_talk: 100 days, 32 beans alive, weights hash ab28e12aaa2d45e7 -> results/runs/tw05-notalk-s114-1ab04f0-42823
+bean_talk: 100 days, 12 beans alive, weights hash 040cddb02ebda584 -> results/runs/tw05-notalk-s107-1ab04f0-42823
+bean_talk: 58 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s110-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 23091b59c67a0553 -> results/runs/tw05-notalk-s105-1ab04f0-42823
+bean_talk: 100 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw05-notalk-s112-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash a622b0f164f9bdcc -> results/runs/tw05-notalk-s99-1ab04f0-42823
+== seeds 91-120, teamwork 0.9, 14:34:37
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 110.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 151.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 163.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 164.5 s
+bean_talk: extinction on day 20 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 167.7 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 173.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 177.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.9 s
+bean_talk: extinction on day 23 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 41 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 39 (no bean was fed)
+bean_talk: extinction on day 46 (no bean was fed)
+bean_talk: extinction on day 50 (no bean was fed)
+bean_talk: extinction on day 64 (no bean was fed)
+bean_talk: extinction on day 57 (no bean was fed)
+bean_talk: extinction on day 53 (no bean was fed)
+bean_talk: extinction on day 60 (no bean was fed)
+bean_talk: extinction on day 90 (no bean was fed)
+bean_talk: extinction on day 78 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 224.9 s
+bean_talk: extinction on day 71 (no bean was fed)
+bean_talk: 100 days, 26 beans alive, weights hash 61310bde08da4eac -> results/runs/tw09-talk-s120-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s110-1ab04f0-42823
+bean_talk: 100 days, 46 beans alive, weights hash 5e42c874305f4485 -> results/runs/tw09-talk-s109-1ab04f0-42823
+bean_talk: 24 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s114-1ab04f0-42823
+bean_talk: 91 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s118-1ab04f0-42823
+bean_talk: 47 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s113-1ab04f0-42823
+bean_talk: 100 days, 51 beans alive, weights hash dab1a46cf9f4979e -> results/runs/tw09-talk-s102-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s100-1ab04f0-42823
+bean_talk: 100 days, 5 beans alive, weights hash 65b1db8ba75e29d6 -> results/runs/tw09-talk-s106-1ab04f0-42823
+bean_talk: 100 days, 39 beans alive, weights hash b7dec239763cfb81 -> results/runs/tw09-talk-s111-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 19c1fc1f91996570 -> results/runs/tw09-talk-s92-1ab04f0-42823
+bean_talk: 100 days, 54 beans alive, weights hash b6fd58a890264dcf -> results/runs/tw09-talk-s115-1ab04f0-42823
+bean_talk: 100 days, 26 beans alive, weights hash 01cbd67565b7547d -> results/runs/tw09-talk-s107-1ab04f0-42823
+bean_talk: 54 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s108-1ab04f0-42823
+bean_talk: 79 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s99-1ab04f0-42823
+bean_talk: 100 days, 22 beans alive, weights hash df34e906df8db2de -> results/runs/tw09-talk-s116-1ab04f0-42823
+bean_talk: 100 days, 20 beans alive, weights hash 2b0f3dee226b41b9 -> results/runs/tw09-talk-s101-1ab04f0-42823
+bean_talk: 42 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s95-1ab04f0-42823
+bean_talk: 100 days, 14 beans alive, weights hash 2e5f095c28493aee -> results/runs/tw09-talk-s91-1ab04f0-42823
+bean_talk: 100 days, 30 beans alive, weights hash 593d333c7ad4a393 -> results/runs/tw09-talk-s97-1ab04f0-42823
+bean_talk: 58 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s103-1ab04f0-42823
+bean_talk: 51 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s112-1ab04f0-42823
+bean_talk: 100 days, 27 beans alive, weights hash a1fda403131b9b3f -> results/runs/tw09-talk-s94-1ab04f0-42823
+bean_talk: 40 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s117-1ab04f0-42823
+bean_talk: 21 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s93-1ab04f0-42823
+bean_talk: 65 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s96-1ab04f0-42823
+bean_talk: 100 days, 29 beans alive, weights hash 639be8a845395532 -> results/runs/tw09-talk-s98-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash 2296dad27ffb2d04 -> results/runs/tw09-talk-s105-1ab04f0-42823
+bean_talk: 61 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s104-1ab04f0-42823
+bean_talk: 72 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-talk-s119-1ab04f0-42823
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 114.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 144.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 153.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 154.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 157.8 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 159.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 161.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 162.9 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 166.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 168.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 169.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 171.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 172.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 174.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 175.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.1 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 176.9 s
+bean_talk: extinction on day 46 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.4 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 178.6 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.0 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 179.5 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 181.3 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.2 s
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 183.8 s
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: instinct: 4 practice days, 1000 imitation steps, 186.2 s
+bean_talk: extinction on day 37 (no bean was fed)
+bean_talk: extinction on day 28 (no bean was fed)
+bean_talk: extinction on day 50 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 24 (no bean was fed)
+bean_talk: extinction on day 35 (no bean was fed)
+bean_talk: extinction on day 50 (no bean was fed)
+bean_talk: extinction on day 32 (no bean was fed)
+bean_talk: extinction on day 36 (no bean was fed)
+bean_talk: extinction on day 33 (no bean was fed)
+bean_talk: extinction on day 19 (no bean was fed)
+bean_talk: extinction on day 31 (no bean was fed)
+bean_talk: extinction on day 83 (no bean was fed)
+bean_talk: extinction on day 38 (no bean was fed)
+bean_talk: extinction on day 59 (no bean was fed)
+bean_talk: extinction on day 86 (no bean was fed)
+bean_talk: extinction on day 97 (no bean was fed)
+bean_talk: extinction on day 92 (no bean was fed)
+bean_talk: 100 days, 19 beans alive, weights hash a368617276484ee6 -> results/runs/tw09-notalk-s120-1ab04f0-42823
+bean_talk: 87 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s113-1ab04f0-42823
+bean_talk: 33 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s102-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s100-1ab04f0-42823
+bean_talk: 25 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s114-1ab04f0-42823
+bean_talk: 100 days, 50 beans alive, weights hash 8d7c3977455c4ecc -> results/runs/tw09-notalk-s109-1ab04f0-42823
+bean_talk: 100 days, 10 beans alive, weights hash bfa6ba22b8163a34 -> results/runs/tw09-notalk-s101-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s108-1ab04f0-42823
+bean_talk: 32 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s111-1ab04f0-42823
+bean_talk: 20 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s95-1ab04f0-42823
+bean_talk: 47 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s97-1ab04f0-42823
+bean_talk: 34 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s106-1ab04f0-42823
+bean_talk: 100 days, 13 beans alive, weights hash a9741c6b0aa5e4e2 -> results/runs/tw09-notalk-s96-1ab04f0-42823
+bean_talk: 29 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s93-1ab04f0-42823
+bean_talk: 100 days, 19 beans alive, weights hash 206c377ebf1813d3 -> results/runs/tw09-notalk-s94-1ab04f0-42823
+bean_talk: 100 days, 2 beans alive, weights hash 46ff2939b05307a0 -> results/runs/tw09-notalk-s104-1ab04f0-42823
+bean_talk: 100 days, 6 beans alive, weights hash b44644a5e3f92e3e -> results/runs/tw09-notalk-s91-1ab04f0-42823
+bean_talk: 51 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s92-1ab04f0-42823
+bean_talk: 60 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s112-1ab04f0-42823
+bean_talk: 84 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s116-1ab04f0-42823
+bean_talk: 38 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s117-1ab04f0-42823
+bean_talk: 100 days, 33 beans alive, weights hash 88079d83a0115d3b -> results/runs/tw09-notalk-s98-1ab04f0-42823
+bean_talk: 39 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s103-1ab04f0-42823
+bean_talk: 98 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s115-1ab04f0-42823
+bean_talk: 51 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s118-1ab04f0-42823
+bean_talk: 36 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s99-1ab04f0-42823
+bean_talk: 93 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s105-1ab04f0-42823
+bean_talk: 37 days, 0 beans alive, weights hash cbf29ce484222325 -> results/runs/tw09-notalk-s110-1ab04f0-42823
+bean_talk: 100 days, 38 beans alive, weights hash ad14561df55d597e -> results/runs/tw09-notalk-s119-1ab04f0-42823
+bean_talk: 100 days, 28 beans alive, weights hash f3cd6945fa5d455f -> results/runs/tw09-notalk-s107-1ab04f0-42823
+done 14:43:11

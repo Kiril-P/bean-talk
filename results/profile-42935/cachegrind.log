@@ -1,0 +1,26 @@
+==1822818== Cachegrind, a high-precision tracing profiler
+==1822818== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==1822818== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==1822818== Command: build-prof/bean_talk --config data/default.ini --set parallel.sensing=grid --set output.comm_log_every=0 --set run.allow_unbalanced=true --set world.scale=16 --set instinct.days=0 --set run.days=1 --set run.name=prof-cachegrind
+==1822818== 
+--1822818-- warning: L3 cache found, using its data for the LL simulation.
+==1822818== brk segment overflow in thread #1: can't grow to 0x4850000
+==1822818== (see section Limitations in user manual)
+==1822818== NOTE: further instances of this message will not be shown
+bean_talk: extinction on day 0 (no bean was fed)
+==1822818== 
+==1822818== I refs:        24,934,855,584
+==1822818== I1  misses:        14,691,074
+==1822818== LLi misses:           173,306
+==1822818== I1  miss rate:           0.06%
+==1822818== LLi miss rate:           0.00%
+==1822818== 
+==1822818== D refs:         5,528,959,031  (3,698,378,819 rd   + 1,830,580,212 wr)
+==1822818== D1  misses:       212,079,184  (  179,729,276 rd   +    32,349,908 wr)
+==1822818== LLd misses:       193,882,650  (  165,705,646 rd   +    28,177,004 wr)
+==1822818== D1  miss rate:            3.8% (          4.9%     +           1.8%  )
+==1822818== LLd miss rate:            3.5% (          4.5%     +           1.5%  )
+==1822818== 
+==1822818== LL refs:          226,770,258  (  194,420,350 rd   +    32,349,908 wr)
+==1822818== LL misses:        194,055,956  (  165,878,952 rd   +    28,177,004 wr)
+==1822818== LL miss rate:             0.6% (          0.6%     +           1.5%  )

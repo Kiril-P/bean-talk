@@ -130,7 +130,7 @@ From Ali's plan, the 24 Nov check-in brief and our Practice 2. **Check this agai
 | Reproducibility | Philox RNG, `REPRODUCE.md`, pinned modules, git sha in every run | Designed; env probe job written |
 | Technology matrix | Slurm, OpenMP, MPI, CUDA, LibTorch, profilers: tested / in final app / role | To fill in with real observations |
 
-**Final submission, 15 Dec:** report (5 to 7 pages, with the technology matrix, profiling and optimisation evidence), EuroHPC scale-up plan (1 to 2 pages, resource estimate from measured scaling), 5 slides, README and `REPRODUCE.md`, and a recorded video of about 10 minutes showing each member's contribution.
+**Final submission, 15 Dec:** report (5 to 7 pages, with the technology matrix, profiling and optimisation evidence), EuroHPC scale-up plan (1 to 2 pages, resource estimate from measured scaling), 5 slides for a 5-minute live presentation (problem, architecture and technologies, scaling, bottleneck and optimisation, lessons and EuroHPC), README and `REPRODUCE.md`. The report, the EuroHPC plan and any appendices are submitted as one PDF with the repository link; the repository must be accessible to the instructor. There is no video.
 
 ## 8. Decision log
 
@@ -178,6 +178,11 @@ All team decisions from the 25 Nov design session, plus the handwritten and Ali'
 | 29 Nov | Starting beans get an instinct before day 0: they practise beside a scripted forager (nearest tree, else a favourite tree; carry it home) with no predators and no messages, and copy it. Random brains never walk to one tree long enough to reach it, so day 0 fed almost nobody and nothing could learn (day 0: 0–4 fruit without, 47 with). The instinct teaches nothing about predators or talking, and both experiments start from it | Ali (proposal, team to confirm) |
 | 29 Nov | TUNABLE: `instinct.steps` 200 → 1000 and `instinct.learning_rate` 0.001 → 0.003. With 200 steps a bean picked the nearest tree only 18% of the time (each of the 9 target bits must be nearly certain for the whole ID to come out right); with 1000 it is 46% and day 0 delivers 94 fruit instead of 54 (the scripted forager: ~100). 3000 steps or a rate of 0.01 add nothing. Cost: ~6 min per run start on one core | Ali |
 | 29 Nov | New switch `instinct.train_value` (default false): the instinct can also train the critic on the scripted forager's discounted returns, to test whether a random critic is why PPO erodes the instinct. Tested (job 40397): no clear gain (flat colony without predators, but no better than the frozen control with them), so it stays off. PPO itself (section 18) is unchanged | Ali |
+| 1 Dec 2026 | Compare the normal overnight update with a separate midday-plus-night training schedule on matched uneven-fruit maps. Both use the same rewards, without assigned message meanings. | [Midday experiment](MIDDAY_STUDY.md) |
+| 4 Dec 2026 | Parallel layer built on Matteo's branch: OpenMP over beans, predators and training chunks; the cell grid for sensing, chases and catches (identical results); MPI by bean with an all-gather of 28-byte decisions; `parallel.maps` splits one MPI job into independent maps (`MPI_Comm_split`). No rule of the model changed. | Ali |
+| 4 Dec 2026 | Value of information (`analysis/info_value.cpp`): a scripted colony told the nearest tree with fruit delivers the same as one using its own sight without predators (−0.2%, 30 maps) and 17% more with 3 or 6 predators. Food messages can't help a predator-free colony. | Ali |
+| 5 Dec 2026 | Memory per rank now shrinks with the rank count: weights, Adam state and the big day logs are kept only for a rank's own beans (slot = bean ÷ ranks). Before, every rank held them for all `max_beans` (about 18 GB per rank at scale 64 on any rank count), so more ranks could split the work but never fit a bigger world. Results are unchanged (same hash on one rank; T2/T3 across ranks). | Ali |
+| 1 Dec 2026 | The optional uneven-fruit experiment keeps the daily food supply and the starting foraging instinct fixed. With 33 trees, 16 start with 1 fruit, 16 with 9 and one with 5; their assignments change each morning. The default colony has 5 on each tree. | Natural communication experiment |
 
 **Dropped:** Ali's fixed five-rule movement, the four-situation genome with Hamming decoding, predator feeding and births, the predators-talk phases, the walled 5 × 5 City, the 200 × 200 map with many trees; the "no talking in the City" rule; the separate City listening ring.
 
@@ -213,7 +218,7 @@ Owners are a proposal until the team confirms. Acceptance criteria per milestone
 | 8 Dec (M4) | MPI by bean; T2c/d; 1-vs-2-node runs; profiling | Matteo |
 | 10 Dec | CUDA forward kernel vs a full OpenMP node | Kiril |
 | 12 Dec | Science runs and metrics | Javi |
-| 15 Dec | Report, EuroHPC plan, slides, README, `REPRODUCE.md`, video | Everyone |
+| 15 Dec | Report and EuroHPC plan in one PDF, slides, README, `REPRODUCE.md` | Everyone |
 | Phase 2 | Map strips; fully hand-written C++ training | After the above works |
 
 ## Team
@@ -225,3 +230,7 @@ Owners are a proposal until the team confirms. Acceptance criteria per milestone
 | Declan | @Declamski |
 | Javi Cruz | @javocruz |
 | Matteo | @Inventure72 |
+
+### Experimental nightly experience scaling (30 Nov 2026)
+
+The separately invoked [natural communication study](NATURAL_COMMUNICATION.md) compares one ordinary day with four or sixteen copies per nightly update. Only the designated day's ecology continues. The ordinary simulator retains its one-day rule. This experiment was authorized for a CPU cluster study with naturally chosen signals and ordinary rewards.

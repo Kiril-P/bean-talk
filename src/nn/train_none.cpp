@@ -18,7 +18,7 @@ public:
 
 }  // namespace
 
-std::unique_ptr<Trainer> make_trainer(const Config&, const NetShape&) {
+std::unique_ptr<Trainer> make_trainer(const Config&, const NetShape&, int) {
     return std::unique_ptr<Trainer>(new NoTrainer());
 }
 

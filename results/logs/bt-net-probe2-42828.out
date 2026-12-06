@@ -1,0 +1,38 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+== ping
+fortran -> <netA>.23: rtt min/avg/max/mdev = 0.608/0.616/0.634/0.009 ms
+fortran -> <netB>.30: rtt min/avg/max/mdev = 0.055/0.065/0.099/0.016 ms
+fortran -> <netA>.26: rtt min/avg/max/mdev = 0.007/0.009/0.012/0.002 ms
+fortran -> <netB>.32: rtt min/avg/max/mdev = 0.008/0.009/0.010/0.000 ms
+== btl_tcp_if_include=<netA>.0/24
+rank 0 on fortran
+rank 1 on haskell
+bytes 8: 9.996 ms per (Allgather + Allgatherv)
+bytes 28000: 10.002 ms per (Allgather + Allgatherv)
+bytes 351064: 40.653 ms per (Allgather + Allgatherv)
+== btl_tcp_if_include=<netB>.0/24
+rank 0 on fortran
+rank 1 on haskell
+bytes 8: 9.996 ms per (Allgather + Allgatherv)
+bytes 28000: 9.996 ms per (Allgather + Allgatherv)
+bytes 351064: 21.642 ms per (Allgather + Allgatherv)
+== <netB>.0/24 + no eager limit tweaks, verbose links
+rank 0 on fortran
+rank 1 on haskell
+bytes 8: 9.996 ms per (Allgather + Allgatherv)
+bytes 28000: 9.996 ms per (Allgather + Allgatherv)
+bytes 351064: 20.192 ms per (Allgather + Allgatherv)

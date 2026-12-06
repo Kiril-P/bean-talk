@@ -6,6 +6,7 @@
 
 #include "core/config.hpp"
 #include "core/rng.hpp"
+#include "world/cells.hpp"
 #include "world/state.hpp"
 
 namespace bt {
@@ -16,5 +17,19 @@ namespace bt {
 int hear_naive(const Snapshot& s, const Config& c, int listener, uint32_t gtick,
                const Rng& rng, int* out, std::vector<std::pair<int, int>>& work,
                std::vector<int>& tied);
+
+// Per-thread scratch for hear_grid.
+struct HearScratch {
+    std::vector<std::pair<const int*, const int*>> spans;
+    std::vector<int> ring, near, tied;
+    std::vector<std::pair<int, int>> touched;
+};
+
+// The same rule as hear_naive, reading only the cells within talk range: counts beans ring
+// by ring (Chebyshev distance 0, 1, ...) to find the cut-off distance, and draws the tied
+// places with the same Pick m draws. A crowd at the cut-off (every bean in the City at
+// dawn) is never copied out: the drawn positions are looked up in the cells' sorted lists.
+int hear_grid(const Snapshot& s, const Config& c, const CellIndex& cells, int listener,
+              uint32_t gtick, const Rng& rng, int* out, HearScratch& hs);
 
 }  // namespace bt

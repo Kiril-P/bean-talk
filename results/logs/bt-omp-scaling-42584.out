@@ -1,0 +1,53 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen4
+archdetect could not detect any accelerators
+Using x86_64/amd/zen4 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path () to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+host haskell, job 42584, commit 44b65fb
+train, threads 1
+bean_talk: instinct: 4 practice days, 20 imitation steps, 197.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t1-s1-630af77-42584
+train, threads 2
+bean_talk: instinct: 4 practice days, 20 imitation steps, 96.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t2-s1-630af77-42584
+train, threads 4
+bean_talk: instinct: 4 practice days, 20 imitation steps, 52.6 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t4-s1-630af77-42584
+train, threads 8
+bean_talk: instinct: 4 practice days, 20 imitation steps, 30.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t8-s1-630af77-42584
+train, threads 16
+bean_talk: instinct: 4 practice days, 20 imitation steps, 16.5 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t16-s1-630af77-42584
+train, threads 32
+bean_talk: instinct: 4 practice days, 20 imitation steps, 12.6 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t32-s1-630af77-42584
+train, threads 64
+bean_talk: instinct: 4 practice days, 20 imitation steps, 19.9 s
+bean_talk: 1 days, 32 beans alive, weights hash 3d3c1a3842d99282 -> results/runs/omp-train-t64-s1-630af77-42584
+day, threads 1
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t1-s1-630af77-42584
+day, threads 2
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t2-s1-630af77-42584
+day, threads 4
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t4-s1-630af77-42584
+day, threads 8
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t8-s1-630af77-42584
+day, threads 16
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t16-s1-630af77-42584
+day, threads 32
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t32-s1-630af77-42584
+day, threads 64
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t64-s1-630af77-42584
+day, threads 64, naive sensing
+bean_talk: 1 days, 10 beans alive, weights hash d182bad3dd064eb2 -> results/runs/omp-day-t64-naive-s1-630af77-42584

@@ -6,7 +6,9 @@
 
 #include "core/config.hpp"
 #include "core/ids.hpp"
+#include "comm/hearing.hpp"
 #include "core/rng.hpp"
+#include "world/cells.hpp"
 #include "world/state.hpp"
 
 namespace bt {
@@ -24,11 +26,14 @@ struct SenseInfo {
 struct SenseScratch {
     std::vector<std::pair<int, int>> work;
     std::vector<int> tied;
+    HearScratch hear;
 };
 
-// Build bean b's input vector x (length c.input_size) from S_t.
+// Build bean b's input vector x (length c.input_size) from S_t. With a grid
+// (parallel.sensing = grid) only the cells within reach are read; the result is identical.
 void sense_bean(const Snapshot& s, const Config& c, const IdSpace& ids, int b, uint32_t gtick,
-                const Rng& rng, float* x, SenseInfo& info, SenseScratch& scratch);
+                const Rng& rng, float* x, SenseInfo& info, SenseScratch& scratch,
+                const SenseGrid* grid = nullptr);
 
 // A bean's decision for one tick.
 struct Decision {

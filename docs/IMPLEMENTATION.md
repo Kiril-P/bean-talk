@@ -80,6 +80,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 | 12 | RANKING | WORLD | shuffle position |
 | 13 | SCRAMBLE | bean | bit position |
 | 14 | INSTINCT_TREE | WORLD | shuffle position (section 11.1) |
+| 15 | TREE_FRUIT_REFILL | WORLD | shuffle position, keyed by layout seed and morning day index (section 14) |
 
 **Standard procedures:**
 - **Pick m from a list** (lotteries and draws): sort the candidates by index, then run a partial Fisher–Yates: for i = 0 … m − 1, j = i + ⌊u_i × (n − i)⌋, swap(i, j); the picks are positions 0 … m − 1 in that order.
@@ -90,7 +91,7 @@ All randomness comes from **Philox4x32-10**, used as a counter-based generator.
 ## 6. World set-up
 
 1. Resolve the config (section 3).
-2. **Trees:** place T trees on distinct cells, each at Chebyshev distance ≥ `world.tree_min_city_distance` from the City and not on the outer edge (1 ≤ x, y ≤ W − 2). Draw x = ⌊u × W⌋ and y = ⌊u × W⌋ with TREE_PLACEMENT draws; reject cells that break a rule or are taken, and keep drawing. Then sort the trees row-major and assign indices. Every tree starts with F fruit.
+2. **Trees:** place T trees on distinct cells, each at Chebyshev distance ≥ `world.tree_min_city_distance` from the City and not on the outer edge (1 ≤ x, y ≤ W − 2). Draw x = ⌊u × W⌋ and y = ⌊u × W⌋ with TREE_PLACEMENT draws; reject cells that break a rule or are taken, and keep drawing. Then sort the trees row-major and assign indices. Allocate the first morning’s fruit according to section 14.
 3. **Lairs:** walk the outer edge clockwise from (0, 0): along the top (x = 0 … W − 1, y = 0), down the right side, back along the bottom, up the left side. That is 4(W − 1) cells. Lair i sits at edge position ⌊(i + 0.5) × 4(W − 1) ÷ L⌋, where L = `world.lair_count`.
 4. **Predators:** predator j starts at lair j mod L, not eating, with no patrol tree.
 5. **Beans:** `beans.start_count` beans with indices 0 … P₀ − 1, all in the City, not carrying, each with its **own** randomly initialised network (section 11), zero Adam state and zero memory. Then, if `instinct.days` > 0, each starting bean learns the instinct (section 11.1); the world itself is unchanged by it.
@@ -135,7 +136,12 @@ Everything is read from S_t. "Visible" means within the given Chebyshev radius.
   - **Ties at the cut-off:** if the beans at the cut-off distance are more than the places left, fill the places with **Pick m** (section 5) using LISTEN_DRAW draws (entity = the listener), over those tied beans sorted by index.
   - Input slot order: by distance; tied beans in their draw order.
   - A bean in the City hears beans outside, and the other way round, whenever they are among its nearest.
-- `parallel.sensing = naive` checks every pair (the baseline). `parallel.sensing = grid` uses a uniform cell grid with cell size max(V, R) and must give **identical** results (test T3).
+- `parallel.sensing = naive` checks every pair (the baseline). `parallel.sensing = grid` must give **identical** results (test T3). How it does it (4 Dec, `src/world/cells.hpp`, `src/comm/hearing.cpp`):
+  - Every map cell lists the alive beans (and predators) standing on it, sorted by index, rebuilt from S_t each tick by a counting sort; trees are indexed by cell once. Cells are single map cells, so Chebyshev distances are exact.
+  - Trees and predators: read the (2V + 1)² cells around the bean, then sort by (distance, index) as above.
+  - Heard beans: count beans ring by ring (distance 0, 1, … R) until N are reached; that ring's distance is the cut-off. Nearer beans are taken by (distance, index). The cut-off ring is copied and given to Pick m when it holds at most 4,096 beans; above that (thousands of beans in the City at dawn) Pick m runs on the virtual list: each drawn position is found by binary search over the ring's sorted cell lists. Same draws, same result.
+  - Predators' chase (loneliest visible bean) and catches read the cells around the predator the same way (the catch grid is built from S_{t+1} after the move).
+  - Measured 4 Dec: identical `comm.csv`, `days.csv` and weights hash against naive at scale 1, 16, 64 and 256; at scale 256 one day's sensing drops from 93 s to 2.7 s, predators from 47 s to 0.16 s and catches from 34 s to 1.5 s (32 threads).
 
 ## 10. Network input encoding
 
@@ -181,7 +187,7 @@ value  = W_val h' + b_val                        # 1, the critic
 
 **What it is.** After section 6 step 5, if `instinct.days` = K > 0:
 
-1. **Practice world:** a copy of the world with the same trees and starting beans, **no predators and no messages** (every message is zero, `beans_talk` off). The real world is not touched.
+1. **Practice world:** a copy of the world with the same tree positions and starting beans, uniform tree stock for both experimental ecologies, **no predators and no messages** (every message is zero, `beans_talk` off). The real world is not touched.
 2. **Favourite trees:** shuffle the tree indices 0 … T − 1 (Shuffle, section 5) with INSTINCT_TREE draws, entity WORLD, global tick `PRACTICE_TICK0`. Starting bean b's favourite is the tree at position b mod T.
 3. **K practice days.** Each runs the normal tick (section 8) and day-end step, except that the decision of step 2 is made by the **scripted forager** from what the bean sensed this tick:
    - carrying → go home;
@@ -224,9 +230,11 @@ With `sample_actions = false` (evaluation only): type = arg-max (lowest index on
 
 ## 14. Trees
 
-- A tree holds `fruit` (0 … F). Picking is step 6 of the tick.
+- By default (`world.fruit_distribution=uniform`), every tree starts each day with F fruit. The optional `uneven` experiment keeps the same T × F total and tree positions. Shuffle the sorted tree indices with TREE_FRUIT_REFILL using the layout seed and morning day (0 on the first morning). In adjacent pairs, give the first tree 1 fruit and the second 2F − 1. An unpaired last tree receives F. With 33 trees and F = 5, that gives 16 trees with 1, 16 with 9, and one with 5.
+- A visible tree reports remaining fruit divided by the common mean F in both ecologies. With F = 5, stocks of 1, 5 and 9 give inputs of 0.2, 1 and 1.8. Rich trees can exceed the range seen during uniform instinct practice. Only trees within sight contribute input. A held-out replay places trees using the layout seed and allocates stock using that seed and the checkpoint day. All replay channels and donor rolls use the same starting stock.
+- Picking is step 6 of the tick.
 - When fruit reaches 0 the tree is emptied: invisible to sensing, not pickable, but still a valid "go to" target.
-- At night every tree refills to F and is no longer emptied.
+- At night restore each tree for the following morning using the allocation above and clear its emptied flag.
 
 ## 15. Predators
 
@@ -279,7 +287,7 @@ In this exact order, after the last tick's day-end step:
 5. **Train:** every fed bean runs PPO on its day log (section 18).
 6. **Births:** while store > 0, go down the fed beans in ranking order, cycling back to the top as often as needed. Each step makes one kid of that parent: the lowest free index, an exact copy of the parent's **just-trained** weights, zero Adam state and step count, a new birth number, in the City. store −= 1. If no bean was fed, nobody is born and the run ends (extinction, logged).
 7. **Reset for the morning:**
-   - trees refill to F;
+   - trees refill according to section 14;
    - every bean is in the City, not carrying, with zero memory;
    - messages are zero;
    - predators keep their position and patrol state, with eating = 0;
@@ -289,6 +297,8 @@ In this exact order, after the last tick's day-end step:
 The population can never exceed max_beans = T × F.
 
 ## 18. Training (PPO, nightly, per bean)
+
+The separately invoked [midday experiment](MIDDAY_STUDY.md) compares this reference update with a split schedule. Frozen checkpoints evaluate decisions with learning disabled.
 
 Each fed bean trains **only on its own day log**, with its own weights and its own Adam state. Nothing is shared or summed across beans.
 
@@ -369,13 +379,15 @@ Everything above in one process. `parallel.sensing = naive` is the baseline that
 - `#pragma omp parallel for` over the rank's own beans for sense, decide (the forward pass) and move. Each iteration writes only its own bean's slots.
 - Over predators for decide and move.
 - Over trees for pickups: each tree's lottery is independent.
-- Over training chunks at night, with `schedule(dynamic, 1)`. Each thread runs LibTorch with 1 internal thread.
-- Catches and births stay serial: they're small, and they're Amdahl's serial part, so time them separately.
+- Over training chunks at night, with `schedule(dynamic, 1)`. Each thread runs LibTorch with 1 internal thread. The starting instinct's imitation chunks run the same way.
+- Over predators for their catch choice (each predator's choice and its CATCH_PICK draw are its own); the conflict lottery and births stay serial: they're small, and they're Amdahl's serial part, so time them separately.
+- The thread count is read once at start-up (`omp_get_max_threads()`, so `OMP_NUM_THREADS`) before LibTorch is set to one thread, and every parallel region names it (`src/core/parallel.hpp`).
 
 ### 20.4 MPI by bean (M4: `parallel.decomposition = agents`)
 
 - **Ownership:** bean index i belongs to rank i mod P (cyclic, so reused low indices spread evenly).
 - **Replicated on every rank:** the whole snapshot (all beans' public state: alive, x, y, in_city, carrying, message), trees, predators, the colony store and the ranking. Every rank computes these identically.
+- **Owned only (5 Dec):** a rank stores the weights, the Adam state and step counts, and the big day logs (inputs, target bits, signal bits, also for the instinct's practice days) only for its own beans: bean b at slot b ÷ P on rank b mod P. So these shrink as 1/P; with one rank the slot is the bean and nothing changes. Rewards, action types, log lengths and memory stay per bean on every rank (small, and the rewards feed `days.csv`). The study modes copy by bean index and refuse more than one rank per map.
 - **Each tick:**
   1. Each rank senses, decides and moves **its own** beans from the replicated S_t.
   2. **MPI_Allgatherv** of one fixed-size record per own bean: index, new x, new y, action type, decoded target, signal bits. Every rank then has every bean's decision.
@@ -383,6 +395,8 @@ Everything above in one process. `parallel.sensing = naive` is the baseline that
   4. Each rank keeps day logs only for its own beans.
 - **Night:** feeding, ranking, free IDs and births are replicated. Training: each rank trains its own fed beans. Births: when a kid's owner rank differs from its parent's, the parent's owner sends the weights with point-to-point MPI, with messages ordered by kid index. Adam state is zeroed, not sent.
 - **Outputs:** rank 0 writes the files. The weights hash is built from per-bean hashes gathered to rank 0 and combined in bean-index order.
+- **How it is built (4 Dec, `src/mpi/comm.cpp`):** the decision record is 28 bytes (index, new cell, type, decoded target, target bits as a value, signal bits packed into 32 bits, so `comm.message_bits` ≤ 32). Counts go round with `MPI_Allgather`, the records with `MPI_Allgatherv`. Rewards and log lengths are computed replicated for every bean; inputs, sampled bits and memory are kept only for owned beans. Starting weights are drawn only by their owner. Births post `MPI_Isend`/`MPI_Irecv` in birth order with one tag (MPI's non-overtaking rule pairs each kid with its parent) and wait once. The per-bean hashes are summed with `MPI_Allreduce` (each slot has one owner, so the sum is exact). Each phase's time in `timings.csv` is the slowest rank's (`MPI_Allreduce` max). `comm.csv`, traces and the study modes need one rank per map. An MPI build starts MPI only when a launcher started it (`srun` with PMIx, `mpirun`, or PMI in the environment); run plainly (the tests, `--print-config`) it is one process, because Open MPI's singleton start hangs inside a Slurm job.
+- **Many maps in one job (`parallel.maps` = G):** the job's ranks are split with `MPI_Comm_split` into G equal groups; group g runs its own map with seed `run.seed` + g, with MPI by bean inside the group, and its rank 0 writes that map's folder. Groups never talk to each other. This is how the science runs use the cluster (for example 30 maps × 4 threads in one job).
 
 ### 20.5 Map strips (phase 2: `parallel.decomposition = strips`)
 
@@ -413,8 +427,8 @@ Each run writes to `results/runs/<run.name>-s<seed>-<git short sha>-<SLURM_JOB_I
 | Test | Checks | Required from |
 |---|---|---|
 | T1 Config | `--print-config` derived values equal `analysis/balance.py` for default, debug and every overlay | M2 |
-| T2 Determinism | The four runs in 20.1 on the debug config give identical `days.csv` (including the hash column) and final hash | T2a/b at M3, T2c/d at M4 |
-| T3 Sensing | naive and grid give identical runs | M3 |
+| T2 Determinism | The four runs in 20.1 on the debug config give identical `days.csv` (including the hash column) and final hash (`tests/t2_determinism.sh`, run by `slurm/04_build_mpi.sbatch`) | T2a/b at M3, T2c/d at M4 |
+| T3 Sensing | naive and grid give identical runs (in `tests/t2_determinism.sh`, plus the scale 16–256 comparisons in 9) | M3 |
 | T4 Forward | C++ forward (and CUDA) vs the PyTorch prototype vectors: max absolute difference ≤ 1e-5 | M2 (CUDA at its milestone) |
 | T5 Chunk independence | A bean trained alone, in a chunk of 32, and in the padded last chunk ends with identical weights | M2 |
 | T6 Training | One LibTorch PPO night on prototype vectors: weights within 1e-5 of the PyTorch prototype | M2 |
@@ -451,5 +465,9 @@ Tests live in `tests/`. Prototype vectors live in `tests/vectors/`, generated by
 | M4 MPI, 8 Dec | Agents decomposition; T2c/d pass; 1-vs-2-node runs; per-phase profiling | Matteo |
 | CUDA, 10 Dec | Forward kernel; T4 on GPU; GPU vs full OpenMP node | Kiril |
 | Science, 12 Dec | Section 19 experiments run as job arrays; metrics and plots | Javi |
-| Final, 15 Dec | Report, EuroHPC plan, slides, README, `REPRODUCE.md`, video | Everyone |
+| Final, 15 Dec | Report and EuroHPC plan in one PDF, slides (5-minute presentation), README, `REPRODUCE.md` | Everyone |
 | Phase 2 | Strips decomposition (20.5), then the fully hand-written C++ training (PROJECT.md section 11) | After the above works |
+
+### Experimental nightly experience scaling (30 Nov 2026)
+
+The separately invoked [natural communication study](NATURAL_COMMUNICATION.md) compares one ordinary day with four or sixteen copies per nightly update. Only the designated day's ecology continues. The ordinary simulator retains its one-day rule. This experiment was authorized for a CPU cluster study with naturally chosen signals and ordinary rewards.

@@ -45,6 +45,7 @@ add_library(bt_core STATIC
   src/comm/hearing.cpp
   src/nn/net.cpp
   src/io/output.cpp
+  src/mpi/comm.cpp
 )
 add_dependencies(bt_core bt_git_info)
 target_include_directories(bt_core PUBLIC src third_party ${BT_GENERATED})
@@ -99,6 +100,31 @@ target_link_libraries(test_world PRIVATE bt_core)
 add_test(NAME world COMMAND test_world WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 if(BT_TORCH)
+  find_package(ZLIB REQUIRED)
+  add_executable(natural_study analysis/natural_study.cpp)
+  target_link_libraries(natural_study PRIVATE bt_core ZLIB::ZLIB)
+  add_executable(test_midday_trainer tests/test_midday_trainer.cpp)
+  target_link_libraries(test_midday_trainer PRIVATE bt_core)
+  add_test(NAME midday_trainer COMMAND test_midday_trainer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_executable(test_multi tests/test_multi.cpp)
+  target_link_libraries(test_multi PRIVATE bt_core)
+  add_test(NAME multi_rollout COMMAND test_multi WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
+  add_executable(first_night analysis/first_night.cpp)
+  target_link_libraries(first_night PRIVATE bt_core)
+
+  add_executable(info_value analysis/info_value.cpp)
+  target_link_libraries(info_value PRIVATE bt_core)
+
+  add_executable(communication_trial analysis/communication_trial.cpp)
+  target_link_libraries(communication_trial PRIVATE bt_core)
+
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME communication_trial
+             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/communication_trial.py $<TARGET_FILE:communication_trial>
+             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  endif()
+
   add_executable(test_train tests/test_train.cpp)
   target_link_libraries(test_train PRIVATE bt_core)
   add_test(NAME T6_training COMMAND test_train ${CMAKE_SOURCE_DIR}/tests/vectors/ppo_night.txt

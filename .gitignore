@@ -14,3 +14,7 @@ CLAUDE.md
 
 # presentation exports (regenerate with presentation/capture.py)
 presentation/out/
+!results/logs/*.out
+
+# the submission PDF, built from the report and the EuroHPC plan (uploaded, not committed)
+submission/

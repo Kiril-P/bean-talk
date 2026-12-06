@@ -1,0 +1,16 @@
+==1822151== Callgrind, a call-graph generating cache profiler
+==1822151== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1822151== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==1822151== Command: build-prof/bean_talk --config data/default.ini --set parallel.sensing=grid --set output.comm_log_every=0 --set run.allow_unbalanced=true --set world.scale=1 --set instinct.steps=20 --set run.days=3 --set run.name=prof-callgrind
+==1822151== 
+==1822151== For interactive control, run 'callgrind_control -h'.
+==1822151== brk segment overflow in thread #1: can't grow to 0x4850000
+==1822151== (see section Limitations in user manual)
+==1822151== NOTE: further instances of this message will not be shown
+bean_talk: instinct: 4 practice days, 20 imitation steps, 65.5 s
+bean_talk: extinction on day 2 (no bean was fed)
+==1822151== 
+==1822151== Events    : Ir
+==1822151== Collected : 57989130846
+==1822151== 
+==1822151== I   refs:      57,989,130,846

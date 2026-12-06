@@ -1,0 +1,15 @@
+Verified checksums and recomputed outcomes for 60 colonies and 580 per-map message effects.
+intact-home archive 29233280
+intact-home conversion 0.9685
+intact-home fruit 48727.5333
+intact-home survived 27
+muted-home archive 29205620
+muted-home conversion 0.9719
+muted-home fruit 48679.7333
+muted-home survived 27
+night 2000 fruit intact maps 27 mean 18.114815
+night 2000 fruit mute maps 27 mean 18.103704
+night 2000 fruit shuffle maps 27 mean 18.066667
+night 2000 hidden_tree_pickups intact maps 27 mean 1.637037
+night 2000 hidden_tree_pickups mute maps 27 mean 1.574074
+night 2000 hidden_tree_pickups shuffle maps 27 mean 1.581481

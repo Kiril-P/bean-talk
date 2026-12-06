@@ -62,8 +62,39 @@ void patrol_ring(const Config& c, int tx, int ty, int city,
     }
 }
 
+namespace {
+
+// Beans of the grid within Chebyshev distance r of (x, y), not in the City, in index order.
+void near_beans(const CellIndex& g, const Snapshot& S, int x, int y, int r, std::vector<int>& out) {
+    out.clear();
+    const int x0 = std::max(0, x - r), x1 = std::min(g.W - 1, x + r);
+    const int y0 = std::max(0, y - r), y1 = std::min(g.W - 1, y + r);
+    for (int cy = y0; cy <= y1; ++cy)
+        for (int cx = x0; cx <= x1; ++cx) {
+            if (cx == S.city && cy == S.city) continue;
+            out.insert(out.end(), g.begin(cx, cy), g.end(cx, cy));
+        }
+    std::sort(out.begin(), out.end());
+}
+
+// Alive beans outside the City within distance r of (x, y), other than `self`.
+int count_near(const CellIndex& g, const Snapshot& S, int x, int y, int r, int self) {
+    int n = 0;
+    const int x0 = std::max(0, x - r), x1 = std::min(g.W - 1, x + r);
+    const int y0 = std::max(0, y - r), y1 = std::min(g.W - 1, y + r);
+    for (int cy = y0; cy <= y1; ++cy)
+        for (int cx = x0; cx <= x1; ++cx) {
+            if (cx == S.city && cy == S.city) continue;
+            n += g.count(cx, cy);
+            if (cx == S.bx[size_t(self)] && cy == S.by[size_t(self)]) --n;
+        }
+    return n;
+}
+
+}  // namespace
+
 int predator_step(const Config& c, const Snapshot& S, Snapshot& N, int q, uint32_t gtick,
-                  const Rng& rng) {
+                  const Rng& rng, const CellIndex* beans) {
     const size_t qi = size_t(q);
     int x = S.px[qi], y = S.py[qi];
 
@@ -77,20 +108,29 @@ int predator_step(const Config& c, const Snapshot& S, Snapshot& N, int q, uint32
 
     // 2. Chase the loneliest visible bean outside the City.
     std::vector<int> cands;
-    for (int b = 0; b < c.max_beans; ++b) {
-        if (!S.alive[size_t(b)] || S.in_city(b)) continue;
-        if (cheb(x, y, S.bx[size_t(b)], S.by[size_t(b)]) <= c.pred_sight) cands.push_back(b);
+    if (beans) {
+        near_beans(*beans, S, x, y, c.pred_sight, cands);
+    } else {
+        for (int b = 0; b < c.max_beans; ++b) {
+            if (!S.alive[size_t(b)] || S.in_city(b)) continue;
+            if (cheb(x, y, S.bx[size_t(b)], S.by[size_t(b)]) <= c.pred_sight) cands.push_back(b);
+        }
     }
     if (!cands.empty()) {
         int best_lonely = -1, best_dist = -1;
         std::vector<int> tie;
         for (int b : cands) {
             int lonely = 0;
-            for (int o = 0; o < c.max_beans; ++o) {
-                if (o == b || !S.alive[size_t(o)] || S.in_city(o)) continue;
-                if (cheb(S.bx[size_t(b)], S.by[size_t(b)], S.bx[size_t(o)], S.by[size_t(o)]) <=
-                    c.loneliness_radius)
-                    ++lonely;
+            if (beans) {
+                lonely = count_near(*beans, S, S.bx[size_t(b)], S.by[size_t(b)],
+                                    c.loneliness_radius, b);
+            } else {
+                for (int o = 0; o < c.max_beans; ++o) {
+                    if (o == b || !S.alive[size_t(o)] || S.in_city(o)) continue;
+                    if (cheb(S.bx[size_t(b)], S.by[size_t(b)], S.bx[size_t(o)],
+                             S.by[size_t(o)]) <= c.loneliness_radius)
+                        ++lonely;
+                }
             }
             const int dist = cheb(x, y, S.bx[size_t(b)], S.by[size_t(b)]);
             if (tie.empty() || lonely < best_lonely ||
@@ -166,18 +206,25 @@ int predator_step(const Config& c, const Snapshot& S, Snapshot& N, int q, uint32
 
 std::vector<int> resolve_catches(const Config& c, const Snapshot& S, Snapshot& N,
                                  const std::vector<int>& chase, uint32_t gtick,
-                                 const Rng& rng) {
+                                 const Rng& rng, const CellIndex* moved, int threads) {
     const int P = c.pred_start_count;
     std::vector<int> choice(size_t(P), -1);
-    std::vector<int> reach;
+    (void)threads;
+#ifdef BT_OPENMP
+#pragma omp parallel for num_threads(threads) schedule(dynamic, 8)
+#endif
     for (int q = 0; q < P; ++q) {
         if (S.eating[size_t(q)] > 0) continue;  // eating predators don't catch
-        reach.clear();
-        for (int b = 0; b < c.max_beans; ++b) {
-            if (!N.alive[size_t(b)] || N.in_city(b)) continue;
-            if (cheb(N.px[size_t(q)], N.py[size_t(q)], N.bx[size_t(b)], N.by[size_t(b)]) <=
-                c.catch_radius)
-                reach.push_back(b);
+        std::vector<int> reach;
+        if (moved) {
+            near_beans(*moved, N, N.px[size_t(q)], N.py[size_t(q)], c.catch_radius, reach);
+        } else {
+            for (int b = 0; b < c.max_beans; ++b) {
+                if (!N.alive[size_t(b)] || N.in_city(b)) continue;
+                if (cheb(N.px[size_t(q)], N.py[size_t(q)], N.bx[size_t(b)], N.by[size_t(b)]) <=
+                    c.catch_radius)
+                    reach.push_back(b);
+            }
         }
         if (reach.empty()) continue;
         const int target = chase[size_t(q)];
