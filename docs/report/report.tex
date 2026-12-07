@@ -1,0 +1,501 @@
+% Built from docs/report/REPORT.md and docs/eurohpc/EUROHPC_PLAN.md.
+% Compile from docs/report/: pdflatex report.tex (twice), or xelatex / tectonic.
+% Figures are read from ../../results/ in this repository.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,textcomp}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\setlist{itemsep=1pt,topsep=3pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{4pt}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\makeatletter\def\fps@figure{htbp}\makeatother
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue}
+
+\title{\textbf{Bean Talk}\\[2pt]\large Can neural-network agents learn to cooperate by talking,\\ and what does it take to run them at scale?}
+\author{Group 01: Kiril Petrovski, Ali Samara, Declan van Dam, Javier Cruz, Matteo Giorgetti}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\textbf{Repository:} \url{https://github.com/Kiril-P/bean-talk} (tag \texttt{final-report}). How to rerun everything: \href{https://github.com/Kiril-P/bean-talk/blob/main/REPRODUCE.md}{REPRODUCE.md}; job logs: \texttt{results/logs/}.
+
+\textbf{Summary.} Every bean (agent) is driven by its own recurrent network and trains with PPO. The networks \emph{can} learn a code: in a two-choice game they reach 99.4\% with real messages, against chance when the messages are muted or shuffled. In the colony they never did. Our last test was 480 colonies with predators, talk vs silence under two reward settings, 120 maps each: talking never improved survival or food, and information turns out to be worth at most 17\% in this world. On the HPC side, one C++ code runs every bean's network and training with OpenMP, MPI by bean across nodes and a many-maps MPI layer, with \textbf{bit-identical results on any thread, rank and node count}. On one SciTech node training is \textbf{23.2\ensuremath{\times} faster on 64 hardware threads}. Memory per rank falls as 1/P (17.4 \ensuremath{\rightarrow} 3.6 GiB on 8 ranks). After we found and fixed a 10 ms delay in Open MPI's TCP path, \textbf{training on 2 nodes is 5.6\ensuremath{\times} faster than 1 \ensuremath{\times} 16 threads, the fastest layout we measured}. On one GPU the day's forward pass is \textbf{about 10\ensuremath{\times} faster} than on 32 CPU threads, but it isn't bit-identical to the CPU and is under 2\% of a run, so it stays on the CPU.
+
+\section{Problem and motivation}
+
+Can agents that each learn on their own discover that talking helps the group? To give communication a fair chance, every agent needs its own network with memory, trained on its own experience, in colonies large enough for messages to matter. That is the HPC problem: thousands of different small networks, each trained every night, which no framework batches for us. At scale 256 a colony starts with 12,538 beans and can grow to 41,795, each with 41,194 weights. Answering the question also needs many independent colonies per setting, so the job runs both very large worlds and large ensembles of small ones.
+
+\textbf{Objectives.} (1) Answer the research question with paired, many-map experiments. (2) Run as many learning agents as possible with our own OpenMP and MPI code across nodes, with results that are bit-identical on any layout. (3) Measure where the time goes, optimise it, and explore a GPU as an additional technology.
+
+\section{Architecture}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{World.} A square map with fruit trees, a central City, beans and predators. A day is \texttt{time.ticks\_per\_day} ticks. At night every bean that brought fruit home is fed, trains and may have a child. \texttt{world.scale} = k multiplies area, trees, beans and predators by k (k = 1: 50 starting beans).
+\item
+  \textbf{Beans.} Each has its own network (encoder 64, GRU memory 64, action head, message head; 35,500 weights at scale 1). Each tick it sees the 3 nearest trees and predators, hears the messages of the 3 nearest beans, and picks an action (go home, stay, go to a tree or bean) and a message.
+\item
+  \textbf{Learning.} Starting beans imitate a scripted forager (the \emph{instinct}). Then each fed bean trains every night with PPO on its own day (LibTorch). A child copies its parent's network. Predators follow a fixed behaviour tree.
+\item
+  \textbf{Determinism is the correctness test.} All randomness is Philox4x32-10, keyed on (seed, entity, tick, purpose, draw). Agents read a frozen snapshot and write the next one, conflicts are settled by seeded lotteries, and output sums run in bean order. Full rules: \href{https://github.com/Kiril-P/bean-talk/blob/main/docs/IMPLEMENTATION.md}{IMPLEMENTATION.md}.
+\end{itemize}
+
+\section{HPC implementation}
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\toprule\noalign{}
+Level & Technology & What runs in parallel \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Inside a rank & \textbf{OpenMP} & Sensing, forward pass and moves over the rank's beans; predators; \textbf{training in chunks} of \texttt{ppo.train\_chunk} beans (\texttt{schedule(dynamic,1)}, LibTorch held to 1 thread per chunk) \\
+Across ranks and nodes & \textbf{MPI by bean} & Bean b on rank b mod P. Each rank senses, decides and trains its own beans. One \texttt{MPI\_Allgatherv} of a 28-byte decision per bean per tick, then the cheap resolution is replicated. A child's weights go to its owner with \texttt{Isend/Irecv} \\
+Across maps & \textbf{MPI many maps} & \texttt{MPI\_Comm\_split} runs G independent maps in one job, each with MPI by bean inside \\
+Algorithm & \textbf{Cell grid} & Beans and predators are sorted into cells each tick; sensing, hearing and the chase read only nearby cells \\
+Memory & \textbf{Owned-only storage} & A rank stores weights, Adam state and day logs only for its own beans \\
+Batch & \textbf{Slurm} & One numbered \texttt{sbatch} script per job, \texttt{srun} with PMIx, built on a compute node \\
+\end{longtable}}
+}
+
+\textbf{Slurm execution.} Every run is one numbered script in \texttt{slurm/} (00--61), submitted with \texttt{sbatch} and launched with \texttt{srun} (PMIx); nothing runs on the login node. \texttt{env/modules.sh} loads the toolchain and the MPI settings (7.4) in every job. The binary is built inside a job on a compute node (\texttt{slurm/04\_build\_mpi.sbatch}), which also runs all tests. A hybrid run asks for ranks with \texttt{-\/-ntasks} and threads with \texttt{-\/-cpus-per-task}, and sets \texttt{OMP\_NUM\_THREADS} to match; for example, the 2-node scaling uses \texttt{-\/-nodes=2\ -\/-ntasks-per-node=4\ -\/-cpus-per-task=16}. A scaling script runs each layout as its own \texttt{srun} step inside one allocation, so all layouts share the same nodes and binary. The 480-colony study is one job of 16 steps on 120 CPUs: each step is 30 ranks \ensuremath{\times} 4 threads with \texttt{parallel.maps\ =\ 30}, one map per rank. Every run writes the git commit, the resolved config and its timings next to its results.
+
+\textbf{Why split by bean and not by map strips.} Training dominates and is per bean, and cyclic ownership balances it wherever beans stand. At night almost every bean is in the City, so strips would put them all on one rank exactly when training runs. Strips with halo exchange are designed (IMPLEMENTATION.md 20.5) but not built.
+
+\textbf{Determinism across decompositions} (\texttt{tests/t2\_determinism.sh}, jobs 42585 and 42609, after all 15 \texttt{ctest} tests pass). A 10-day colony with 147 births and 121 catches gave the same \texttt{days.csv} and weights hash (\texttt{f302aa18fdf27a2c}) on 1\ensuremath{\times}1, 1\ensuremath{\times}4, 2\ensuremath{\times}2 and 4\ensuremath{\times}1 ranks \ensuremath{\times} threads, with grid sensing, and as 2 maps in one job. Every scaling sweep repeats the check on the big worlds, up to 8 ranks on 2 nodes.
+
+\section{Experimental methodology}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Machine.} SciTech: three nodes, each 2 \ensuremath{\times} AMD EPYC 9755 or 9745 (up to 2 \ensuremath{\times} 128 cores, AVX-512, 32 MB L3 per CCD), 406--756 GB RAM, 1--2 NVIDIA RTX 6000-class GPUs; nodes talk over TCP (7.4); Slurm partitions \texttt{cpu}, \texttt{gpu} and \texttt{interactive}. Our per-user limit was 128 hardware threads, so \textbf{"CPUs" are hardware threads} and 64 CPUs are 32 cores with SMT. Nodes are shared with other users' jobs.
+\item
+  \textbf{Build.} GCC 13.2 and Open MPI 4.1.6 from EESSI, \texttt{-O3\ -ffp-contract=off\ -march=native}, built inside a job on a compute node; LibTorch 2.5.1 CPU with \texttt{ATEN\_CPU\_CAPABILITY=default} (needed for bit-identical training).
+\item
+  \textbf{Configurations and data.} There is no input dataset: every world is generated from \texttt{data/default.ini} and a seed (Philox, section 2), and an experiment is that file plus overlays (\texttt{data/exp/a\_no\_comm.ini} for no talk) and \texttt{-\/-set\ key=value} overrides written in its Slurm script, such as \texttt{world.scale}, \texttt{parallel.sensing=grid} and \texttt{ppo.train\_chunk=8}. Science runs use map seeds 1--30 (job 42561) and 1--120 (job 42823), the same seeds in both arms. Every committed config passes \texttt{analysis/balance.py}.
+\item
+  \textbf{Workloads.} \emph{Training}: the instinct (imitation steps), which uses the same trainer as the nights, at scale 16 (783 beans) for OpenMP and scale 64 (3,135 beans) for MPI. \emph{Day phases}: one 410-tick day at scale 256 (12,538 beans). Each workload is fixed by its script and seed.
+\item
+  \textbf{Measurements.} Wall-clock seconds per phase, the maximum over ranks (\texttt{timings.csv}); peak memory per rank (\texttt{/usr/bin/time}); Valgrind for instruction and cache profiles (\texttt{perf} isn't available to users); an MPI micro-benchmark for the network; Slurm's \texttt{sacct} for job wall times. Speedup is the time of the smallest layout divided by the time of the larger one, on the same workload; efficiency is speedup divided by the increase in CPUs. Each point is one run (no repeats, so differences of a few percent are within noise on shared nodes); every run in a sweep must give the same weights hash, so a speedup can't come from doing different work.
+\item
+  \textbf{Science.} Talk and no-talk colonies are paired by map seed; differences are means over maps with 95\% bootstrap intervals (10,000 resamples of maps).
+\end{itemize}
+
+\section{Results}
+
+\textbf{5.1 OpenMP strong scaling on one node} (jobs 42584, 42605; training at chunk 8).
+
+{
+{\small\begin{longtable}[]{@{}lrrrrrrr@{}}
+\toprule\noalign{}
+Threads & 1 & 2 & 4 & 8 & 16 & 32 & 64 (SMT) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Training time & 217.9 s & 108.3 s & 54.7 s & 29.1 s & 16.4 s & 10.5 s & 9.4 s \\
+Training speedup & 1.0 & 2.0 & 4.0 & 7.5 & 13.3 & 20.8 & \textbf{23.2} \\
+Training efficiency & 1.00 & 1.01 & 1.00 & 0.94 & 0.83 & 0.65 & 0.36 \\
+Day time & 93.7 s & 48.3 s & 24.5 s & 14.1 s & 11.7 s & 10.7 s & 16.2 s \\
+Day speedup & 1.0 & 1.9 & 3.8 & 6.7 & 8.0 & 8.7 & 5.8 \\
+Day efficiency & 1.00 & 0.97 & 0.96 & 0.83 & 0.50 & 0.27 & 0.09 \\
+\end{longtable}}
+}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.81\linewidth,height=\textheight,keepaspectratio,alt={OpenMP training on one node, 8 beans per chunk (job 42605): speedup (log scale, dashed = ideal) and whole-run efficiency.}]{../../results/scaling/chunk-42605/chunk8/scaling.png}
+\caption{OpenMP training on one node, 8 beans per chunk (job 42605): speedup (log scale, dashed = ideal) and whole-run efficiency.}
+\end{figure}
+
+Training scales well to 32 threads (20.8\ensuremath{\times}, efficiency 0.65); SMT adds little. Day phases stop at about 8 threads, because the forward pass is limited by memory bandwidth (section 6).
+
+\textbf{5.2 MPI strong scaling} (jobs 42611, 42883). Training at scale 64, day phases at scale 256. Mostly 16 threads per rank; the 2-node rows use the network fix of 7.4.
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}rrrrrrrrr@{}}
+\toprule\noalign{}
+Ranks \ensuremath{\times} threads & CPUs & Nodes & Training & Speedup & Eff. & Day & Speedup & Eff. & All-gather \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 \ensuremath{\times} 16 & 16 & 1 & 120.2 s & 1.00 & 1.00 & 15.4 s & 1.00 & 1.00 & 0.1 s \\
+2 \ensuremath{\times} 16 & 32 & 1 & 49.9 s & 2.41 & 1.20 & 15.6 s & 0.99 & 0.49 & 0.9 s \\
+4 \ensuremath{\times} 16 & 64 & 1 & 39.0 s & 3.09 & 0.77 & 13.0 s & 1.18 & 0.30 & 1.8 s \\
+1 \ensuremath{\times} 64 & 64 & 1 & 40.1 s & 3.00 & 0.75 & 10.0 s & 1.54 & 0.38 & 0.2 s \\
+8 \ensuremath{\times} 16 (before the fix: 161.4 s, 73.9 s) & 128 & 2 & \textbf{21.5 s} & \textbf{5.59} & 0.70 & 33.6 s & 0.46 & 0.06 & 15.3 s \\
+2 \ensuremath{\times} 64 & 128 & 2 & 31.1 s & 3.87 & 0.48 & 30.9 s & 0.50 & 0.06 & 13.8 s \\
+\end{longtable}}
+}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio,alt={MPI strong scaling against 1 rank \ensuremath{\times} 16 threads (jobs 42611, 42883; analysis/mpi\_figure.py). The 128-CPU points are on 2 nodes; the crosses are the same 8 \ensuremath{\times} 16 runs before the network fix (7.4).}]{../../results/scaling/mpi-fix-42883/strong.png}
+\caption{MPI strong scaling against 1 rank \ensuremath{\times} 16 threads (jobs 42611, 42883; \protect\texttt{analysis/mpi\_figure.py}). The 128-CPU points are on 2 nodes; the crosses are the same 8 \ensuremath{\times} 16 runs before the network fix (7.4).}
+\end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Training scales with ranks and across nodes.} 1 \ensuremath{\rightarrow} 2 ranks is 2.4\ensuremath{\times}, better than linear, because each rank's weights and logs halve and more of them stay in cache. 8 ranks on 2 nodes are 1.8\ensuremath{\times} faster than the best one-node layout. Over the whole run that is 5.3\ensuremath{\times} on 8\ensuremath{\times} the CPUs, an efficiency of 0.67.
+\item
+  \textbf{Day phases don't gain from more ranks.} On one node the ranks share one memory system, while the all-gather and the replicated resolution grow. On 2 nodes the fix cut the day from 73.9 s to 33.6 s, still slower than one node: the all-gather waits about 37 ms per tick, which includes waiting for the slowest rank on shared nodes. We did not isolate this further. Days are a small part of a run, so the layout that trains fastest is the one to use.
+\end{itemize}
+
+\textbf{5.3 Weak scaling} (job 42612). World scale = CPUs. Efficiency is the cost per unit of work at 1 CPU divided by the cost at N CPUs.
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}rrrr>{\raggedleft\arraybackslash}p{0.29\linewidth}@{}}
+\toprule\noalign{}
+CPUs (layout) & 1 (1\ensuremath{\times}1) & 4 (1\ensuremath{\times}4) & 16 (1\ensuremath{\times}16) & 64 (4\ensuremath{\times}16) & 100 (5\ensuremath{\times}20, 2 nodes, before the fix) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Starting beans & 50 & 196 & 783 & 3,135 & 4,898 \\
+Training efficiency & 1.00 & 0.89 & 0.56 & 0.78 & 0.13 \\
+Day efficiency (per bean-tick) & 1.00 & 0.75 & 0.36 & 0.18 & 0.00 \\
+\end{longtable}}
+}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.53\linewidth,height=\textheight,keepaspectratio,alt={Weak scaling efficiency (job 42612); the last point is 2 nodes, before the network fix, and was not re-run.}]{../../results/scaling/weak-42612/weak_scaling.png}
+\caption{Weak scaling efficiency (job 42612); the last point is 2 nodes, before the network fix, and was not re-run.}
+\end{figure}
+
+On one node training keeps 0.56--0.89, better with 4 ranks than with 16 threads in one rank; day efficiency falls as more threads share one memory system.
+
+\textbf{5.4 Sensitivity.} Problem size: 50 to 12,538 starting beans (5.3, 7.1). Decomposition: ranks \ensuremath{\times} threads at a fixed CPU count (5.2). Chunk size: 1 to 64 (7.2). Algorithm: grid vs all pairs (7.1). Reward: teamwork weight 0.5 vs 0.9 (5.5).
+
+\textbf{5.5 The research question.} \emph{Can the networks learn a code? Yes.} In a two-choice game, one bean sees which choice pays and the other chooses from one bit, with a shared reward. Full-size networks with PPO reach \textbf{99.40\%} with real messages, against 49.94\% muted and 51.32\% shuffled (\href{https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md}{EXPERIMENT\_FINDINGS.md}).
+
+\emph{Did colonies learn useful communication? No, in every setting.} Eight earlier studies, with up to 30 paired maps and up to 2,000 nights (Appendix A), found no reliable benefit from real messages over both silence and shuffled messages. A 30-map MPI job (\texttt{parallel.maps\ =\ 30}, 4 min 49 s per arm, \href{https://github.com/Kiril-P/bean-talk/blob/main/results/maps-talk-42561/README.md}{maps-talk-42561}) hinted at +7.8 nights survival {[}\ensuremath{-}6.0, +21.3{]} with predators. We tested that hint properly: \textbf{480 colonies} with predators, talk vs no talk, at \texttt{reward.teamwork\_weight} 0.5 (default) and 0.9 (reward mostly the colony's), 120 maps per cell, run as 16 job steps of 30 maps in 1 h 12 min on 120 CPUs (\href{https://github.com/Kiril-P/bean-talk/blob/main/results/talk-teamwork-42823/README.md}{talk-teamwork-42823}).
+
+{
+{\small\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Talk \ensuremath{-} no talk, paired by map (95\% bootstrap) & Teamwork 0.5 & Teamwork 0.9 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nights survived (of 100) & \ensuremath{-}1.4 {[}\ensuremath{-}9.1, +6.1{]} & \ensuremath{-}5.7 {[}\ensuremath{-}12.9, +1.5{]} \\
+Lifetime fruit delivered & \textbf{\ensuremath{-}293 {[}\ensuremath{-}558, \ensuremath{-}24{]}} & \ensuremath{-}187 {[}\ensuremath{-}462, +82{]} \\
+Fruit per bean-day & \ensuremath{-}0.002 {[}\ensuremath{-}0.005, +0.000{]} & \ensuremath{-}0.002 {[}\ensuremath{-}0.005, +0.001{]} \\
+\end{longtable}}
+}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.53\linewidth,height=\textheight,keepaspectratio,alt={120 paired colonies at teamwork 0.5 (job 42823): share of colonies alive, fruit per bean, and population, talk vs no talk.}]{../../results/talk-teamwork-42823/paired-tw05/outcomes.png}
+\caption{120 paired colonies at teamwork 0.5 (job 42823): share of colonies alive, fruit per bean, and population, talk vs no talk.}
+\end{figure}
+
+With 4\ensuremath{\times} the maps the survival hint disappears. The only significant difference goes against talking: talking colonies stay slightly smaller, with the same foraging per bean. The messages carry only hundredths of a bit about the sender (0.036 bits about being in the City by day 90), and listeners don't turn them into fruit or safety.
+
+\emph{Why not: what information is worth here.} We gave a scripted forager a perfect "nearest tree with fruit" message on 30 maps, with the same draws and nothing learning (\href{https://github.com/Kiril-P/bean-talk/blob/main/results/info-value/README.md}{info-value}). Fruit delivered changed by \ensuremath{-}0.2\% {[}\ensuremath{-}4\%, +3\%{]} without predators and by \textbf{+17\%} with predators. The networks learn a code when the task needs one, and the colony task, as designed, barely needs one.
+
+\section{Bottleneck analysis}
+
+\textbf{Serial baseline and profile} (job 42936, \href{https://github.com/Kiril-P/bean-talk/blob/main/results/serial-42936/README.md}{serial-42936}): the default world (50 beans, 6 predators) on one hardware thread, the 1,000-step instinct, then 20 days.
+
+{
+{\small\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Phase & Time & Share of the 20 days \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Instinct (imitation, before day 0) & 204.7 s & \\
+Night training (LibTorch PPO, per bean) & 17.06 s & \textbf{98.1\%} \\
+Decide (our forward pass and sampling) & 0.29 s & 1.7\% \\
+Sensing, moves, resolution, predators, births, I/O & 0.04 s & 0.2\% \\
+\end{longtable}}
+}
+
+\textbf{Training is the work}: with the instinct it is 99.8\% of the run, and a night costs 22.2 ms per fed bean. So the design spreads training first. At large scale a second bottleneck appears: all-pairs sensing, predator search and catch checks grow with the square of the bean count (fixed in 7.1).
+
+\textbf{Training: what bit-identical results cost} (Callgrind, job 42935, \href{https://github.com/Kiril-P/bean-talk/blob/main/results/profile-42935/README.md}{profile-42935}). On a short run with training, 83\% of all instructions are LibTorch's element-wise multiply, add and sum loops; our forward pass is 0.3\%. Most of these loops are the broadcast multiply-and-sum the trainer uses instead of \texttt{bmm}, because \texttt{bmm} picks its kernel by batch size and would make a bean's result depend on its chunk (test T5). Training therefore runs simple loops at a fraction of the node's peak, and it scales well because the work is independent per chunk.
+
+\textbf{The day's forward pass is memory-bound} (Cachegrind, same job; scale 16, 783 beans, 120 MB of weights). The forward pass is 42\% of a day's instructions but \textbf{99.2\% of last-level cache read misses} (164 million, 10.5 GB): the weights don't fit in a 32 MB cache, so every tick streams all of them from memory again. At scale 256 each live bean's weights are 165 kB, about 1.8 GB per tick on average (beans are caught during the day), for about 0.5 flop per byte: about 87 GB/s at 32 threads (21 ms per tick). That is why day phases stop scaling at 8 threads (5.1). It stays below the node's peak bandwidth because each bean is a chain of small 64-wide products on one thread, the weights sit on the socket that first wrote them, and threads can't be pinned (7.4).
+
+\textbf{Across nodes.} Before the fix, the per-tick all-gather took 69 s of a 74 s day on 2 nodes (section 7.4). After it, day phases still don't gain from a second node (5.2); training, the dominant cost, does.
+
+\section{Optimisation}
+
+All four changes keep the weights hash unchanged.
+
+\textbf{7.1 Cell grid} (job 42584; scale 256, one 410-tick day, 64 threads). All-pairs sensing, predator search and catch checks grow with the square of the bean count. The exact hearing rule had to survive the grid: ties at the cut-off distance go to a seeded lottery, and at dawn thousands of beans share the City cell, so the grid runs the lottery over a \emph{virtual} sorted list that makes the same draws without copying beans.
+
+{
+{\small\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+& Sensing & Predators & Catch resolution & Whole day \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+All pairs & 34.8 s & 17.3 s & 1.7 s & 66.3 s \\
+Cell grid & 2.2 s & 1.2 s & 1.4 s & \textbf{16.2 s} \\
+\end{longtable}}
+}
+
+\textbf{7.2 Training chunk size} (jobs 42584, 42605). With 32 beans per chunk, 783 beans make only 25 chunks, so threads ran out of work; with 8 there are 98. Training at 64 threads went from \textbf{7.9\ensuremath{\times} to 21.7\ensuremath{\times}}. At 32 threads the instinct took 38.5 / 12.1 / 10.5 / 9.9 / 19.9 s for chunks of 1 / 4 / 8 / 16 / 64: small chunks lose batched products and large ones run out of parallel work. Results don't depend on the chunk (test T5).
+
+\textbf{7.3 Owned-only memory} (job 42610; scale 64). At first every rank stored all beans' weights, Adam state and logs, so more ranks never let a bigger world fit. Now a rank stores only its own beans: about 1.6 GiB + 15.8 GiB \ensuremath{\div} P per rank.
+
+{
+{\small\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+Ranks & 1 & 2 & 4 & 8 (2 nodes) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Before, GiB per rank & 17.4 & 17.4 & 17.4 & 17.4 \\
+After, GiB per rank & 17.4 & 9.5 & 5.5 & \textbf{3.6} \\
+\end{longtable}}
+}
+
+\textbf{7.4 The network across nodes} (jobs 42826--42846, \href{https://github.com/Kiril-P/bean-talk/blob/main/results/scaling/netprobe-42846/README.md}{netprobe-42846}). On 2 nodes the all-gather took 169 ms per tick, yet the nodes ping in 0.065 ms. A 2-rank benchmark of one tick's exchange (\texttt{MPI\_Allgather} + \texttt{MPI\_Allgatherv}) found two causes: every call took exactly 10 ms, because Open MPI progresses TCP on a 10 ms event tick by default (\texttt{mpi\_event\_tick\_rate}), and it used the routed default network (ping 0.6 ms) rather than the direct one. \texttt{env/modules.sh} now sets a 1 \ensuremath{\mu}s tick and leaves out the default-route network in multi-node jobs:
+
+{
+{\small\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+2 ranks on 2 nodes, one tick's exchange & 8 B & 351 kB (scale 256) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Before & 10.0 ms & 9.7 ms \\
+After & \textbf{0.05 ms} & \textbf{0.26 ms} \\
+\end{longtable}}
+}
+
+\section{Technology comparison}
+
+\textbf{OpenMP vs MPI vs hybrid at the same CPU count} (jobs 42611, 42883, training at scale 64):
+
+{
+{\small\begin{longtable}[]{@{}r>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
+\toprule\noalign{}
+CPUs & OpenMP only & Hybrid MPI + OpenMP & Best \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+64, 1 node & 1 \ensuremath{\times} 64: 40.1 s & 4 \ensuremath{\times} 16: 39.0 s & About equal (within run-to-run noise) \\
+128, 2 nodes & not possible (one rank can't span nodes) & 2 \ensuremath{\times} 64: 31.1 s \textperiodcentered{} 8 \ensuremath{\times} 16: \textbf{21.5 s} & More ranks: each rank's data is smaller (5.2) \\
+\end{longtable}}
+}
+
+OpenMP is the simpler way to use one node and is best for the day phases (10.0 s vs 13.0 s at 64 CPUs, no all-gather). MPI is what reaches a second node, what shrinks memory per rank (7.3), and is better for training. Our runs therefore use hybrid MPI + OpenMP, with as many ranks as memory allows.
+
+\textbf{GPU} (job 42932, \href{https://github.com/Kiril-P/bean-talk/blob/main/results/gpu-forward-42932/README.md}{gpu-forward-42932}). SciTech's GPU nodes have no \texttt{nvcc} and EESSI has no CUDA module (job 42551), so our own CUDA kernel can't be built. We ran the same forward pass with PyTorch's CUDA build on one RTX PRO 6000 Blackwell: all 12,538 beans of scale 256, 2.07 GB of weights per tick. With each tick's inputs copied in and the 42 outputs per bean copied back, a tick takes \textbf{2.1 ms}, against 17.0 ms for PyTorch on 32 CPU threads of the same node and 21 ms for our C++ decide phase at 32 threads (section 6): about 10\ensuremath{\times} faster, reading weights at 970 GB/s. \texttt{torch.compile} saves only 4\%. Outputs are within 2.5 \ensuremath{\times} 10\textsuperscript{$-7$} of the CPU (T4 allows 10\textsuperscript{$-5$}) and two GPU runs are bit-identical, but GPU and CPU results are not, so a GPU run wouldn't reproduce a CPU run's hash. With the forward pass at 1.7\% of a serial run's days and nights (0.1\% counting the instinct), we keep it on the CPU.
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}ll>{\raggedright\arraybackslash}p{0.50\linewidth}@{}}
+\toprule\noalign{}
+Technology & Tested & In the final app & Role and observation \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Slurm (\texttt{sbatch}, \texttt{srun}, PMIx) & yes & yes & Every run, one numbered script per job; per-user cap 128 CPUs \\
+OpenMP & yes & yes & Day phases, predators, training chunks; 23.2\ensuremath{\times} training on one node \\
+MPI (Open MPI 4.1.6) & yes & yes & By bean across nodes (\texttt{Allgatherv}, \texttt{Allreduce}, \texttt{Isend/Irecv}) and many maps (\texttt{Comm\_split}); 5.6\ensuremath{\times} training on 2 nodes \\
+LibTorch 2.5.1 (CPU) & yes & yes & Gradients for PPO and the instinct, in chunks; our own forward pass by day \\
+Philox4x32-10 RNG & yes & yes & Results independent of thread, rank and node count \\
+CUDA (PyTorch on one GPU) & yes & no & Forward pass 2.1 ms vs 21 ms per tick at 32 threads, within T4; not bit-identical to the CPU, and 1.7\% of a run's days \\
+Profiling & yes & yes & Per-phase timers in every \texttt{timings.csv}, \texttt{/usr/bin/time}, Valgrind Callgrind and Cachegrind, an MPI micro-benchmark \\
+\end{longtable}}
+}
+
+\textbf{Unsuccessful experiments.}
+
+\begin{itemize}
+\tightlist
+\item
+  \emph{Our own CUDA kernel}: designed but never built, because no \texttt{nvcc} is available (job 42551); replaced by the PyTorch test above.
+\item
+  \emph{Open MPI's PSM3 path}: hung in \texttt{MPI\_Init}; we use TCP and shared memory instead.
+\item
+  \emph{Thread pinning}: put every thread on one core next to LibTorch's OpenMP runtime, so threads stay unpinned.
+\item
+  \emph{\texttt{perf}}: not available to users; replaced by Valgrind.
+\item
+  \emph{\texttt{bmm} in training}: makes a bean's result depend on its chunk (T5); replaced by element-wise loops (section 6).
+\item
+  \emph{Two nodes before the network fix}: training on 8 ranks was slower than on 1 \ensuremath{\times} 16 (161.4 vs 120.2 s).
+\item
+  \emph{Map strips with halo exchange}: designed (IMPLEMENTATION.md 20.5) but not built, because nightly training crowds every bean into the City cell.
+\item
+  \emph{Stopping PPO from lowering foraging below the instinct} (other learning rates and epochs, training the critic in the instinct, 5 fresh days per update): none beat the frozen instinct (Appendix A).
+\end{itemize}
+
+\section{Reproducibility}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Repository:} \url{https://github.com/Kiril-P/bean-talk}, tag \texttt{final-report}. Source in \texttt{src/}, tests in \texttt{tests/}, configs in \texttt{data/}, analysis in \texttt{analysis/}, one Slurm script per job in \texttt{slurm/}.
+\item
+  \textbf{Step by step:} \href{https://github.com/Kiril-P/bean-talk/blob/main/REPRODUCE.md}{REPRODUCE.md} lists the modules, versions, compiler flags, environment variables and seeds, and the command for every result.
+\item
+  \textbf{Build and test:} \texttt{sbatch\ slurm/04\_build\_mpi.sbatch} builds on a compute node and runs all 15 tests, then the determinism check across ranks and threads (\texttt{tests/t2\_determinism.sh}).
+\item
+  \textbf{Results in this report:} OpenMP \texttt{slurm/50}, chunk size \texttt{54}, MPI \texttt{51} and \texttt{57}, weak scaling \texttt{53}, memory \texttt{55}, network probe \texttt{61}, profiling \texttt{59} and \texttt{60}, GPU \texttt{58}, science \texttt{52} and \texttt{56}. Every result folder in \texttt{results/} names its job and commit, and its job log is in \texttt{results/logs/}. Tables and figures are rebuilt with \texttt{analysis/scaling.py}, \texttt{analysis/mpi\_figure.py}, \texttt{analysis/paired.py} and \texttt{analysis/talk\_outcomes.py}.
+\item
+  \textbf{Checking a rerun:} each run prints its weights hash; a rerun of the same config with the same binary must give the same hash on any layout.
+\end{itemize}
+
+\section{Conclusions and lessons learned}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The research answer is no, for this world.} The networks can learn a code when the task needs one (99.4\%), but in the colony, across 480 colonies and two reward settings, talking never helped, because information is worth little there. The next step is to make information valuable (patchy, short-lived fruit beyond sight, or predators only some beans see), which is what our \href{https://github.com/Kiril-P/bean-talk/blob/main/docs/eurohpc/EUROHPC_PLAN.md}{EuroHPC plan} asks for.
+\item
+  \textbf{Parallelise where the time is.} Training was almost all of the time, so splitting by bean (not by map area) and fixing the chunk size mattered most: 23.2\ensuremath{\times} on one node and 5.6\ensuremath{\times} on 2 nodes.
+\item
+  \textbf{Determinism was worth its cost.} Bit-identical results on any layout prove that every faster layout does exactly the same work, and make the 480-colony statistics repeatable. It costs speed (element-wise loops instead of \texttt{bmm}, plain kernels, no GPU training), which the profile shows.
+\item
+  \textbf{Measure the cluster, not just the code.} Three of our biggest problems were configuration (PSM3 hang, pinning, the 10 ms TCP tick); a small micro-benchmark found the worst one.
+\item
+  \textbf{Limits.} Day phases don't speed up across nodes and the 2-node weak-scaling point predates the network fix. Threads are unpinned. Map strips are designed, not built. Each timing is one run on shared nodes.
+\end{itemize}
+
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{}
+\section*{EuroHPC scale-up plan}\addcontentsline{toc}{section}{EuroHPC scale-up plan}
+
+\textbf{Why EuroHPC.} Our answer to the research question is "no" in the world we built, and the report (section 5.5) says why: information is worth at most 17\% there. The next step is hundreds of independent maps per arm in worlds where information is valuable, plus colonies of tens of thousands of learning agents. SciTech gives us 128 hardware threads per user, which is about 30 maps per arm at the smallest world, or one large world at a time. We would apply to a EuroHPC \textbf{Benchmark} access call for a \textbf{CPU partition} (for example LUMI-C, MareNostrum 5 GPP or Discoverer).
+
+\textbf{Why CPU and not GPU.} Training is 99.8\% of a serial run (report section 6): per-bean imitation and PPO on thousands of tiny, different networks with LibTorch, one thread per chunk of 8 beans. It has to stay bit-identical on any thread or rank count, and GPU maths isn't bit-identical to the CPU. We measured the part a GPU could take, the day's forward pass, on one GPU (report section 8): it is about 10\ensuremath{\times} faster than on 32 CPU threads (2.1 vs 21 ms per tick at scale 256), but not bit-identical to the CPU, and it is only 1.7\% of a serial run's days and nights. CPU nodes are the right fit.
+
+\subsection*{Why the code is ready to scale}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Two MPI layers already in the code.} The many-maps layer (\texttt{parallel.maps}, \texttt{MPI\_Comm\_split}) runs independent maps with no communication between groups, so ensembles scale perfectly with nodes. Inside a map, MPI by bean spreads the networks and their training over ranks and nodes with one \texttt{MPI\_Allgatherv} per tick.
+\item
+  \textbf{Correctness doesn't depend on the machine.} Results are bit-identical on any thread and rank count (tests T2/T3), so a run on a EuroHPC system can be checked against a SciTech run of the same config.
+\item
+  \textbf{Software:} C++17 with CMake, Open MPI 4.1 or newer, LibTorch 2.5.1 (CPU), OpenMP. Nothing system-specific; on SciTech it builds from the EESSI GCC 13.2 toolchain.
+\end{itemize}
+
+\subsection*{Measured basis}
+
+All on SciTech (2 \ensuremath{\times} AMD EPYC 9745/9755 per node). "CPUs" are hardware threads, 2 per core; core-hours below are physical cores, as EuroHPC counts them.
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.41\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}@{}}
+\toprule\noalign{}
+What & Measured & Source \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+One small-world map, 100 days, 1,000-step instinct, 4 threads & 30 maps in 4 min 49 s on 120 CPUs: \textbf{0.16 core-hours per map} & job 42561 \\
+Training on one node & 20.8\ensuremath{\times} on 32 threads, 23.2\ensuremath{\times} on 64 & jobs 42584, 42605 \\
+Training on 2 nodes, 8 ranks \ensuremath{\times} 16 threads & 5.6\ensuremath{\times} against 1 \ensuremath{\times} 16, efficiency 0.67 & job 42883 \\
+Memory per rank, scale 64 & 1.6 GiB + 15.8 GiB \ensuremath{\div} ranks & job 42610 \\
+Instinct cost per bean, imitation step and tick & 0.14 ms (scale 16) to 0.16 ms (scale 1) on one core & jobs 42605, 42936 \\
+Night training per fed bean & 22.2 ms at 26 ticks a day: about 0.85 ms per tick of its day & job 42936 \\
+\end{longtable}}
+}
+
+\subsection*{The experiments and what each needs}
+
+\textbf{1. Ensembles where information matters.} 3 world designs (fruit that is patchy and short-lived beyond sight; predators only some beans see; the default as control) \ensuremath{\times} 3 arms (talk, silent, shuffled) \ensuremath{\times} 256 maps \ensuremath{\times} 500 days. A map is 0.16 core-hours per 100 days, doubled because colonies that survive longer have more beans: about 1.6 core-hours. \textbf{9 jobs of 256 maps}, each map one rank of 2 cores: \textbf{4 nodes, about 50 minutes per job}. 2,304 maps = 3,700 core-hours.
+
+\textbf{2. Large worlds.} Scale 256: 12,538 starting beans, up to 41,795, 410 ticks per day, 200 days. From the per-tick costs: the instinct 12,538 \ensuremath{\times} 1,000 \ensuremath{\times} 410 \ensuremath{\times} 0.14--0.16 ms = 200--230 core-hours; 200 nights of about 10,000 fed beans \ensuremath{\times} 410 ticks \ensuremath{\times} 0.85 ms = about 195; day phases about 15 (93.7 s on one core for a day of 12,538 beans, job 42584, more as the colony grows). That is about 440 core-hours per run at one core's speed, or about 650 at the 0.67 efficiency we measured on 2 nodes. Memory at the largest colony is about 6.4 GiB + 63 GiB \ensuremath{\div} ranks (4 \ensuremath{\times} the scale-64 measurement), so 8 ranks fit in \textbf{2 nodes} with room to spare. \textbf{10 runs} (5 seeds \ensuremath{\times} talk/silent), \textbf{about 2.5 hours each} on 2 nodes = 6,500 core-hours. We would first check whether 4 nodes still pay.
+
+\textbf{3. Scaling study on the target machine.} 1 to 16 nodes, strong and weak, both MPI layers, about 40 jobs of under 30 minutes: 2,000 core-hours.
+
+\subsection*{Estimated request}
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.35\linewidth}rr>{\raggedleft\arraybackslash}p{0.09\linewidth}r>{\raggedleft\arraybackslash}p{0.12\linewidth}@{}}
+\toprule\noalign{}
+Work & Jobs & Nodes per job & Wall time per job & Core-hours & Node-hours (128 cores) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ensembles & 9 & 4 & 50 min & 3,700 & 29 \\
+Large worlds & 10 & 2 & 2.5 h & 6,500 & 51 \\
+Scaling study & about 40 & 1--16 & under 30 min & 2,000 & 16 \\
+Margin (about 35\%: failed runs, debugging, longer-lived colonies) & & & & 4,300 & 34 \\
+\textbf{Total} & & & & \textbf{16,500} & \textbf{about 130} \\
+\end{longtable}}
+}
+
+That is about 130 node-hours on 128-core nodes such as LUMI-C (about 150 on 112-core MareNostrum 5 GPP nodes), well inside a Benchmark allocation. Storage: \texttt{days.csv}, checkpoints (about 7 GB for a scale-256 colony at its largest) and \texttt{comm.csv} every 10th tick for the ensembles, under 200 GB in all.
+
+\subsection*{Scaling challenges and the support we would need}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Network latency inside a map.} MPI by bean does a small all-gather every tick. On SciTech's TCP path this cost 10 ms per call until we changed Open MPI's progress settings (report section 7.4). EuroHPC systems have InfiniBand or Slingshot with microsecond latency. \textbf{Support:} help choosing the right MPI transport and process binding on the target system; our first job is a 2-node run of \texttt{slurm/51\_mpi\_scaling.sbatch}.
+\item
+  \textbf{Replicated work inside a map.} Resolution, feeding and births run on every rank, and day phases did not speed up across nodes (report section 5.2). We would prefer more maps with fewer ranks each. Map strips with halo exchange (designed, IMPLEMENTATION.md 20.5) would cut this.
+\item
+  \textbf{Memory bandwidth.} The forward pass is limited by reading every bean's weights each tick (report section 6), and we couldn't pin threads on SciTech because LibTorch brings its own OpenMP runtime. \textbf{Support:} advice on thread pinning and NUMA placement with two OpenMP runtimes in one process.
+\item
+  \textbf{Software.} LibTorch 2.5.1 CPU installed in the project space, with \texttt{ATEN\_CPU\_CAPABILITY=default} for bit-identical maths. \textbf{Support:} a check that the system's compilers and MPI are compatible with LibTorch's C++ ABI.
+\end{itemize}
+
+\clearpage
+\section*{Appendix A: Other colony studies}\addcontentsline{toc}{section}{Appendix A}
+
+Before the 480-colony study (5.5), the communication question was tested in eight further settings. The colony runs went through Slurm on SciTech (\texttt{slurm/30}--\texttt{46}; for example jobs 40869--41505), and comparisons are paired by map with 95\% bootstrap intervals. None found a reliable benefit from real messages. Full write-up: \href{https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md}{EXPERIMENT\_FINDINGS.md}.
+
+{
+{\small\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
+\toprule\noalign{}
+Study & What changed & Result \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/learning}{Learning and foraging} & Frozen instinct vs nightly PPO; learning rate, epochs and critic training; 1 or 5 fresh days per update & PPO lowered foraging: 92.7 deliveries per day frozen, 86.8 with 1 day, 89.4 with 5 \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/channel-controls}{Original colony} & Real messages, silence or random bits, predators, 30 maps \ensuremath{\times} 100 nights & Real messages delivered \textbf{763 fewer fruit} than silence {[}\ensuremath{-}1,317, \ensuremath{-}141{]}; survival differences not significant \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/rollout-scale}{More experience per update} & 1, 4 or 16 sampled copies of each day per update & 16 copies: \textbf{+930 fruit}, \textbf{+13.9 nights}; real messages still no better than shuffled \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/fruit-ecology}{Uneven fruit} & Same daily total, uneven fruit per tree, up to 300 nights & More starvation (+3.24 deaths per 100 bean-days); too few survivors to test messages \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/midday}{Midday training} & PPO at midday and night vs night only & \textbf{+30.4 nights} survived {[}+4.9, +60.9{]}; only one surviving pair for the message test \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/midday}{Predator warnings} & Planted and searched-for warnings in 91 saved checkpoints & A planted warning changed listeners' moves in all 39 positions; no learned warning found (decoding 52.0\%, chance 50\%) \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/predator-free}{Predator-free, 2,000 nights} & 8-bit messages, uneven fruit, no predators & Real messages beat shuffled (+0.45 fruit per day) but lost to silence (\ensuremath{-}1.60); all 41 extinctions were starvation; in 37, beans picked fruit but delivered none on the last day \\
+\href{https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/automatic-return}{Automatic return, 2,000 nights} & Beans carrying fruit walk home in every arm, 30 maps & 27/30 colonies alive in each arm; fruit per replay day 18.115 real, 18.104 muted, 18.067 shuffled; 58 million decisions recorded \\
+\end{longtable}}
+}
+
+The pattern is the same as in 5.5. Changes to training (more experience, midday updates) and to the world (automatic return) improved foraging or survival, but none made real messages beat both silence and shuffled messages. In the longest run, messages did change listeners' moves (1,680 of 22,937 swaps changed an immediate move, against 569 of 21,311 before training) without improving what the colony found or delivered.
+
+\end{document}
