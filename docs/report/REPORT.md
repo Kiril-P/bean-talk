@@ -40,7 +40,7 @@ Can agents that each learn on their own discover that talking helps the group? T
 - **Build.** GCC 13.2 and Open MPI 4.1.6 from EESSI, `-O3 -ffp-contract=off -march=native`, built inside a job on a compute node; LibTorch 2.5.1 CPU with `ATEN_CPU_CAPABILITY=default` (needed for bit-identical training).
 - **Configurations and data.** There is no input dataset: every world is generated from `data/default.ini` and a seed (Philox, section 2), and an experiment is that file plus overlays (`data/exp/a_no_comm.ini` for no talk) and `--set key=value` overrides written in its Slurm script, such as `world.scale`, `parallel.sensing=grid` and `ppo.train_chunk=8`. Science runs use map seeds 1–30 (job 42561) and 1–120 (job 42823), the same seeds in both arms. Every committed config passes `analysis/balance.py`.
 - **Workloads.** *Training*: the instinct (imitation steps), which uses the same trainer as the nights, at scale 16 (783 beans) for OpenMP and scale 64 (3,135 beans) for MPI. *Day phases*: one 410-tick day at scale 256 (12,538 beans). Each workload is fixed by its script and seed.
-- **Measurements.** Wall-clock seconds per phase, the maximum over ranks (`timings.csv`); peak memory per rank (`/usr/bin/time`); Valgrind for instruction and cache profiles (`perf` isn't available to users); an MPI micro-benchmark for the network. Speedup is the time of the smallest layout divided by the time of the larger one, on the same workload; efficiency is speedup divided by the increase in CPUs. Each point is one run (no repeats, so differences of a few percent are within noise on shared nodes); every run in a sweep must give the same weights hash, so a speedup can't come from doing different work.
+- **Measurements.** Wall-clock seconds per phase, the maximum over ranks (`timings.csv`); peak memory per rank (`/usr/bin/time`); Valgrind for instruction and cache profiles (`perf` isn't available to users); an MPI micro-benchmark for the network; Slurm's `sacct` for job wall times. Speedup is the time of the smallest layout divided by the time of the larger one, on the same workload; efficiency is speedup divided by the increase in CPUs. Each point is one run (no repeats, so differences of a few percent are within noise on shared nodes); every run in a sweep must give the same weights hash, so a speedup can't come from doing different work.
 - **Science.** Talk and no-talk colonies are paired by map seed; differences are means over maps with 95% bootstrap intervals (10,000 resamples of maps).
 
 ## 5. Results
@@ -62,7 +62,7 @@ Can agents that each learn on their own discover that talking helps the group? T
 
 Training scales well to 32 threads (20.8×, efficiency 0.65); SMT adds little. Day phases stop at about 8 threads, because the forward pass is limited by memory bandwidth (section 6).
 
-**5.2 MPI strong scaling** (jobs 42611, 42883). Training at scale 64, day phases at scale 256. 16 threads per rank; the 2-node rows use the network fix of 7.4.
+**5.2 MPI strong scaling** (jobs 42611, 42883). Training at scale 64, day phases at scale 256. Mostly 16 threads per rank; the 2-node rows use the network fix of 7.4.
 
 | Ranks × threads | CPUs | Nodes | Training | Speedup | Eff. | Day | Speedup | Eff. | All-gather |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -98,7 +98,7 @@ On one node training keeps 0.56–0.89, better with 4 ranks than with 16 threads
 
 **5.5 The research question.** *Can the networks learn a code? Yes.* In a two-choice game, one bean sees which choice pays and the other chooses from one bit, with a shared reward. Full-size networks with PPO reach **99.40%** with real messages, against 49.94% muted and 51.32% shuffled ([EXPERIMENT_FINDINGS.md](https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md)).
 
-*Did colonies learn useful communication? No, in every setting.* Earlier studies (30 paired maps each) found real messages equal to silence or shuffled messages, or worse. A 30-map MPI job (`parallel.maps = 30`, 4 min 49 s per arm, [maps-talk-42561](https://github.com/Kiril-P/bean-talk/blob/main/results/maps-talk-42561/README.md)) hinted at +7.8 nights survival [−6.0, +21.3] with predators. We tested that hint properly: **480 colonies** with predators, talk vs no talk, at `reward.teamwork_weight` 0.5 (default) and 0.9 (reward mostly the colony's), 120 maps per cell, run as 16 job steps of 30 maps in 1 h 12 min on 120 CPUs ([talk-teamwork-42823](https://github.com/Kiril-P/bean-talk/blob/main/results/talk-teamwork-42823/README.md)).
+*Did colonies learn useful communication? No, in every setting.* Eight earlier studies, with up to 30 paired maps and up to 2,000 nights (Appendix A), found no reliable benefit from real messages over both silence and shuffled messages. A 30-map MPI job (`parallel.maps = 30`, 4 min 49 s per arm, [maps-talk-42561](https://github.com/Kiril-P/bean-talk/blob/main/results/maps-talk-42561/README.md)) hinted at +7.8 nights survival [−6.0, +21.3] with predators. We tested that hint properly: **480 colonies** with predators, talk vs no talk, at `reward.teamwork_weight` 0.5 (default) and 0.9 (reward mostly the colony's), 120 maps per cell, run as 16 job steps of 30 maps in 1 h 12 min on 120 CPUs ([talk-teamwork-42823](https://github.com/Kiril-P/bean-talk/blob/main/results/talk-teamwork-42823/README.md)).
 
 | Talk − no talk, paired by map (95% bootstrap) | Teamwork 0.5 | Teamwork 0.9 |
 |---|---:|---:|
@@ -112,7 +112,7 @@ On one node training keeps 0.56–0.89, better with 4 ranks than with 16 threads
 
 With 4× the maps the survival hint disappears. The only significant difference goes against talking: talking colonies stay slightly smaller, with the same foraging per bean. The messages carry only hundredths of a bit about the sender (0.036 bits about being in the City by day 90), and listeners don't turn them into fruit or safety.
 
-*Why not: what information is worth here.* We gave a scripted forager a perfect "nearest tree with fruit" message on 30 maps, with the same draws and nothing learning ([info-value](https://github.com/Kiril-P/bean-talk/blob/main/results/info-value/README.md)). Fruit delivered changed by −0.2% [−4, +3] without predators and by **+17%** with predators. The networks learn a code when the task needs one, and the colony task, as designed, barely needs one.
+*Why not: what information is worth here.* We gave a scripted forager a perfect "nearest tree with fruit" message on 30 maps, with the same draws and nothing learning ([info-value](https://github.com/Kiril-P/bean-talk/blob/main/results/info-value/README.md)). Fruit delivered changed by −0.2% [−4%, +3%] without predators and by **+17%** with predators. The networks learn a code when the task needs one, and the colony task, as designed, barely needs one.
 
 ## 6. Bottleneck analysis
 
@@ -166,12 +166,12 @@ All four changes keep the weights hash unchanged.
 
 | CPUs | OpenMP only | Hybrid MPI + OpenMP | Best |
 |---:|---|---|---|
-| 64, 1 node | 1 × 64: 40.1 s | 4 × 16: 39.0 s | About equal; ranks win slightly because each holds less memory |
-| 128, 2 nodes | not possible (one rank can't span nodes) | 2 × 64: 31.1 s · 8 × 16: **21.5 s** | More ranks: smaller per-rank data, less memory contention |
+| 64, 1 node | 1 × 64: 40.1 s | 4 × 16: 39.0 s | About equal (within run-to-run noise) |
+| 128, 2 nodes | not possible (one rank can't span nodes) | 2 × 64: 31.1 s · 8 × 16: **21.5 s** | More ranks: each rank's data is smaller (5.2) |
 
 OpenMP is the simpler way to use one node and is best for the day phases (10.0 s vs 13.0 s at 64 CPUs, no all-gather). MPI is what reaches a second node, what shrinks memory per rank (7.3), and is better for training. Our runs therefore use hybrid MPI + OpenMP, with as many ranks as memory allows.
 
-**GPU** (job 42932, [gpu-forward-42932](https://github.com/Kiril-P/bean-talk/blob/main/results/gpu-forward-42932/README.md)). SciTech's GPU nodes have no `nvcc` and EESSI has no CUDA module (job 42551), so our own CUDA kernel can't be built. We ran the same forward pass with PyTorch's CUDA build on one RTX PRO 6000 Blackwell: all 12,538 beans of scale 256, 2.07 GB of weights per tick. With each tick's inputs copied in and the 42 outputs per bean copied back, a tick takes **2.1 ms**, against 17.0 ms for PyTorch on 32 CPU threads of the same node and 21 ms for our C++ decide phase at 32 threads (section 6): about 10× faster, reading weights at 970 GB/s. `torch.compile` saves only 4%. Outputs are within 2.5 × 10⁻⁷ of the CPU (T4 allows 10⁻⁵) and two GPU runs are bit-identical, but GPU and CPU results are not, so a GPU run wouldn't reproduce a CPU run's hash. With the forward pass at 1.7% of a serial run, we keep it on the CPU.
+**GPU** (job 42932, [gpu-forward-42932](https://github.com/Kiril-P/bean-talk/blob/main/results/gpu-forward-42932/README.md)). SciTech's GPU nodes have no `nvcc` and EESSI has no CUDA module (job 42551), so our own CUDA kernel can't be built. We ran the same forward pass with PyTorch's CUDA build on one RTX PRO 6000 Blackwell: all 12,538 beans of scale 256, 2.07 GB of weights per tick. With each tick's inputs copied in and the 42 outputs per bean copied back, a tick takes **2.1 ms**, against 17.0 ms for PyTorch on 32 CPU threads of the same node and 21 ms for our C++ decide phase at 32 threads (section 6): about 10× faster, reading weights at 970 GB/s. `torch.compile` saves only 4%. Outputs are within 2.5 × 10⁻⁷ of the CPU (T4 allows 10⁻⁵) and two GPU runs are bit-identical, but GPU and CPU results are not, so a GPU run wouldn't reproduce a CPU run's hash. With the forward pass at 1.7% of a serial run's days and nights (0.1% counting the instinct), we keep it on the CPU.
 
 | Technology | Tested | In the final app | Role and observation |
 |---|---|---|---|
@@ -180,7 +180,7 @@ OpenMP is the simpler way to use one node and is best for the day phases (10.0 s
 | MPI (Open MPI 4.1.6) | yes | yes | By bean across nodes (`Allgatherv`, `Allreduce`, `Isend/Irecv`) and many maps (`Comm_split`); 5.6× training on 2 nodes |
 | LibTorch 2.5.1 (CPU) | yes | yes | Gradients for PPO and the instinct, in chunks; our own forward pass by day |
 | Philox4x32-10 RNG | yes | yes | Results independent of thread, rank and node count |
-| CUDA (PyTorch on one GPU) | yes | no | Forward pass 2.1 ms vs 21 ms per tick at 32 threads, within T4; not bit-identical to the CPU, and 1.7% of a run |
+| CUDA (PyTorch on one GPU) | yes | no | Forward pass 2.1 ms vs 21 ms per tick at 32 threads, within T4; not bit-identical to the CPU, and 1.7% of a run's days |
 | Profiling | yes | yes | Per-phase timers in every `timings.csv`, `/usr/bin/time`, Valgrind Callgrind and Cachegrind, an MPI micro-benchmark |
 
 **Unsuccessful experiments.**
@@ -188,16 +188,16 @@ OpenMP is the simpler way to use one node and is best for the day phases (10.0 s
 - *Open MPI's PSM3 path*: hung in `MPI_Init`; we use TCP and shared memory instead.
 - *Thread pinning*: put every thread on one core next to LibTorch's OpenMP runtime, so threads stay unpinned.
 - *`perf`*: not available to users; replaced by Valgrind.
-- *`bmm` in training*: faster, but a bean's result then depends on its chunk (T5); replaced by element-wise loops (section 6).
+- *`bmm` in training*: makes a bean's result depend on its chunk (T5); replaced by element-wise loops (section 6).
 - *Two nodes before the network fix*: training on 8 ranks was slower than on 1 × 16 (161.4 vs 120.2 s).
 - *Map strips with halo exchange*: designed (IMPLEMENTATION.md 20.5) but not built, because nightly training crowds every bean into the City cell.
-- *Science attempts to stop PPO from eroding the instinct* (training the critic in the instinct, 5 days of history per update): each helped partly, none beat frozen beans.
+- *Stopping PPO from lowering foraging below the instinct* (other learning rates and epochs, training the critic in the instinct, 5 fresh days per update): none beat the frozen instinct (Appendix A).
 
 ## 9. Reproducibility
 
 - **Repository:** https://github.com/Kiril-P/bean-talk, tag `final-report`. Source in `src/`, tests in `tests/`, configs in `data/`, analysis in `analysis/`, one Slurm script per job in `slurm/`.
 - **Step by step:** [REPRODUCE.md](https://github.com/Kiril-P/bean-talk/blob/main/REPRODUCE.md) lists the modules, versions, compiler flags, environment variables and seeds, and the command for every result.
-- **Build and test:** `sbatch slurm/04_build_mpi.sbatch` builds on a compute node and runs all 15 tests, including determinism across layouts (T2/T3).
+- **Build and test:** `sbatch slurm/04_build_mpi.sbatch` builds on a compute node and runs all 15 tests, then the determinism check across ranks and threads (`tests/t2_determinism.sh`).
 - **Results in this report:** OpenMP `slurm/50`, chunk size `54`, MPI `51` and `57`, weak scaling `53`, memory `55`, network probe `61`, profiling `59` and `60`, GPU `58`, science `52` and `56`. Every result folder in `results/` names its job and commit, and its job log is in `results/logs/`. Tables and figures are rebuilt with `analysis/scaling.py`, `analysis/mpi_figure.py`, `analysis/paired.py` and `analysis/talk_outcomes.py`.
 - **Checking a rerun:** each run prints its weights hash; a rerun of the same config with the same binary must give the same hash on any layout.
 
@@ -207,4 +207,21 @@ OpenMP is the simpler way to use one node and is best for the day phases (10.0 s
 - **Parallelise where the time is.** Training was almost all of the time, so splitting by bean (not by map area) and fixing the chunk size mattered most: 23.2× on one node and 5.6× on 2 nodes.
 - **Determinism was worth its cost.** Bit-identical results on any layout prove that every faster layout does exactly the same work, and make the 480-colony statistics repeatable. It costs speed (element-wise loops instead of `bmm`, plain kernels, no GPU training), which the profile shows.
 - **Measure the cluster, not just the code.** Three of our biggest problems were configuration (PSM3 hang, pinning, the 10 ms TCP tick); a small micro-benchmark found the worst one.
-- **Limits.** Day phases don't speed up across nodes and the 2-node weak-scaling point predates the network fix. Threads are unpinned. Map strips are designed, not built. Each timing is one run on shared nodes. The two-choice game and the early colony studies come from Matteo's runs ([EXPERIMENT_FINDINGS.md](https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md)).
+- **Limits.** Day phases don't speed up across nodes and the 2-node weak-scaling point predates the network fix. Threads are unpinned. Map strips are designed, not built. Each timing is one run on shared nodes.
+
+## Appendix A. Other colony studies
+
+Before the 480-colony study (5.5), the communication question was tested in eight further settings. The colony runs went through Slurm on SciTech (`slurm/30`–`46`; for example jobs 40869–41505), and comparisons are paired by map with 95% bootstrap intervals. None found a reliable benefit from real messages. Full write-up: [EXPERIMENT_FINDINGS.md](https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md).
+
+| Study | What changed | Result |
+|---|---|---|
+| [Learning and foraging](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/learning) | Frozen instinct vs nightly PPO; learning rate, epochs and critic training; 1 or 5 fresh days per update | PPO lowered foraging: 92.7 deliveries per day frozen, 86.8 with 1 day, 89.4 with 5 |
+| [Original colony](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/channel-controls) | Real messages, silence or random bits, predators, 30 maps × 100 nights | Real messages delivered **763 fewer fruit** than silence [−1,317, −141]; survival differences not significant |
+| [More experience per update](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/rollout-scale) | 1, 4 or 16 sampled copies of each day per update | 16 copies: **+930 fruit**, **+13.9 nights**; real messages still no better than shuffled |
+| [Uneven fruit](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/fruit-ecology) | Same daily total, uneven fruit per tree, up to 300 nights | More starvation (+3.24 deaths per 100 bean-days); too few survivors to test messages |
+| [Midday training](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/midday) | PPO at midday and night vs night only | **+30.4 nights** survived [+4.9, +60.9]; only one surviving pair for the message test |
+| [Predator warnings](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/midday) | Planted and searched-for warnings in 91 saved checkpoints | A planted warning changed listeners' moves in all 39 positions; no learned warning found (decoding 52.0%, chance 50%) |
+| [Predator-free, 2,000 nights](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/predator-free) | 8-bit messages, uneven fruit, no predators | Real messages beat shuffled (+0.45 fruit per day) but lost to silence (−1.60); all 41 extinctions were starvation; in 37, beans picked fruit but delivered none on the last day |
+| [Automatic return, 2,000 nights](https://github.com/Kiril-P/bean-talk/tree/main/results/communication-studies/automatic-return) | Beans carrying fruit walk home in every arm, 30 maps | 27/30 colonies alive in each arm; fruit per replay day 18.115 real, 18.104 muted, 18.067 shuffled; 58 million decisions recorded |
+
+The pattern is the same as in 5.5. Changes to training (more experience, midday updates) and to the world (automatic return) improved foraging or survival, but none made real messages beat both silence and shuffled messages. In the longest run, messages did change listeners' moves (1,680 of 22,937 swaps changed an immediate move, against 569 of 21,311 before training) without improving what the colony found or delivered.
