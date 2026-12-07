@@ -1,0 +1,46 @@
+<section id="scaling" class="alt" data-transition="fade">
+<div class="head">
+<p class="eyebrow">SCALING ON ONE NODE</p>
+<h2 class="title">Training runs 23× faster on 64 threads</h2>
+</div>
+<div class="chart-row">
+<div class="chart">
+<svg aria-label="Training speedup against hardware threads: measured 2.0 at 2, 4.0 at 4, 7.5 at 8, 13.3 at 16, 20.8 at 32 and 23.2 at 64, against perfect scaling" width="1000" height="560" viewBox="0 0 1000 560" style="position:absolute;left:0;top:0;width:1000px;height:560px" class="draw">
+<line x1="100" y1="500" x2="960" y2="500" stroke="#3A4A5C" stroke-width="2"/>
+<line x1="100" y1="379" x2="960" y2="379" stroke="#22303D" stroke-width="2"/>
+<line x1="100" y1="258" x2="960" y2="258" stroke="#22303D" stroke-width="2"/>
+<line x1="100" y1="137" x2="960" y2="137" stroke="#22303D" stroke-width="2"/>
+<line x1="100" y1="16" x2="960" y2="16" stroke="#22303D" stroke-width="2"/>
+<polyline points="100,492.4 243.3,484.9 386.7,469.75 530,439.5 673.3,379 816.7,258 960,16" fill="none" stroke="#6CB4EE" stroke-width="4" stroke-dasharray="14 10"/>
+<polyline points="100,492.4 243.3,484.8 386.7,469.9 530,443.4 673.3,399.6 816.7,342.6 960,324.7" fill="none" stroke="#F2B544" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="100" cy="492.4" r="9" fill="#F2B544"/>
+<circle cx="243.3" cy="484.8" r="9" fill="#F2B544"/>
+<circle cx="386.7" cy="469.9" r="9" fill="#F2B544"/>
+<circle cx="530" cy="443.4" r="9" fill="#F2B544"/>
+<circle cx="673.3" cy="399.6" r="9" fill="#F2B544"/>
+<circle cx="816.7" cy="342.6" r="9" fill="#F2B544"/>
+<circle cx="960" cy="324.7" r="12" fill="#F2B544"/>
+</svg>
+<p style="left:0;top:479px;width:80px;text-align:right">0×</p>
+<p style="left:0;top:358px;width:80px;text-align:right">16×</p>
+<p style="left:0;top:237px;width:80px;text-align:right">32×</p>
+<p style="left:0;top:116px;width:80px;text-align:right">48×</p>
+<p style="left:0;top:-5px;width:80px;text-align:right">64×</p>
+<p style="left:70px;top:516px;width:60px;text-align:center">1</p>
+<p style="left:213px;top:516px;width:60px;text-align:center">2</p>
+<p style="left:357px;top:516px;width:60px;text-align:center">4</p>
+<p style="left:500px;top:516px;width:60px;text-align:center">8</p>
+<p style="left:643px;top:516px;width:60px;text-align:center">16</p>
+<p style="left:787px;top:516px;width:60px;text-align:center">32</p>
+<p style="left:930px;top:516px;width:60px;text-align:center">64</p>
+<p style="left:100px;top:572px;width:860px;text-align:center">Hardware threads (log scale)</p>
+<p style="left:560px;top:110px;width:240px;color:#6CB4EE">Perfect scaling</p>
+<p style="left:780px;top:372px;width:180px;color:#F2B544;font-weight:600;text-align:right">Measured<br>23.2×</p>
+</div>
+<div class="side">
+<div class="stat rise" style="--i:2"><p class="num72">17.4 → 3.6</p><p class="label">GiB of memory per rank on 8 ranks, once each rank stores only its own beans</p></div>
+<div class="stat rise" style="--i:3"><p class="num72">34.8 → 2.2 s</p><p class="label">sensing time with the cell grid instead of all-pairs checks, same hash</p></div>
+</div>
+</div>
+<aside>OpenMP over training chunks, job 42605 at scale 16 (783 beans). With 32 beans per chunk, 783 beans make only 25 chunks, so threads ran out of work at 7.9×. With 8 beans per chunk there are 98 chunks and training keeps scaling: 20.8× on 32 threads and 23.2× on 64 hardware threads; the chunk size doesn’t change results (test T5). Day phases stop at about 8 threads: the forward pass is memory-bound, 99% of the last-level cache misses, because it streams every bean’s weights every tick. Memory: weights, Adam state and day logs live only on the bean’s owner rank, so memory per rank falls from 17.4 GiB to 3.6 GiB on 8 ranks (job 42610). The cell grid cut sensing from 34.8 s to 2.2 s at scale 256 on 64 threads (job 42584), with identical results.</aside>
+</section>

@@ -1,6 +1,6 @@
-# Where the project stands (5 Dec 2026, branch `hpc`)
+# Where the project stands (7 Dec 2026, `main`)
 
-Read this first if you are picking the work up. Branch `hpc` is Matteo's branch (`matteo`) plus the whole parallel layer, the scaling jobs, the new science runs and the report. Nothing here is merged into `main` yet.
+Read this first if you are picking the work up. Everything for the final hand-in is on `main`: the parallel layer, the scaling jobs, the science runs, the report (PR #12), Javi's communication analysis (PR #10) and the final slides. Tag `final-report` marks the submitted version.
 
 ## What was done
 
@@ -31,16 +31,19 @@ Read this first if you are picking the work up. Branch `hpc` is Matteo's branch 
 - **Value of information** (`results/info-value`): telling every forager the nearest tree with fruit adds nothing without predators (−0.2%) and about 17% with predators. That is the ceiling for tree messages.
 - Matteo's earlier studies are in `docs/EXPERIMENT_FINDINGS.md`. The networks can learn a code in a two-choice game (99.4%), but no colony setting showed a benefit.
 
-## What is left
+## Hand-in (due 15 Dec 2026)
 
-There is no video: the brief asks for a 5-minute live presentation with about 5 slides.
+Done:
+- **Report and EuroHPC plan**: `docs/report/Group01_Part2_Final_Report.pdf` (the file name the brief asks for), built from `docs/report/report.tex`, with the repository link.
+- **Slides**: `docs/slides/bean-talk-final.pdf` (8 slides for the 5-minute live talk, no video) and `docs/slides/SPEAKER_NOTES.md`.
+- **Reproduction**: `README.md` and `REPRODUCE.md`.
 
-1. **Slides**: the draft `docs/slides/bean-talk-final.pptx` follows the brief's 5 slides (problem; architecture and technologies; scaling; bottleneck and optimisation; lessons and EuroHPC). The team finishes it from the report.
-2. **Repository access**: the repository is private; its owner must give the instructor access.
-3. **Submission PDF**: `Group01_Part2_Final_Report.pdf` (the file name the brief asks for) = the report + the EuroHPC plan, with the repository link (built from `docs/report/REPORT.md` and `docs/eurohpc/EUROHPC_PLAN.md`).
-4. **Merge `hpc` into `main`** with a merge commit (so tag `final-report` stays on `main`'s history), then push the tag.
+Left:
+1. **Repository access**: the repository is private; its owner must add the instructor as a collaborator.
+2. **Report length**: the report is 8 pages before the EuroHPC plan; check it against the brief's limit.
+3. **Upload** the submission PDF and give the live talk.
 
 ## Branch notes
 
-- `history-days` (pushed alongside) holds the `ppo.history_days` test and its results (`results/history-29nov`), cited in the report. Its `slurm/33_history_days.sbatch` clashes with `main`'s `33_comm` number; renumber it before merging.
+- `history-days` holds the `ppo.history_days` test and its results (`results/history-29nov`). It is **not merged**: it changes training code, the report doesn't cite it, and its `slurm/33_history_days.sbatch` clashes with `main`'s `33_comm` number.
 - Run outputs (`results/runs/`) stay on the cluster and are never committed. Curated tables and figures go in `results/`.

@@ -1,0 +1,12 @@
+<section id="architecture" data-transition="fade">
+<div class="head">
+<p class="eyebrow">ARCHITECTURE AND TECHNOLOGIES</p>
+<h2 class="title">Training is 98% of a run, so we split by bean</h2>
+</div>
+<div class="layer rise" style="--i:0"><p class="mid">Many maps</p><p class="label">MPI_Comm_split runs independent colonies in one Slurm job: 30 per step, 480 in the final test</p></div>
+<div class="layer l2 rise" style="--i:1"><p class="mid">MPI by bean</p><p class="label">Bean b lives on rank b mod P. One Allgatherv of 28 bytes per bean per tick</p></div>
+<div class="layer l3 rise" style="--i:2"><p class="mid">OpenMP</p><p class="label">A rank’s beans, predators and night-training chunks spread over threads</p></div>
+<div class="layer l4 rise" style="--i:3"><p class="mid">Cell grid</p><p class="label">Sensing and the predator chase read only nearby cells, same results as all-pairs</p></div>
+<div class="footnote rise" style="--i:5"><x-icon name="CheckCircle"></x-icon><p class="label">Correctness test: identical results and weights hash on 1–64 threads, 1–8 ranks, 1 or 2 nodes</p></div>
+<aside>Profiling a serial run on SciTech (job 42936) showed training is 98.1% of the days, 99.8% with the instinct, and it is independent per bean. So we split by bean, not by map area: at night almost every bean is in the City, so map strips would put them all on one rank. Four levels: many independent maps per MPI job with MPI_Comm_split; inside a map, bean b lives on rank b mod P and each tick one Allgatherv shares 28 bytes per bean; inside a rank, OpenMP spreads beans, predators and training chunks over threads, with LibTorch held to one thread per chunk; and a cell grid so sensing only reads nearby cells. Determinism is our correctness test: all randomness is Philox keyed on entity, tick, purpose and draw, so every layout gives bit-identical results.</aside>
+</section>
