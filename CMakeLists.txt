@@ -152,6 +152,9 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME paired_outcomes
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/paired_outcomes.py
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  add_test(NAME comm_analysis
+           COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/comm_analysis.py
+           WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   add_test(NAME science_jobs
            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/science_jobs.py $<TARGET_FILE:bean_talk>
            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

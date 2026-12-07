@@ -17,6 +17,10 @@ JOBS = {
     "slurm/33_comm.sbatch": (["comm-notalk", "comm-talk"], {"comm.beans_talk"}),
 }
 IGNORED = {"run.name", "run.seed"}
+# script -> config values every task must resolve to (analysis/comm.py needs every tick logged)
+REQUIRED = {
+    "slurm/33_comm.sbatch": {"output.comm_log_every": "1"},
+}
 
 
 def check(ok, what):
@@ -56,6 +60,8 @@ def check_job(binary, script, conditions, keys, seeds):
             continue
         key = (cfg.get("run.name"), cfg.get("run.seed"))
         check(key not in runs, f"{tag} task {i} is a new run {key}")
+        for k, v in REQUIRED.get(script, {}).items():
+            check(cfg.get(k) == v, f"{tag} task {i}: {k} = {cfg.get(k)}, required {v}")
         runs[key] = cfg
 
     want = {(c, str(s)) for c in conditions for s in range(1, seeds + 1)}
