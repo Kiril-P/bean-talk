@@ -209,6 +209,14 @@ OpenMP is the simpler way to use one node and is best for the day phases (10.0 s
 - **Measure the cluster, not just the code.** Three of our biggest problems were configuration (PSM3 hang, pinning, the 10 ms TCP tick); a small micro-benchmark found the worst one.
 - **Limits.** Day phases don't speed up across nodes and the 2-node weak-scaling point predates the network fix. Threads are unpinned. Map strips are designed, not built. Each timing is one run on shared nodes.
 
+## 11. Contributions
+
+- **Ali Samara**: the serial C++ core and the instinct; the parallel layer (OpenMP, MPI by bean, cell grid, many maps); the scaling jobs, the network fix, profiling and the GPU run.
+- **Kiril Petrovski**: the model redesign and the build contract (IMPLEMENTATION.md); the check-in and final presentations; review and integration of every pull request.
+- **Matteo Giorgetti**: designed and ran the communication experiments: the two-choice game (99.4%) and eight colony studies (Appendix A). Built the real vs muted vs shuffled message replay test.
+- **Javier Cruz**: the talk vs no-talk job arrays, the paired outcome analysis and the message analysis from `comm.csv`.
+- **Declan van Dam**: the final report: structure against the brief, the colony-study appendix, accuracy checks, the LaTeX source and the submission PDF.
+
 ## Appendix A. Other colony studies
 
 Before the 480-colony study (5.5), the communication question was tested in eight further settings. The colony runs went through Slurm on SciTech (`slurm/30`–`46`; for example jobs 40869–41505), and comparisons are paired by map with 95% bootstrap intervals. None found a reliable benefit from real messages. Full write-up: [EXPERIMENT_FINDINGS.md](https://github.com/Kiril-P/bean-talk/blob/main/docs/EXPERIMENT_FINDINGS.md).
