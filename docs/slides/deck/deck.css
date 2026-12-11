@@ -134,6 +134,6 @@ table.t td.dim { color: var(--soft); }
 .cols .tag { font-size: 32px; font-weight: 600; color: var(--amber); margin: 0 0 6px 0; }
 .cols .label { color: var(--ink); }
 code.k { font-family: Menlo, monospace; font-size: 28px; color: var(--blue); }
-.who { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 96px; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 96px; }
 .who .mid { color: var(--amber); margin-bottom: 8px; }
 .who .label { color: var(--ink); }

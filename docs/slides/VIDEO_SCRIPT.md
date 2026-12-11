@@ -94,7 +94,7 @@ For the GPU, SciTech has no nvcc and no CUDA module, so our own CUDA kernel coul
 
 ### Slide 12: Who did what. Kiril (9:05 → 9:40)
 
-Our contributions. Ali built the serial C++ core and the whole parallel layer, and ran the scaling, profiling, network fix and GPU work. I redesigned the model, wrote the build contract, made both presentations and reviewed and integrated the pull requests. Matteo ran the communication studies. Javi built the talk versus no-talk job arrays and the outcome and message analysis. Declan wrote and assembled the final report. **[click]**
+Our contributions. Ali built the serial C++ core and the whole parallel layer, and ran the scaling, profiling, network fix and GPU work. I redesigned the model, wrote the build contract, made both presentations and reviewed and integrated the pull requests. Matteo designed and ran our communication experiments: the two-choice game that showed the networks can learn a code, a replay test comparing real, muted and shuffled messages on the same maps, and eight colony studies, from more training experience to midday learning and 2,000-night colonies. Javi built the talk versus no-talk job arrays and the outcome and message analysis. Declan wrote and assembled the final report. **[click]**
 
 ### Slide 13: End. Kiril (9:40 → 9:55)
 
