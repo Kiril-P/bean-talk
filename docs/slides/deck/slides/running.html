@@ -1,0 +1,18 @@
+<section id="running" data-transition="fade">
+<div class="head">
+<p class="eyebrow">HOW WE RAN THE EXPERIMENTS</p>
+<h2 class="title">Every run is a Slurm job, and every layout must give the same hash</h2>
+</div>
+<div class="cols">
+<div>
+<div class="rise" style="--i:0"><p class="tag">One script per job</p><p class="label">36 numbered job scripts in <code class="k">slurm/</code>, submitted with <code class="k">sbatch</code>, launched with <code class="k">srun</code>. Nothing on the login node</p></div>
+<div class="rise" style="--i:1"><p class="tag">Built on a compute node</p><p class="label">GCC 13.2, Open MPI 4.1.6, LibTorch 2.5.1, <code class="k">-O3 -march=native</code>; the build job also runs all 15 tests</p></div>
+<div class="rise" style="--i:2"><p class="tag">One allocation per sweep</p><p class="label">Each layout is its own <code class="k">srun</code> step on the same nodes, e.g. <code class="k">--nodes=2 --ntasks-per-node=4 --cpus-per-task=16</code></p></div>
+</div>
+<div>
+<div class="rise" style="--i:3"><p class="tag">Determinism is the correctness test</p><p class="label">All randomness is Philox, keyed on entity, tick, purpose and draw. Same <code class="k">days.csv</code> and weights hash on 1×1, 1×4, 2×2, 4×1 and 2 nodes</p></div>
+<div class="rise" style="--i:4"><p class="tag">What we measure</p><p class="label">Wall time per phase (max over ranks), memory per rank, Valgrind profiles, an MPI micro-benchmark. Speedup against the smallest layout, same workload</p></div>
+<div class="rise" style="--i:5"><p class="tag">Science runs</p><p class="label">Talk vs silent colonies paired by map seed, 95% bootstrap intervals</p></div>
+</div>
+</div>
+</section>
