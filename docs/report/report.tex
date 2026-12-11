@@ -387,6 +387,23 @@ Profiling & yes & yes & Per-phase timers in every \texttt{timings.csv}, \texttt{
   \textbf{Limits.} Day phases don't speed up across nodes and the 2-node weak-scaling point predates the network fix. Threads are unpinned. Map strips are designed, not built. Each timing is one run on shared nodes.
 \end{itemize}
 
+\section{Contributions}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Ali Samara}: the serial C++ core and the instinct; the parallel layer (OpenMP, MPI by bean, cell grid, many maps); the scaling jobs, the network fix, profiling and the GPU run.
+\item
+  \textbf{Kiril Petrovski}: the model redesign and the build contract (IMPLEMENTATION.md); the check-in and final presentations; review and integration of every pull request.
+\item
+  \textbf{Matteo Giorgetti}: designed and ran the communication experiments: the two-choice game (99.4\%) and eight colony studies (Appendix A). Built the real vs muted vs shuffled message replay test.
+\item
+  \textbf{Javier Cruz}: the talk vs no-talk job arrays, the paired outcome analysis and the message analysis from \texttt{comm.csv}.
+\item
+  \textbf{Declan van Dam}: the final report: structure against the brief, the colony-study appendix, accuracy checks, the LaTeX source and the submission PDF.
+\end{itemize}
+
+
 
 \clearpage
 \appendix

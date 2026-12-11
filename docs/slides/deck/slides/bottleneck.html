@@ -10,11 +10,11 @@
 <div class="rise" style="--i:2"><p class="tag">Fix</p><p class="label">A 1 µs event tick and the direct network: 9.7 → 0.26 ms per all-gather</p></div>
 </div>
 <div class="bars">
-<p class="cap">Training time, scale 64 (lower is better)</p>
-<div class="grow" style="--i:0"><p class="cap">1 node, 1 × 16 threads</p><div class="bar-row"><div class="bar base" style="width:449px"></div><p class="bar-val">124 s</p></div></div>
-<div class="grow" style="--i:1"><p class="cap">2 nodes, 8 × 16, before the fix</p><div class="bar-row"><div class="bar before" style="width:700px"></div><p class="bar-val">193 s, slower</p></div></div>
-<div class="grow" style="--i:2"><p class="cap">2 nodes, 8 × 16, after the fix</p><div class="bar-row"><div class="bar after" style="width:84px"></div><p class="bar-val hl">23 s: 5.3× faster, our fastest layout</p></div></div>
+<p class="cap">Training time, scale 64, instinct phase (lower is better)</p>
+<div class="grow" style="--i:0"><p class="cap">1 node, 1 × 16 threads</p><div class="bar-row"><div class="bar base" style="width:521px"></div><p class="bar-val">120.2 s</p></div></div>
+<div class="grow" style="--i:1"><p class="cap">2 nodes, 8 × 16, before the fix</p><div class="bar-row"><div class="bar before" style="width:700px"></div><p class="bar-val">161.4 s, slower</p></div></div>
+<div class="grow" style="--i:2"><p class="cap">2 nodes, 8 × 16, after the fix</p><div class="bar-row"><div class="bar after" style="width:93px"></div><p class="bar-val hl">21.5 s: 5.6× faster, our fastest layout</p></div></div>
 </div>
 </div>
-<aside>MPI by bean shares every bean’s decision each tick with one Allgatherv. On one node more ranks helped, but on 2 nodes training got slower than on one node: 169 ms per tick in the all-gather, although the nodes ping in 0.065 ms. A small 2-rank benchmark of one tick’s exchange (job 42841) showed every call took exactly 10 ms: Open MPI’s default TCP event tick, and it used the routed default network. env/modules.sh now sets a 1 µs tick and leaves out that network in multi-node jobs. The 351 kB exchange went from 9.7 to 0.26 ms, and training on 8 ranks × 16 threads over 2 nodes went from 193 s to 23 s, 5.3× faster than 1 × 16 in total time (5.6× in the instinct phase), and the fastest layout we measured (job 42883). Other cluster fixes: PSM3 hung MPI_Init, and thread pinning put all threads on one core because LibTorch ships its own OpenMP runtime.</aside>
+<aside>MPI by bean shares every bean’s decision each tick with one Allgatherv. On one node more ranks helped, but on 2 nodes training got slower than on one node: 169 ms per tick in the all-gather, although the nodes ping in 0.065 ms. A small 2-rank benchmark of one tick’s exchange (job 42841) showed every call took exactly 10 ms: Open MPI’s default TCP event tick, and it used the routed default network. env/modules.sh now sets a 1 µs tick and leaves out that network in multi-node jobs. The 351 kB exchange went from 9.7 to 0.26 ms, and training on 8 ranks × 16 threads over 2 nodes went from 161.4 s to 21.5 s, 5.6× faster than 1 × 16 (5.3× over the whole run), and the fastest layout we measured (job 42883). Other cluster fixes: PSM3 hung MPI_Init, and thread pinning put all threads on one core because LibTorch ships its own OpenMP runtime.</aside>
 </section>

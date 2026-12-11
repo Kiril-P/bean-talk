@@ -1,4 +1,4 @@
-# Where the project stands (7 Dec 2026, `main`)
+# Where the project stands (11 Dec 2026, `main`)
 
 Read this first if you are picking the work up. Everything for the final hand-in is on `main`: the parallel layer, the scaling jobs, the science runs, the report (PR #12), Javi's communication analysis (PR #10) and the final slides. Tag `final-report` marks the submitted version.
 
@@ -35,13 +35,13 @@ Read this first if you are picking the work up. Everything for the final hand-in
 
 Done:
 - **Report and EuroHPC plan**: `docs/report/Group01_Part2_Final_Report.pdf` (the file name the brief asks for), built from `docs/report/report.tex`, with the repository link.
-- **Slides**: `docs/slides/bean-talk-final.pdf` (8 slides for the 5-minute live talk, no video) and `docs/slides/SPEAKER_NOTES.md`.
+- **Slides and script for the recorded video**: `docs/slides/bean-talk-recorded.pdf` (13 slides) and `docs/slides/VIDEO_SCRIPT.md` (script per speaker, recording runbook, hand-in checklist). The brief asks for a recorded talk of about 10 minutes with each member's contribution.
 - **Reproduction**: `README.md` and `REPRODUCE.md`.
 
+- **Video**: recorded 11 Dec (10:42, all five members), uploaded to Blackboard as an MP4 file. Each member's contribution is on slide 12 and in report section 11.
+
 Left:
-1. **Repository access**: the repository is private; its owner must add the instructor as a collaborator.
-2. **Report length**: the report is 8 pages before the EuroHPC plan; check it against the brief's limit.
-3. **Upload** the submission PDF and give the live talk.
+1. **Upload** to Blackboard: the report PDF, the video, the slides and the supporting-files zip (made with `git archive` from this commit). The repository is private, so the zip is the copy the instructor can open.
 
 ## Branch notes
 

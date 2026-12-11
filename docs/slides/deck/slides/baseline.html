@@ -1,0 +1,22 @@
+<section id="baseline" class="alt" data-transition="fade">
+<div class="head">
+<p class="eyebrow">WORKLOAD AND BASELINE</p>
+<h2 class="title">The serial run: training is 98% of the time</h2>
+<p class="lead">Default world, 50 beans and 6 predators, one hardware thread on SciTech, 20 days (job 42936)</p>
+</div>
+<div class="cols">
+<div style="flex:1.5">
+<table class="t">
+<tr><th>Phase</th><th class="n">Time</th><th class="n">Share of the days</th></tr>
+<tr class="win"><td>Night training (PPO, per bean)</td><td class="n">17.06 s</td><td class="n">98.1%</td></tr>
+<tr><td>Decide (our forward pass)</td><td class="n">0.29 s</td><td class="n">1.7%</td></tr>
+<tr><td>Sensing, moves, predators, I/O</td><td class="n">0.04 s</td><td class="n">0.2%</td></tr>
+<tr><td class="dim">Instinct before day 0</td><td class="n dim">204.7 s</td><td class="n dim">99.8% incl.</td></tr>
+</table>
+</div>
+<div>
+<div class="rise" style="--i:1"><p class="tag">No dataset</p><p class="label">Every world comes from a config file and a seed. Scale 16 = 783 beans, 64 = 3,135, 256 = 12,538</p></div>
+<div class="rise" style="--i:2"><p class="tag">Second bottleneck</p><p class="label">At large scale, all-pairs sensing and predator search grow with the square of the bean count</p></div>
+</div>
+</div>
+</section>

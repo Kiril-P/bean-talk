@@ -1,0 +1,19 @@
+<section id="gpu" data-transition="fade">
+<div class="head">
+<p class="eyebrow">GPU AND LIMITATIONS</p>
+<h2 class="title">The GPU is 10× faster on the forward pass, and it stays off</h2>
+</div>
+<div class="split">
+<div class="story">
+<div class="rise" style="--i:0"><p class="tag">What we could run</p><p class="label">No <code class="k">nvcc</code> or CUDA module on SciTech, so our kernel can't be built. We ran the same forward pass with PyTorch CUDA on one GPU (job 42932)</p></div>
+<div class="rise" style="--i:1"><p class="tag">Why it stays on the CPU</p><p class="label">Within 2.5 × 10⁻⁷ of the CPU, but not bit-identical, and only 1.7% of a serial run</p></div>
+</div>
+<div class="bars">
+<p class="cap">One tick, all 12,538 beans of scale 256 (lower is better)</p>
+<div class="grow" style="--i:0"><p class="cap">Our C++, 32 CPU threads</p><div class="bar-row"><div class="bar before" style="width:700px"></div><p class="bar-val">21 ms</p></div></div>
+<div class="grow" style="--i:1"><p class="cap">PyTorch, 32 CPU threads</p><div class="bar-row"><div class="bar base" style="width:567px"></div><p class="bar-val">17.0 ms</p></div></div>
+<div class="grow" style="--i:2"><p class="cap">PyTorch CUDA, one GPU</p><div class="bar-row"><div class="bar after" style="width:70px"></div><p class="bar-val hl">2.1 ms</p></div></div>
+<p class="cap" style="margin-top:36px;color:var(--ink)"><span class="hl">Limits:</span> day phases don't speed up across nodes; the 2-node weak-scaling point predates the network fix; one run per timing on shared nodes; map strips designed, not built</p>
+</div>
+</div>
+</section>

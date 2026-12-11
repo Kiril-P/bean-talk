@@ -1,0 +1,17 @@
+<section id="mpi" class="alt" data-transition="fade">
+<div class="head">
+<p class="eyebrow">MPI SCALING AND OPENMP VS HYBRID</p>
+<h2 class="title">More ranks win training, one node wins days</h2>
+<p class="label" style="margin-top:16px">Training at scale 64 (3,135 beans), day phases at scale 256; against 1 rank × 16 threads (jobs 42611, 42883)</p>
+</div>
+<table class="t" style="--r:1">
+<tr><th>Ranks × threads</th><th class="n">CPUs</th><th class="n">Nodes</th><th class="n">Training</th><th class="n">Speedup</th><th class="n">Day phases</th><th class="n">Speedup</th></tr>
+<tr><td>1 × 16</td><td class="n">16</td><td class="n">1</td><td class="n">120.2 s</td><td class="n">1.00</td><td class="n">15.4 s</td><td class="n">1.00</td></tr>
+<tr><td>2 × 16</td><td class="n">32</td><td class="n">1</td><td class="n">49.9 s</td><td class="n">2.41</td><td class="n">15.6 s</td><td class="n">0.99</td></tr>
+<tr><td>1 × 64 (OpenMP only)</td><td class="n">64</td><td class="n">1</td><td class="n">40.1 s</td><td class="n">3.00</td><td class="n">10.0 s</td><td class="n">1.54</td></tr>
+<tr><td>4 × 16 (hybrid)</td><td class="n">64</td><td class="n">1</td><td class="n">39.0 s</td><td class="n">3.09</td><td class="n">13.0 s</td><td class="n">1.18</td></tr>
+<tr><td>2 × 64</td><td class="n">128</td><td class="n">2</td><td class="n">31.1 s</td><td class="n">3.87</td><td class="n">30.9 s</td><td class="n">0.50</td></tr>
+<tr class="win"><td>8 × 16</td><td class="n">128</td><td class="n">2</td><td class="n">21.5 s</td><td class="n">5.59</td><td class="n">33.6 s</td><td class="n">0.46</td></tr>
+</table>
+<p class="label" style="margin-top:28px">1 → 2 ranks is better than linear: each rank's weights and logs halve and stay in cache. The day's all-gather grows with ranks, so days don't gain.</p>
+</section>
