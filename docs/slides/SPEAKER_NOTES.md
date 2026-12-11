@@ -8,7 +8,7 @@ Research question: can agents learn to cooperate via communication? We built a c
 
 ## 2. The problem
 
-Each tick, every bean senses its 3 nearest trees and predators and hears the messages of its 3 nearest beans. Its own GRU network, with a 64-unit memory, picks one action and one 16-bit message. At night in the City each bean trains on its own day with PPO; children are exact copies of their parent’s network. Nobody is told what the messages mean. The question is whether colonies that can talk end up surviving and eating better than silent ones. That needs thousands of separately trained networks and many colonies: the HPC problem.
+Each tick, every bean senses its 3 nearest trees and predators and hears the messages of its 3 nearest beans. Its own GRU network, with a 64-unit memory, picks one action and one short binary message. At night in the City each bean trains on its own day with PPO; children are exact copies of their parent’s network. Nobody is told what the messages mean. The question is whether colonies that can talk end up surviving and eating better than silent ones. That needs thousands of separately trained networks and many colonies: the HPC problem.
 
 ## 3. Architecture and technologies
 
@@ -20,7 +20,7 @@ OpenMP over training chunks, job 42605 at scale 16 (783 beans). With 32 beans pe
 
 ## 5. Bottleneck and optimisation
 
-MPI by bean shares every bean’s decision each tick with one Allgatherv. On one node more ranks helped, but on 2 nodes training got slower than on one node: 169 ms per tick in the all-gather, although the nodes ping in 0.065 ms. A small 2-rank benchmark of one tick’s exchange (job 42841) showed every call took exactly 10 ms: Open MPI’s default TCP event tick, and it used the routed default network. env/modules.sh now sets a 1 µs tick and leaves out that network in multi-node jobs. The 351 kB exchange went from 9.7 to 0.26 ms, and training on 8 ranks × 16 threads over 2 nodes went from 193 s to 23 s, 5.3× faster than 1 × 16 in total time (5.6× in the instinct phase), and the fastest layout we measured (job 42883). Other cluster fixes: PSM3 hung MPI_Init, and thread pinning put all threads on one core because LibTorch ships its own OpenMP runtime.
+MPI by bean shares every bean’s decision each tick with one Allgatherv. On one node more ranks helped, but on 2 nodes training got slower than on one node: 169 ms per tick in the all-gather, although the nodes ping in 0.065 ms. A small 2-rank benchmark of one tick’s exchange (job 42841) showed every call took exactly 10 ms: Open MPI’s default TCP event tick, and it used the routed default network. env/modules.sh now sets a 1 µs tick and leaves out that network in multi-node jobs. The 351 kB exchange went from 9.7 to 0.26 ms, and training on 8 ranks × 16 threads over 2 nodes went from 161.4 s to 21.5 s, 5.6× faster than 1 × 16 (5.3× over the whole run), and the fastest layout we measured (job 42883). Other cluster fixes: PSM3 hung MPI_Init, and thread pinning put all threads on one core because LibTorch ships its own OpenMP runtime.
 
 ## 6. The answer
 

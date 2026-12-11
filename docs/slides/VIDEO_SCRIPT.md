@@ -50,7 +50,7 @@ Hi, we're Group 01: Ali, Declan, Javi, Kiril and Matteo. Our project is Bean Tal
 
 ### Slide 2: The problem. Kiril (0:30 → 1:20)
 
-We built a colony of "beans". They forage fruit for a shared City while scripted predators hunt them. Every tick, each bean senses its three nearest trees and predators, and hears the messages of its three nearest beans. Its own recurrent network, a GRU with a 64-unit memory, picks one action and one 16-bit message. At night in the City, every bean trains on its own day with PPO, and a child starts as an exact copy of its parent's network. Nobody tells the beans what the messages mean. The test is simple: do colonies that can talk survive and eat better than silent ones, on the same seeds? Answering that needs thousands of individually trained networks and many colonies. That's the HPC problem. Ali. **[click]**
+We built a colony of "beans". They forage fruit for a shared City while scripted predators hunt them. Every tick, each bean senses its three nearest trees and predators, and hears the messages of its three nearest beans. Its own recurrent network, a GRU with a 64-unit memory, picks one action and one short binary message. At night in the City, every bean that brought fruit home trains on its own day with PPO, and a child starts as an exact copy of its parent's network. Nobody tells the beans what the messages mean. The test is simple: do colonies that can talk survive and eat better than silent ones, on the same seeds? Answering that needs thousands of individually trained networks and many colonies. That's the HPC problem. Ali. **[click]**
 
 ### Slide 3: Workload and baseline. Ali (1:20 → 2:05)
 
@@ -74,7 +74,7 @@ Here is MPI, against one rank of 16 threads. One to two ranks is 2.4×, better t
 
 ### Slide 8: Bottleneck and optimisation. Ali (5:25 → 6:20)
 
-The first time we ran on 2 nodes, training was slower than on one node: 169 milliseconds per tick in the all-gather, although the nodes ping in 0.065 milliseconds. We wrote a small two-rank benchmark of one tick's exchange, and every call took exactly 10 milliseconds. Two causes: Open MPI's TCP path polls on a 10-millisecond event tick by default, and it was using the routed default network. Our environment script now sets a 1-microsecond tick and leaves out that network in multi-node jobs. The exchange went from 9.7 to 0.26 milliseconds, and total training time on 2 nodes from 193 seconds to 23, 5.3× faster than one node with 16 threads. We also fixed an MPI_Init hang on the nodes' network card and thread pinning that put every thread on one core. **[click]**
+The first time we ran on 2 nodes, training was slower than on one node: 169 milliseconds per tick in the all-gather, although the nodes ping in 0.065 milliseconds. We wrote a small two-rank benchmark of one tick's exchange, and every call took exactly 10 milliseconds. Two causes: Open MPI's TCP path polls on a 10-millisecond event tick by default, and it was using the routed default network. Our environment script now sets a 1-microsecond tick and leaves out that network in multi-node jobs. The exchange went from 9.7 to 0.26 milliseconds, and training on 2 nodes from 161 seconds to 21.5: 5.6× faster than one node with 16 threads, and 5.3× over the whole run. We also fixed an MPI_Init hang on the nodes' network card and thread pinning that put every thread on one core. **[click]**
 
 ### Slide 9: GPU and limitations. Ali (6:20 → 7:05)
 
